@@ -176,9 +176,11 @@ Profil produksi menghasilkan APK arm64 dengan R8/minify dan shrink resources unt
 ```bash
 npm run check                 # typecheck + unit test backend
 cd apps/mobile && npx tsc --noEmit
-cd apps/mobile && npx expo-doctor
+cd apps/mobile && npx expo-doctor@1.20.0
 cd apps/mobile && npx expo export --platform android
 ```
+
+> **Catatan kompatibilitas:** Expo SDK 56 memakai Hermes V1 `250829098.0.10`, yang memiliki advisory memori dari React Native. Perbaikannya tersedia di SDK 57 / RN 0.86.2. CI memakai `expo-doctor@1.20.0` agar advisory upstream ini tidak memblokir pemeriksaan kompatibilitas lain; peningkatan SDK akan dilakukan terpisah setelah seluruh tool 2.0 stabil.
 
 Yang perlu diuji sebelum rilis: navigasi tiga tab, semua popup, alur generator (kirim email, magic link valid/tidak valid, timeout), tema terang/gelap, hapus riwayat, pembukaan halaman Segera Hadir, serta build APK di perangkat Android.
 
