@@ -1,6 +1,47 @@
 export const palette = {
-  cream: "#FFF9E9", coral: "#F47791", teal: "#278F7D",
-  orange: "#F6AA50", lavender: "#A9A2F4", ink: "#24232B",
-  light: { background: "#FFF9E9", surface: "#FFFFFF", elevated: "#FFFDF6", text: "#24232B", muted: "#77747C", border: "#EEE9DF" },
-  dark: { background: "#171923", surface: "#242633", elevated: "#303342", text: "#F7F5F0", muted: "#B6B5C0", border: "#3B3D4A" }
+  coral: "#F2705B",
+  coralSoft: "#FBE3DE",
+  burgundy: "#4E0D16",
+  burgundySoft: "#F4E1E4",
+  cream: "#FFF8EC",
+  green: "#2E8B78",
+  greenSoft: "#DDF2EB",
+  blue: "#5B8DEF",
+  blueSoft: "#E3ECFB",
+  lavender: "#A79BF2",
+  lavenderSoft: "#EDE9FC",
+  amber: "#F3B24B",
+  amberSoft: "#FDF0D9",
+  pink: "#F2A7C3",
+  pinkSoft: "#FCE4ED",
+  ink: "#2A2024",
+  light: {
+    background: "#FFF8EC",
+    surface: "#FFFFFF",
+    elevated: "#FFFDF7",
+    text: "#2A2024",
+    muted: "#7A7076",
+    border: "#EFE6D8"
+  },
+  dark: {
+    background: "#1A1418",
+    surface: "#241C21",
+    elevated: "#2E242A",
+    text: "#F7F1EA",
+    muted: "#B9AEB4",
+    border: "#3B2F35"
+  }
 } as const;
+
+export const radius = { card: 24, hero: 30, control: 18, pill: 999 } as const;
+
+/** Category colours pulled from the RillKU brand, used for tool cards. */
+export const categoryColors = {
+  activation: { bg: "#FBE3DE", fg: "#C0432F", icon: "#F2705B" },
+  media: { bg: "#E3ECFB", fg: "#31579E", icon: "#5B8DEF" },
+  convert: { bg: "#EDE9FC", fg: "#5A4BA8", icon: "#A79BF2" },
+  preset: { bg: "#DDF2EB", fg: "#1F6B5C", icon: "#2E8B78" },
+  document: { bg: "#FDF0D9", fg: "#9A6A18", icon: "#F3B24B" }
+} as const;
+
+export type CategoryKey = keyof typeof categoryColors;

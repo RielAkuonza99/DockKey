@@ -1,129 +1,203 @@
-# DockKey
+# DockKey 2.0.0
 
-DockKey is an Expo Android application for the AM API Service AM Generator workflow. The mobile client calls a Vercel Functions backend; the AM API Service API key is stored only in the backend environment and is never bundled into the APK.
+**Tool kecil, kerja lebih ringan.** DockKey adalah aplikasi Android ringan dari **RillKU** yang menyatukan tool praktis dalam satu tempat: aktivasi Alight Motion lewat email, dan deretan tool lain yang sedang disiapkan.
 
-## Product behavior
+Dikembangkan oleh **Riel Akuonza** di bawah identitas **RillKU**.
 
-1. The user enters an email in DockKey.
-2. DockKey calls `POST /api/v1/generate`.
-3. The Vercel function calls AM API Service's send-verification endpoint.
-4. The user checks the email and returns to DockKey.
-5. The user copies the HTTPS magic link from the email and pastes it into DockKey.
-6. DockKey calls `POST /api/v1/verify` with the email and magic link. The backend processes the link and returns only a safe status/message; provider session tokens are discarded.
+---
 
-DockKey has no user login, admin login, in-app payment, subscription, balance, or user-managed provider key.
+## Identitas
 
-## Distribution modes
+| | |
+|---|---|
+| Nama aplikasi | DockKey |
+| Versi | 2.0.0 |
+| Pengembang | Riel Akuonza |
+| Studio / brand | RillKU |
+| Platform | Android (Expo / React Native) |
+| Backend | Vercel Functions |
+| Lisensi | Source-available, bukan open-source permisif — lihat [LICENSE](LICENSE) |
 
-- **Central APK:** the app points to the DockKey-managed Vercel deployment. Requests consume the AM API Service quota of the API key configured by the DockKey operator.
-- **Public source / self-host:** developers deploy `apps/api` to their own Vercel project, configure their own AM API Service API key, and build the Expo app with their backend URL.
+Warna utama DockKey adalah coral hangat dengan latar krem, dipadukan burgundy, hijau, biru, dan amber. Karakter visualnya membulat, bersih, dan tidak berlebihan.
 
-The same source tree supports both modes. `APP_MODE` is informational (`central` or `selfhost`); it does not change provider credentials by itself.
+## Fitur
 
-## Repository layout
+### Navigasi tiga tab
 
-```text
-apps/mobile/       Expo Router application and EAS APK configuration
-apps/api/api/      Vercel serverless API functions
-packages/contracts Shared TypeScript API contracts
-docs/              Architecture, setup, deployment, and security notes
-```
+Tidak ada bottom navigation. DockKey memakai navigasi atas yang ringkas:
 
-## Quality checks
+- **Home** — sapaan, identitas DockKey, highlight Alight Motion Generator, dan Support & Donate.
+- **Tools** — seluruh tool dikelompokkan per kategori; tool aktif membuka layar kerjanya, tool lain diberi label **Segera Hadir**.
+- **Settings** (ikon gear) — tema, riwayat, FAQ, feedback, dukungan, dan informasi aplikasi.
 
-`npm run check` runs typecheck and unit tests (provider adapter, rate limiting, handler). The **CI** workflow (`npm ci`, secret scan, typecheck, tests, required `expo-doctor`, Android bundle export) blocks on any failure. If `package-lock.json` is missing, run **Bootstrap dependencies** once: it applies `expo install --fix`, regenerates the lockfile, and opens a PR.
+### Tool yang aktif
 
-### Verification statuses
+- **Alight Motion Generator** — alur dua langkah: kirim email verifikasi, lalu tempel magic link HTTPS dari email untuk diproses. DockKey tidak meminta password email dan tidak menampilkan token sesi layanan.
 
-`/generate` returns `status: accepted`. `/verify` returns `completed` when the provider verify endpoint returns a successful HTTP response. The provider response is allow-listed and session tokens are never forwarded to the mobile client.
+### Segera hadir
 
-## Requirements
+Tool berikut sudah terdaftar di katalog, tetapi **belum aktif** dan tidak menampilkan hasil palsu:
 
-- Node.js 20.19 or newer (use a version supported by the installed Expo SDK)
-- npm with workspaces support
-- Expo account and EAS CLI for cloud APK builds
-- Vercel account for backend deployment
-- AM API Service API key
-- Upstash Redis REST database for production rate limiting
+- Media Downloader: TikTok video, TikTok audio, YouTube video, YouTube audio, Instagram.
+- Vector IMG → SVG.
+- TikTok URL → Preset Alight Motion.
+- Image → XML Generator.
+- Document Compressor: PDF, DOCX, TXT, MD.
 
-## Local development
+Setiap tool baru cukup ditambahkan ke `apps/mobile/src/features/tools/catalog.ts`; halaman Segera Hadir akan otomatis memakai datanya.
 
-Install dependencies from the repository root:
+### Pengalaman aplikasi
+
+- Splash screen dengan identitas DockKey + RillKU, transisi ringan tanpa animasi berat.
+- Sistem popup global: info, sukses, peringatan, error, konfirmasi, dan konfirmasi tindakan destruktif.
+- Tema terang, gelap, atau mengikuti sistem; pilihan disimpan di perangkat.
+- Riwayat aktivitas lokal (maksimal 100 entri) yang bisa dihapus kapan saja.
+- Penanganan error jaringan yang ramah, status loading, dan pencegahan permintaan ganda.
+
+## Instalasi
+
+Kebutuhan:
+
+- Node.js 20.19 atau lebih baru
+- npm dengan dukungan workspaces
+- Akun Expo + EAS CLI untuk build APK
+- Akun Vercel untuk backend
+- API key AM API Service (khusus operator backend)
+- Upstash Redis REST untuk rate limit produksi
 
 ```bash
 npm install
 ```
 
-Run the backend locally:
+Jalankan backend lokal:
 
 ```bash
 cd apps/api
 cp .env.example .env
-# Fill in AM API Service values and Upstash values for production-like testing.
 npx vercel dev
 ```
 
-Run the mobile app in another terminal:
+Jalankan aplikasi:
 
 ```bash
 cd apps/mobile
 cp .env.example .env
-# Set EXPO_PUBLIC_API_BASE_URL to the local API URL reachable by your device.
 npx expo start
 ```
 
-For a physical Android device, do not use `localhost` as the API hostname. Use the computer's LAN IP for local testing, or deploy the backend and use its HTTPS URL.
+Untuk perangkat Android fisik, jangan memakai `localhost` sebagai host API. Gunakan IP LAN komputer atau URL HTTPS backend yang sudah dideploy.
 
-## Deploy backend to Vercel
+## Struktur repositori
 
-Create a Vercel project from this repository and set **Root Directory** to `apps/api`. Configure the environment variables listed in `apps/api/.env.example` in Vercel Project Settings. Add a production Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+```text
+apps/mobile/                 Aplikasi Expo Router + konfigurasi EAS
+  src/app/(tabs)/            Home, Tools, Settings
+  src/app/settings/          Tema, FAQ, Feedback, Tentang, Dukungan
+  src/app/generator/         Alur Alight Motion Generator
+  src/app/coming-soon/       Halaman informasi tool yang belum aktif
+  src/features/tools/        Katalog tool (mudah ditambah)
+  src/components/feedback/   Sistem popup global
+  src/components/ui/         Komponen dasar (Card, Button, ToolCard, dll.)
+  src/theme/                 Token warna, radius, dan penyimpanan tema
+apps/api/api/                Vercel serverless functions
+packages/contracts/          Kontrak API bersama
+docs/                        Catatan arsitektur, API, deployment, desain
+```
 
-Set `APP_MODE=central` for the official backend or `APP_MODE=selfhost` for a self-hosted backend. Add the AM API Service API key and the exact authentication header configuration confirmed by AM API Service. Deploy.
+## Konfigurasi environment
 
-The API routes are:
+### Mobile (`apps/mobile/.env`)
 
-- `GET /api/v1/health`
-- `POST /api/v1/generate` with `{ "email": "user@example.com" }`
-- `POST /api/v1/verify` with `{ "email": "user@example.com" }`
+```bash
+# Hanya URL backend publik. Jangan pernah menaruh secret di EXPO_PUBLIC_*.
+EXPO_PUBLIC_API_BASE_URL=https://your-dockkey-backend.vercel.app
+```
 
-## Build Android APK
+Nilai ini ditanam saat build. Backend wajib HTTPS; HTTP hanya ditoleransi untuk host lokal saat mode development.
 
-Create/link an EAS project from `apps/mobile`, then configure `EXPO_PUBLIC_API_BASE_URL` in the build environment. The production profile is explicitly configured to produce an APK:
+### Backend (`apps/api/.env`)
+
+```bash
+APP_MODE=central
+AM_API_KEY=
+AM_API_BASE_URL=https://am-api-service.vercel.app
+AM_API_TIMEOUT_MS=20000
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+RATE_LIMIT_REQUESTS=5
+RATE_LIMIT_WINDOW_SECONDS=60
+DOCKKEY_ALLOWED_ORIGINS=
+```
+
+- `AM_API_KEY` hanya boleh ada di environment server.
+- `UPSTASH_*` wajib di produksi. Tanpa itu backend menolak permintaan (fail closed).
+- `DOCKKEY_ALLOWED_ORIGINS` hanya diperlukan jika ada klien web; aplikasi native tidak membutuhkannya.
+
+## Backend dan deployment
+
+Deploy `apps/api` sebagai proyek Vercel dengan **Root Directory** `apps/api`, lalu isi environment di Project Settings. Health check ringan tersedia di:
+
+```text
+GET /api/v1/health
+```
+
+Endpoint aplikasi:
+
+```text
+POST /api/v1/generate   { "email": "user@example.com" }
+POST /api/v1/verify     { "email": "user@example.com", "magicLink": "https://..." }
+```
+
+Keduanya mengembalikan status aman dan pesan singkat; token sesi dari layanan aktivasi dibuang di server.
+
+### Catatan operasional
+
+- **Tanpa keep-alive buatan.** Tidak ada ping berkala untuk menjaga function tetap hangat.
+- **Tanpa cron atau scheduled call yang tidak perlu.** Function hanya berjalan saat ada permintaan pengguna atau health check.
+- **Cold start** ditangani dengan inisialisasi lazy: koneksi Redis dan konfigurasi dibuat saat pertama dibutuhkan, bukan saat modul dimuat.
+- **Health check ringan.** Hanya membaca boolean konfigurasi; tidak memanggil layanan eksternal.
+- **Tanpa penyimpanan payload.** Email dan magic link tidak ditulis ke database atau log aplikasi.
+- **Log monitoring.** DockKey tidak menyimpan log aplikasi sendiri. Log runtime mengikuti platform hosting dan bersifat sementara. Jika operator menambahkan log eksternal, retensi harus dibatasi maksimum 12 jam dengan pembersihan otomatis, dan isi payload sensitif tidak boleh dicatat.
+
+## Build APK
 
 ```bash
 cd apps/mobile
 npx eas-cli init
-npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL --value https://YOUR-BACKEND.vercel.app --environment production --visibility plaintext
-npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL --value https://YOUR-BACKEND.vercel.app --environment preview --visibility plaintext
+npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL \
+  --value https://YOUR-BACKEND.vercel.app --environment production --visibility plaintext
 npx eas-cli build --platform android --profile production
 ```
 
-Builds can also be started from GitHub: add the `EXPO_TOKEN` secret and the `API_BASE_URL` repository variable, then run **EAS Android build** (Actions tab). The workflow refuses to build unless the backend health check reports provider and rate limit configured, and it only reports success when EAS returns a FINISHED build with a reachable APK URL.
+Profil produksi menghasilkan APK arm64 dengan R8/minify dan shrink resources untuk menekan ukuran unduhan. Jangan menaruh `AM_API_KEY` di Expo atau variabel `EXPO_PUBLIC_*`.
 
-Do not put `AM_API_KEY` in Expo or `EXPO_PUBLIC_*` variables. Only the public DockKey backend URL belongs in the mobile build.
+## Pengujian
 
-## Provider integration: AM API Service
+```bash
+npm run check                 # typecheck + unit test backend
+cd apps/mobile && npx tsc --noEmit
+cd apps/mobile && npx expo-doctor
+cd apps/mobile && npx expo export --platform android
+```
 
-DockKey integrates with `https://am-api-service.vercel.app` using the current published client contract. The API key travels in the `x-api-key` header, never in the JSON body:
+Yang perlu diuji sebelum rilis: navigasi tiga tab, semua popup, alur generator (kirim email, magic link valid/tidak valid, timeout), tema terang/gelap, hapus riwayat, pembukaan halaman Segera Hadir, serta build APK di perangkat Android.
 
-- `POST /api/send-link` with header `x-api-key: <key>` and JSON `{ "email": "user@example.com" }`.
-- `POST /api/verify-link` with header `x-api-key: <key>` and JSON `{ "email": "user@example.com", "magicLink": "https://..." }`.
+## Keamanan dan privasi
 
-Claim a key at `https://am-api-service.vercel.app/docs` (the gateway requires joining its WhatsApp channel).
+- Kredensial layanan hanya ada di environment server dan tidak pernah masuk APK.
+- Semua komunikasi aplikasi ke backend memakai HTTPS.
+- Rate limit berbasis IP memakai Upstash Redis dan gagal tertutup jika penyimpanan tidak tersedia.
+- Backend tidak menyimpan email, magic link, atau token sesi.
+- Riwayat aktivitas hanya tersimpan lokal di perangkat dan dapat dihapus pengguna.
+- Magic link bersifat sensitif; aplikasi mengingatkan pengguna untuk tidak membagikannya.
+- Pesan error ke pengguna dibuat generik agar detail infrastruktur tidak terbuka.
 
-The API key is added by the DockKey backend and is never included in the APK. The user must copy the HTTPS magic link received by email and paste it into DockKey for the verify operation. The provider's verify response includes session tokens; DockKey intentionally discards provider response fields and returns only a safe status/message to the app.
+Temukan masalah keamanan? Laporkan secara privat ke pengembang, bukan lewat issue publik yang memuat data sensitif.
 
-Configure `AM_API_KEY` in Vercel. The default provider base URL is `https://am-api-service.vercel.app`; override it only if the provider publishes a different gateway. A real send + verify round trip is still required before production release.
+## Lisensi
 
-## Security
+DockKey **boleh digunakan** untuk keperluan pribadi. Menjual ulang, mendistribusikan secara komersial, atau memaketkan DockKey ke produk lain memerlukan izin tertulis dari pengembang. Hanya pengembang dan pihak yang diberi izin tertulis yang boleh menjual atau mendistribusikan DockKey secara komersial. Karya turunan tidak boleh dipakai untuk menghindari ketentuan ini.
 
-- Provider credentials exist only in Vercel server-side environment variables.
-- Do not commit `.env`, Vercel tokens, EAS tokens, or provider keys.
-- Production rate limiting requires Upstash Redis; without it the API fails closed instead of silently using per-instance memory limits.
-- Rate limiting is IP-based. Since the central API has no user login, a public APK cannot provide a strong identity boundary. Keep strict rate limits and monitor provider quota. Consider adding a bot challenge or attestation before distributing the central APK widely.
-- The app stores history locally. The backend does not persist email addresses or request bodies.
-- Magic links are sensitive activation material; do not share them or write them to logs.
+DockKey adalah proyek **source-available**, bukan open-source permisif. Teks lengkap ada di [LICENSE](LICENSE).
 
-## License and public repository
-
-The repository can be public on GitHub, but public visibility alone does not grant reuse rights. No license is selected in this starter. Choose and add a license before describing the repository as open source. If the intended model is source-visible but commercial-use restricted, use a source-available/commercial license instead of calling it OSI-approved open source.
+© 2026 Riel Akuonza / RillKU. Seluruh hak dilindungi.

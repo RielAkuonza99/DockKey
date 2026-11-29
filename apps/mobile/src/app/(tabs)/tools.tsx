@@ -1,9 +1,72 @@
-import { Pressable, Text, View } from "react-native";
-import { ArrowUpRight, Sparkles } from "lucide-react-native";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "../../components/ui/Screen";
-import { Card } from "../../components/ui/Card";
+import { SectionTitle } from "../../components/ui/SectionTitle";
+import { ToolCard } from "../../components/ui/ToolCard";
+import { TopNav } from "../../components/navigation/TopNav";
+import { categoryMeta, categoryOrder, toneFor, toolsByCategory, type Tool } from "../../features/tools/catalog";
+
+function rows<T>(items: T[]): T[][] {
+  const result: T[][] = [];
+  for (let index = 0; index < items.length; index += 2) result.push(items.slice(index, index + 2));
+  return result;
+}
+
 export default function ToolsScreen() {
   const router = useRouter();
-  return <Screen><Text className="text-xs font-bold uppercase tracking-widest text-light-muted dark:text-dark-muted">DOCKKEY CATALOG</Text><Text className="mt-1 text-3xl font-extrabold text-light-text dark:text-dark-text">Tools</Text><Text className="mt-2 text-sm text-light-muted dark:text-dark-muted">Pilih tool yang ingin digunakan.</Text><Pressable onPress={() => router.push("/generator/am-generator")}><Card className="mt-6"><View className="flex-row items-center"><View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#FCE7EF] dark:bg-[#49303F]"><Sparkles color="#D95F7C" size={24}/></View><View className="ml-3 flex-1"><Text className="text-base font-extrabold text-light-text dark:text-dark-text">Alight Motion Generator</Text><Text className="mt-1 text-xs text-light-muted dark:text-dark-muted">Email verification workflow</Text></View><ArrowUpRight color="#278F7D" size={20}/></View></Card></Pressable></Screen>;
+
+  function open(tool: Tool) {
+    if (tool.status === "active" && tool.href) {
+      router.push(tool.href as never);
+      return;
+    }
+    router.push({ pathname: "/coming-soon/[slug]", params: { slug: tool.slug } } as never);
+  }
+
+  return (
+    <Screen header={<TopNav />}>
+      <View className="mt-3">
+        <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-brand-coral">Katalog DockKey</Text>
+        <Text className="mt-2 text-[32px] font-extrabold leading-9 text-light-text dark:text-dark-text">Semua tools</Text>
+        <Text className="mt-3 text-sm leading-6 text-light-muted dark:text-dark-muted">
+          Pilih tool yang ingin dipakai. Tool bertanda Segera Hadir belum aktif dan tidak menampilkan hasil palsu.
+        </Text>
+      </View>
+
+      {categoryOrder.map((category) => {
+        const items = toolsByCategory(category);
+        if (items.length === 0) return null;
+        const meta = categoryMeta[category];
+        return (
+          <View key={category}>
+            <SectionTitle title={meta.title} hint={`${items.length} tool`} />
+            <Text className="-mt-2 mb-3 text-xs text-light-muted dark:text-dark-muted">{meta.description}</Text>
+            <View className="gap-3">
+              {rows(items).map((row, rowIndex) => (
+                <View key={`${category}-${rowIndex}`} className="flex-row gap-3">
+                  {row.map((tool) => (
+                    <ToolCard
+                      key={tool.slug}
+                      title={tool.title}
+                      subtitle={tool.subtitle}
+                      icon={tool.icon}
+                      tone={toneFor(tool)}
+                      badge={tool.status === "soon" ? "Segera hadir" : "Aktif"}
+                      badgeTone={tool.status === "soon" ? "soon" : "active"}
+                      onPress={() => open(tool)}
+                    />
+                  ))}
+                  {row.length === 1 ? <View className="flex-1" /> : null}
+                </View>
+              ))}
+            </View>
+          </View>
+        );
+      })}
+
+      <Text className="mt-8 text-center text-[11px] leading-5 text-light-muted dark:text-dark-muted">
+        Punya ide tool baru? Kirim masukan lewat Settings → Feedback.
+      </Text>
+    </Screen>
+  );
 }

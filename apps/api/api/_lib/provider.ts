@@ -19,7 +19,7 @@ export async function callAmApi(action: ProviderAction, email: string, magicLink
     return result;
   } catch (error) {
     if (error instanceof ProviderError) throw error;
-    if (error instanceof Error && error.name === "AbortError") throw new ProviderError(504, "PROVIDER_TIMEOUT", "Provider tidak merespons dalam batas waktu.");
-    throw new ProviderError(502, "PROVIDER_UNAVAILABLE", "Tidak dapat terhubung ke layanan provider.");
+    if (error instanceof Error && error.name === "AbortError") throw new ProviderError(504, "PROVIDER_TIMEOUT", "Layanan aktivasi tidak merespons dalam batas waktu.");
+    throw new ProviderError(502, "PROVIDER_UNAVAILABLE", "Tidak dapat terhubung ke layanan aktivasi.");
   } finally { clearTimeout(timeout); }
 }

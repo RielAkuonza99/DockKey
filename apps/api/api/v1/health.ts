@@ -12,7 +12,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     data: {
       status: "ok",
       service: "dockkey-api",
-      version: "1.0.0",
+      version: "2.0.0",
       mode: env.APP_MODE === "central" ? "central" : "selfhost",
       configured: {
         provider: Boolean(env.AM_API_KEY),

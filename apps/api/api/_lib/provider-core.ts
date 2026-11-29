@@ -31,17 +31,17 @@ export interface ProviderRequest {
 
 export function buildProviderRequest(settings: ProviderSettings, action: ProviderAction, email: string, magicLink?: string): ProviderRequest {
   if (!settings.AM_API_KEY) {
-    throw new ProviderError(503, "PROVIDER_NOT_CONFIGURED", "AM API Key belum dikonfigurasi di backend.");
+    throw new ProviderError(503, "PROVIDER_NOT_CONFIGURED", "Layanan aktivasi belum dikonfigurasi di server.");
   }
   if (action === "verify" && (!magicLink || !/^https:\/\//i.test(magicLink))) {
-    throw new ProviderError(400, "INVALID_MAGIC_LINK", "Masukkan tautan magic link HTTPS dari email Alight Motion.");
+    throw new ProviderError(400, "INVALID_MAGIC_LINK", "Masukkan tautan magic link HTTPS yang valid.");
   }
   // Provider contract (2026): API key travels in the x-api-key header, never in
   // the JSON body, and the routes are /api/send-link and /api/verify-link.
   const path = action === "send" ? "/api/send-link" : "/api/verify-link";
   const url = new URL(path, settings.AM_API_BASE_URL);
   if (url.protocol !== "https:") {
-    throw new ProviderError(503, "PROVIDER_ENDPOINT_NOT_CONFIGURED", "AM API harus menggunakan HTTPS.");
+    throw new ProviderError(503, "PROVIDER_ENDPOINT_NOT_CONFIGURED", "Konfigurasi layanan aktivasi tidak valid.");
   }
   const payload = action === "send" ? { email } : { email, magicLink };
   return {
@@ -62,12 +62,12 @@ function safeMessage(value: unknown, secret = ""): string | undefined {
 }
 
 export function mapProviderFailure(status: number, raw: unknown, secret = ""): ProviderError {
-  if (status === 401 || status === 403) return new ProviderError(502, "PROVIDER_AUTH_FAILED", "AM API menolak API Key backend. Periksa kredensial provider.");
-  if (status === 429) return new ProviderError(429, "PROVIDER_QUOTA_OR_RATE_LIMIT", "Kuota atau batas permintaan provider tercapai. Coba lagi nanti.");
-  if (status >= 500) return new ProviderError(502, "PROVIDER_UNAVAILABLE", "Layanan provider sedang bermasalah. Coba lagi nanti.");
+  if (status === 401 || status === 403) return new ProviderError(502, "PROVIDER_AUTH_FAILED", "Layanan aktivasi menolak kredensial server. Hubungi pengembang.");
+  if (status === 429) return new ProviderError(429, "PROVIDER_QUOTA_OR_RATE_LIMIT", "Kuota layanan aktivasi tercapai. Coba lagi nanti.");
+  if (status >= 500) return new ProviderError(502, "PROVIDER_UNAVAILABLE", "Layanan aktivasi sedang bermasalah. Coba lagi nanti.");
   const record = asRecord(raw);
   const nested = asRecord(record.error);
-  const message = safeMessage(record.message, secret) ?? safeMessage(nested.message, secret) ?? safeMessage(record.error, secret) ?? "Provider menolak permintaan.";
+  const message = safeMessage(record.message, secret) ?? safeMessage(nested.message, secret) ?? safeMessage(record.error, secret) ?? "Layanan aktivasi menolak permintaan.";
   return new ProviderError(400, "PROVIDER_REQUEST_FAILED", message);
 }
 

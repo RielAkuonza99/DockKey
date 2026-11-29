@@ -6,11 +6,41 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: { coral: "#F47791", teal: "#278F7D", orange: "#F6AA50", lavender: "#A9A2F4", cream: "#FFF9E9" },
-        light: { background: "#FFF9E9", surface: "#FFFFFF", text: "#24232B", muted: "#77747C" },
-        dark: { background: "#171923", surface: "#242633", elevated: "#303342", text: "#F7F5F0", muted: "#B6B5C0" }
+        brand: {
+          coral: "#F2705B",
+          coralSoft: "#FBE3DE",
+          burgundy: "#4E0D16",
+          burgundySoft: "#F4E1E4",
+          cream: "#FFF8EC",
+          green: "#2E8B78",
+          greenSoft: "#DDF2EB",
+          blue: "#5B8DEF",
+          blueSoft: "#E3ECFB",
+          lavender: "#A79BF2",
+          lavenderSoft: "#EDE9FC",
+          amber: "#F3B24B",
+          amberSoft: "#FDF0D9",
+          pink: "#F2A7C3",
+          ink: "#2A2024"
+        },
+        light: {
+          background: "#FFF8EC",
+          surface: "#FFFFFF",
+          elevated: "#FFFDF7",
+          text: "#2A2024",
+          muted: "#7A7076",
+          border: "#EFE6D8"
+        },
+        dark: {
+          background: "#1A1418",
+          surface: "#241C21",
+          elevated: "#2E242A",
+          text: "#F7F1EA",
+          muted: "#B9AEB4",
+          border: "#3B2F35"
+        }
       },
-      borderRadius: { card: "24px", hero: "28px", control: "16px" }
+      borderRadius: { card: "24px", hero: "30px", control: "18px", pill: "999px" }
     }
   },
   plugins: []
