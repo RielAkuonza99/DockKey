@@ -8,13 +8,30 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "plugins": ["expo-router", "expo-secure-store"],
-    "experiments": { "typedRoutes": true },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
     "android": {
       "package": "com.dockkey.app",
       "versionCode": 1,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#FFF9E9" }
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFF9E9"
+      }
     },
-    "ios": { "bundleIdentifier": "com.dockkey.app" }
+    "ios": {
+      "bundleIdentifier": "com.dockkey.app"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "88f3bef4-be16-4125-8ee7-f8268730688a"
+      }
+    },
+    "owner": "rillku"
   }
 }
