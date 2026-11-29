@@ -104,10 +104,12 @@ Do not put `AM_API_KEY` in Expo or `EXPO_PUBLIC_*` variables. Only the public Do
 
 ## Provider integration: AM API Service
 
-DockKey integrates with `https://am-api-service.vercel.app` using the published client contract:
+DockKey integrates with `https://am-api-service.vercel.app` using the current published client contract. The API key travels in the `x-api-key` header, never in the JSON body:
 
-- `POST /api/alightmotion/send-link` with JSON `{ "email": "user@example.com", "apiKey": "..." }`.
-- `POST /api/alightmotion/verify-link` with JSON `{ "email": "user@example.com", "magicLink": "https://...", "apiKey": "..." }`.
+- `POST /api/send-link` with header `x-api-key: <key>` and JSON `{ "email": "user@example.com" }`.
+- `POST /api/verify-link` with header `x-api-key: <key>` and JSON `{ "email": "user@example.com", "magicLink": "https://..." }`.
+
+Claim a key at `https://am-api-service.vercel.app/docs` (the gateway requires joining its WhatsApp channel).
 
 The API key is added by the DockKey backend and is never included in the APK. The user must copy the HTTPS magic link received by email and paste it into DockKey for the verify operation. The provider's verify response includes session tokens; DockKey intentionally discards provider response fields and returns only a safe status/message to the app.
 

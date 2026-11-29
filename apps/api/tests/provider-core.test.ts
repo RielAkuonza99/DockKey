@@ -6,17 +6,18 @@ import { checkLocalLimit } from "../api/_lib/rate-limit-local.js";
 const base: ProviderSettings = { AM_API_KEY: "secret-key", AM_API_BASE_URL: "https://am-api-service.vercel.app" };
 
 describe("buildProviderRequest", () => {
-  it("builds the documented send-link JSON body", () => {
+  it("builds the documented send-link request with x-api-key header", () => {
     const r = buildProviderRequest(base, "send", "a@b.co");
-    assert.equal(r.url, "https://am-api-service.vercel.app/api/alightmotion/send-link");
+    assert.equal(r.url, "https://am-api-service.vercel.app/api/send-link");
     assert.equal(r.headers["Content-Type"], "application/json");
-    assert.deepEqual(JSON.parse(r.body), { email: "a@b.co", apiKey: "secret-key" });
-    assert.equal(r.headers["x-api-key"], undefined);
+    assert.equal(r.headers["x-api-key"], "secret-key");
+    assert.deepEqual(JSON.parse(r.body), { email: "a@b.co" });
   });
-  it("builds the documented verify-link body including magicLink", () => {
+  it("builds the documented verify-link request including magicLink", () => {
     const r = buildProviderRequest(base, "verify", "a@b.co", "https://alight.link/verify?id=123");
-    assert.equal(r.url, "https://am-api-service.vercel.app/api/alightmotion/verify-link");
-    assert.deepEqual(JSON.parse(r.body), { email: "a@b.co", magicLink: "https://alight.link/verify?id=123", apiKey: "secret-key" });
+    assert.equal(r.url, "https://am-api-service.vercel.app/api/verify-link");
+    assert.equal(r.headers["x-api-key"], "secret-key");
+    assert.deepEqual(JSON.parse(r.body), { email: "a@b.co", magicLink: "https://alight.link/verify?id=123" });
   });
   it("requires a key and HTTPS magic link", () => {
     assert.throws(() => buildProviderRequest({ ...base, AM_API_KEY: "" }, "send", "a@b.co"), (e: unknown) => e instanceof ProviderError && e.code === "PROVIDER_NOT_CONFIGURED");

@@ -36,17 +36,17 @@ export function buildProviderRequest(settings: ProviderSettings, action: Provide
   if (action === "verify" && (!magicLink || !/^https:\/\//i.test(magicLink))) {
     throw new ProviderError(400, "INVALID_MAGIC_LINK", "Masukkan tautan magic link HTTPS dari email Alight Motion.");
   }
-  const path = action === "send" ? "/api/alightmotion/send-link" : "/api/alightmotion/verify-link";
+  // Provider contract (2026): API key travels in the x-api-key header, never in
+  // the JSON body, and the routes are /api/send-link and /api/verify-link.
+  const path = action === "send" ? "/api/send-link" : "/api/verify-link";
   const url = new URL(path, settings.AM_API_BASE_URL);
   if (url.protocol !== "https:") {
     throw new ProviderError(503, "PROVIDER_ENDPOINT_NOT_CONFIGURED", "AM API harus menggunakan HTTPS.");
   }
-  const payload = action === "send"
-    ? { email, apiKey: settings.AM_API_KEY }
-    : { email, magicLink, apiKey: settings.AM_API_KEY };
+  const payload = action === "send" ? { email } : { email, magicLink };
   return {
     url: url.toString(),
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    headers: { Accept: "application/json", "Content-Type": "application/json", "x-api-key": settings.AM_API_KEY },
     body: JSON.stringify(payload)
   };
 }
@@ -67,7 +67,7 @@ export function mapProviderFailure(status: number, raw: unknown, secret = ""): P
   if (status >= 500) return new ProviderError(502, "PROVIDER_UNAVAILABLE", "Layanan provider sedang bermasalah. Coba lagi nanti.");
   const record = asRecord(raw);
   const nested = asRecord(record.error);
-  const message = safeMessage(record.message, secret) ?? safeMessage(nested.message, secret) ?? "Provider menolak permintaan.";
+  const message = safeMessage(record.message, secret) ?? safeMessage(nested.message, secret) ?? safeMessage(record.error, secret) ?? "Provider menolak permintaan.";
   return new ProviderError(400, "PROVIDER_REQUEST_FAILED", message);
 }
 
@@ -79,7 +79,7 @@ export function normalizeProviderResponse(action: ProviderAction, email: string,
   const record = asRecord(raw);
   const nested = asRecord(record.data);
   const success = record.success !== false && nested.success !== false && record.status !== "error";
-  const message = safeMessage(record.message, secret) ?? safeMessage(nested.message, secret) ??
+  const message = safeMessage(record.message, secret) ?? safeMessage(nested.message, secret) ?? safeMessage(record.error, secret) ??
     (action === "send" ? "Permintaan pengiriman magic link diterima provider." : "Magic link berhasil diproses provider.");
   return { success, status: action === "send" ? "accepted" : "completed", email, message };
 }

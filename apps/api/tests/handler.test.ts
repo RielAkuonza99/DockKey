@@ -23,7 +23,7 @@ const realFetch = globalThis.fetch;
 
 beforeEach(() => {
   Object.assign(process.env, {
-    NODE_ENV: "test", AM_API_KEY: "k", AM_API_BASE_URL: "https://am-api.test",
+    NODE_ENV: "test", AM_API_KEY: "secret-key", AM_API_BASE_URL: "https://am-api.test",
     RATE_LIMIT_REQUESTS: "2", RATE_LIMIT_WINDOW_SECONDS: "60"
   });
   delete process.env.VERCEL; delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -57,8 +57,9 @@ describe("generatorHandler", () => {
     const { res, out } = mockRes();
     await generatorHandler(req("POST", { email: "User@Example.com" }, "3.3.3.3"), res, "send");
     assert.equal(out.status, 200);
-    assert.equal(seen.url, "https://am-api.test/api/alightmotion/send-link");
-    assert.deepEqual(JSON.parse(String(seen.init?.body)), { email: "user@example.com", apiKey: "k" });
+    assert.equal(seen.url, "https://am-api.test/api/send-link");
+    assert.deepEqual(JSON.parse(String(seen.init?.body)), { email: "user@example.com" });
+    assert.equal((seen.init?.headers as Record<string, string>)["x-api-key"], "secret-key");
     assert.deepEqual(out.body, { data: { success: true, status: "accepted", email: "user@example.com", message: "ok" }, meta: { action: "send" } });
   });
   it("enforces rate limits", async () => {
