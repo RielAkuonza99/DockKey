@@ -24,9 +24,30 @@ DockKey is an Android application for the AM Generator email-verification workfl
 - Validation: Zod
 - Rate limiting: Upstash Redis
 
-## Download
+## Releases
 
-Get the Android release from [GitHub Releases](https://github.com/RielAkuonza99/DockKey/releases).
+| Version | Build | Date | Expo SDK | APK size |
+|---|---:|---|---|---:|
+| 1.0.0 | 4 | Nov 29, 2026 · 11:31 AM | 56.0.0 | 33.02 MB |
+| 2.0.0 | 5 | Nov 30, 2026 · 6:40 AM | 56.0.0 | 33.29 MB |
+
+Developer: **Riel Akuonza**
+
+Both build records reference commit [`5be6dfb`](https://github.com/RielAkuonza99/DockKey/commit/5be6dfb415946655c14f78baba10c2cb1b96a3a8).
+
+### Changes recorded in that commit
+
+- **Provider API:** Updated the AM API Service integration to use `/api/send-link` and `/api/verify-link`.
+- **API key handling:** Moved the provider key to the `x-api-key` request header instead of sending it in the JSON body.
+- **Error handling:** Improved handling of provider responses where the error field is a string.
+- **Android build size:** Restricted the production APK build to ARM64 (`arm64-v8a`).
+- **Release optimization:** Enabled R8 code minification and resource shrinking.
+- **Dependencies:** Removed the unused `@tanstack/react-query` package.
+- **Tests:** Updated backend tests to cover the revised provider request format.
+
+The supplied release records show a 0.27 MB increase from build 4 to build 5. The commit reference provided for both builds is the same, so the available Git history does not establish additional code changes unique to build 5.
+
+[Download APK releases](https://github.com/RielAkuonza99/DockKey/releases)
 
 ## Project status
 
@@ -36,18 +57,18 @@ DockKey 2.0.0 has passed the reported production audit:
 - Backend unit tests: 17/17 passed
 - APK size: approximately 34 MB
 
-These figures are from the supplied audit report and have not been rerun for this documentation update.
+These audit results were supplied separately and have not been rerun for this README update.
 
 ## Future development
 
-Possible future improvements, subject to prioritisation:
+Possible improvements for later versions:
 
 - More detailed request-history controls.
 - Clearer status and error guidance during verification.
 - Additional utility tools related to the app's workflow.
 - Accessibility and usability refinements.
 
-These are ideas for future releases, not features currently promised or available.
+These are planned ideas, not features currently available.
 
 ## Copyright
 
