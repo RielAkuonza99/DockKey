@@ -1,52 +1,143 @@
-# DockKey
+<!--
+  DockKey — public project README
+  Copyright (c) 2026 RielAkuonza99. All rights reserved.
+-->
 
-DockKey is an Expo Android application for the AM API Service AM Generator workflow. The mobile client calls a Vercel Functions backend; the AM API Service API key is stored only in the backend environment and is never bundled into the APK.
+<div align="center">
 
-## Product behavior
+# 🔑 DockKey
 
-1. The user enters an email in DockKey.
-2. DockKey calls `POST /api/v1/generate`.
-3. The Vercel function calls AM API Service's send-verification endpoint.
-4. The user checks the email and returns to DockKey.
-5. The user copies the HTTPS magic link from the email and pastes it into DockKey.
-6. DockKey calls `POST /api/v1/verify` with the email and magic link. The backend processes the link and returns only a safe status/message; provider session tokens are discarded.
+### Your email. Your verification link. One simple flow.
 
-DockKey has no user login, admin login, in-app payment, subscription, balance, or user-managed provider key.
+A lightweight Android companion for the AM API Service **AM Generator** workflow.
 
-## Distribution modes
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://www.android.com/)
+[![Built with](https://img.shields.io/badge/built%20with-Expo%20%2B%20React%20Native-4630EB?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev/)
+[![Backend](https://img.shields.io/badge/backend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+[![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-8B5CF6?style=for-the-badge)](#-copyright--license)
 
-- **Central APK:** the app points to the DockKey-managed Vercel deployment. Requests consume the AM API Service quota of the API key configured by the DockKey operator.
-- **Public source / self-host:** developers deploy `apps/api` to their own Vercel project, configure their own AM API Service API key, and build the Expo app with their backend URL.
+**Designed for a focused experience. Built with a server-side provider integration.**
 
-The same source tree supports both modes. `APP_MODE` is informational (`central` or `selfhost`); it does not change provider credentials by itself.
+</div>
 
-## Repository layout
+---
+
+## ✦ What is DockKey?
+
+**DockKey** is an Android application that provides a simple interface for the AM API Service AM Generator workflow.
+
+Instead of handling provider credentials on the device, DockKey routes requests through a dedicated backend. The backend communicates with AM API Service and returns a safe result to the mobile app.
+
+The experience is intentionally straightforward: enter an email, request a verification link, then paste the received HTTPS magic link back into DockKey to complete verification.
+
+## ✨ Highlights
+
+| | Capability | Description |
+|---|---|---|
+| 📱 | **Focused mobile experience** | A clean Android interface with simple three-tab navigation. |
+| ✉️ | **Email-based flow** | Submit an email address to request a verification link. |
+| 🔗 | **Magic-link verification** | Paste the HTTPS link received by email to continue verification. |
+| 🛡️ | **Server-side credentials** | The AM API key stays in the backend environment and is not bundled into the APK. |
+| ⚡ | **Lightweight delivery** | The production APK reported by the project audit is approximately 34 MB. |
+| 🧩 | **Central or self-hosted backend** | The source supports the official DockKey backend and a separately deployed backend. |
+
+## 🔄 How it works
+
+<div align="center">
+
+**01 — ENTER EMAIL**  
+Provide an email address in DockKey.
+
+↓
+
+**02 — REQUEST LINK**  
+DockKey sends a request to its backend.
+
+↓
+
+**03 — CHECK EMAIL**  
+AM API Service sends the verification email.
+
+↓
+
+**04 — PASTE MAGIC LINK**  
+Copy the HTTPS link from the email and paste it into DockKey.
+
+↓
+
+**05 — VERIFY**  
+The backend processes the link and returns a safe status to the app.
+
+</div>
+
+## 🏗️ Architecture
+
+DockKey separates the Android client from provider credentials and provider communication.
 
 ```text
-apps/mobile/       Expo Router application and EAS APK configuration
-apps/api/api/      Vercel serverless API functions
-packages/contracts Shared TypeScript API contracts
-docs/              Architecture, setup, deployment, and security notes
+┌──────────────────────────┐
+│      DockKey Android     │
+│       Expo / React       │
+└────────────┬─────────────┘
+             │ HTTPS
+             ▼
+┌──────────────────────────┐
+│    DockKey API Backend   │
+│     Vercel Functions     │
+│                          │
+│  • Request validation    │
+│  • Rate limiting         │
+│  • Provider integration  │
+│  • Safe response output  │
+└────────────┬─────────────┘
+             │ x-api-key
+             ▼
+┌──────────────────────────┐
+│      AM API Service      │
+│       AM Generator       │
+└──────────────────────────┘
 ```
 
-## Quality checks
+### Technology
 
-`npm run check` runs typecheck and unit tests (provider adapter, rate limiting, handler). The **CI** workflow (`npm ci`, secret scan, typecheck, tests, required `expo-doctor`, Android bundle export) blocks on any failure. If `package-lock.json` is missing, run **Bootstrap dependencies** once: it applies `expo install --fix`, regenerates the lockfile, and opens a PR.
+- **Mobile:** Expo, React Native, Expo Router, TypeScript
+- **Backend:** Vercel Functions, Node.js, TypeScript
+- **Validation:** Zod
+- **Rate limiting:** Upstash Redis
+- **Build & distribution:** EAS Build (Android APK)
 
-### Verification statuses
+## 📦 Project structure
 
-`/generate` returns `status: accepted`. `/verify` returns `completed` when the provider verify endpoint returns a successful HTTP response. The provider response is allow-listed and session tokens are never forwarded to the mobile client.
+```text
+DockKey/
+├── apps/
+│   ├── mobile/          # Expo Android application
+│   └── api/             # Vercel serverless API
+├── packages/
+│   └── contracts/       # Shared API contracts
+├── docs/                # Project documentation
+├── package.json         # Workspace scripts
+└── package-lock.json
+```
 
-## Requirements
+## 🚀 Getting started
 
-- Node.js 20.19 or newer (use a version supported by the installed Expo SDK)
-- npm with workspaces support
-- Expo account and EAS CLI for cloud APK builds
-- Vercel account for backend deployment
-- AM API Service API key
-- Upstash Redis REST database for production rate limiting
+DockKey is distributed as an Android application. The repository also contains the source code for the mobile client and backend.
 
-## Local development
+### Download
+
+When a public release is available, get the APK from the repository's **Releases** page:
+
+[**Open DockKey Releases →**](https://github.com/RielAkuonza99/DockKey/releases)
+
+### Run from source
+
+Requirements:
+
+- Node.js **20.19.0 or newer**
+- npm
+- Expo tooling for mobile development
+- Vercel tooling and backend environment configuration for API development
 
 Install dependencies from the repository root:
 
@@ -54,76 +145,82 @@ Install dependencies from the repository root:
 npm install
 ```
 
-Run the backend locally:
+Start the mobile application:
 
 ```bash
-cd apps/api
-cp .env.example .env
-# Fill in AM API Service values and Upstash values for production-like testing.
-npx vercel dev
+npm run dev:mobile
 ```
 
-Run the mobile app in another terminal:
+Start the API locally:
 
 ```bash
-cd apps/mobile
-cp .env.example .env
-# Set EXPO_PUBLIC_API_BASE_URL to the local API URL reachable by your device.
-npx expo start
+npm run dev:api
 ```
 
-For a physical Android device, do not use `localhost` as the API hostname. Use the computer's LAN IP for local testing, or deploy the backend and use its HTTPS URL.
-
-## Deploy backend to Vercel
-
-Create a Vercel project from this repository and set **Root Directory** to `apps/api`. Configure the environment variables listed in `apps/api/.env.example` in Vercel Project Settings. Add a production Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-
-Set `APP_MODE=central` for the official backend or `APP_MODE=selfhost` for a self-hosted backend. Add the AM API Service API key and the exact authentication header configuration confirmed by AM API Service. Deploy.
-
-The API routes are:
-
-- `GET /api/v1/health`
-- `POST /api/v1/generate` with `{ "email": "user@example.com" }`
-- `POST /api/v1/verify` with `{ "email": "user@example.com" }`
-
-## Build Android APK
-
-Create/link an EAS project from `apps/mobile`, then configure `EXPO_PUBLIC_API_BASE_URL` in the build environment. The production profile is explicitly configured to produce an APK:
+Run the available project checks:
 
 ```bash
-cd apps/mobile
-npx eas-cli init
-npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL --value https://YOUR-BACKEND.vercel.app --environment production --visibility plaintext
-npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL --value https://YOUR-BACKEND.vercel.app --environment preview --visibility plaintext
-npx eas-cli build --platform android --profile production
+npm run check
 ```
 
-Builds can also be started from GitHub: add the `EXPO_TOKEN` secret and the `API_BASE_URL` repository variable, then run **EAS Android build** (Actions tab). The workflow refuses to build unless the backend health check reports provider and rate limit configured, and it only reports success when EAS returns a FINISHED build with a reachable APK URL.
+The mobile app requires `EXPO_PUBLIC_API_BASE_URL` to point to a reachable DockKey backend. Backend credentials must be configured server-side; see the example environment files in `apps/mobile/` and `apps/api/`.
 
-Do not put `AM_API_KEY` in Expo or `EXPO_PUBLIC_*` variables. Only the public DockKey backend URL belongs in the mobile build.
+## 🔐 Security & privacy
 
-## Provider integration: AM API Service
+Security is part of DockKey's architecture:
 
-DockKey integrates with `https://am-api-service.vercel.app` using the current published client contract. The API key travels in the `x-api-key` header, never in the JSON body:
+- The AM API Service key is configured only in the backend environment.
+- Provider credentials must never be placed in Expo public variables or embedded in the APK.
+- The backend sends the provider key through the `x-api-key` request header.
+- Provider session-token fields are discarded; they are not forwarded to the mobile client.
+- Production rate limiting uses Upstash Redis and is designed to fail closed when the required service is unavailable.
+- Email addresses and request bodies are not persisted by the backend according to the current project documentation.
+- Magic links are sensitive. Do not share them or include them in logs.
 
-- `POST /api/send-link` with header `x-api-key: <key>` and JSON `{ "email": "user@example.com" }`.
-- `POST /api/verify-link` with header `x-api-key: <key>` and JSON `{ "email": "user@example.com", "magicLink": "https://..." }`.
+DockKey's behavior depends on the AM API Service provider. Availability and successful verification are subject to that service.
 
-Claim a key at `https://am-api-service.vercel.app/docs` (the gateway requires joining its WhatsApp channel).
+## 🧪 Project status
 
-The API key is added by the DockKey backend and is never included in the APK. The user must copy the HTTPS magic link received by email and paste it into DockKey for the verify operation. The provider's verify response includes session tokens; DockKey intentionally discards provider response fields and returns only a safe status/message to the app.
+**DockKey 2.0.0 — production audit reported as PASSED.**
 
-Configure `AM_API_KEY` in Vercel. The default provider base URL is `https://am-api-service.vercel.app`; override it only if the provider publishes a different gateway. A real send + verify round trip is still required before production release.
+The following figures are reproduced from the project's supplied audit report; they are not a claim that this README update reran the tests or rebuilt the APK.
 
-## Security
+| Audit item | Reported result |
+|---|---:|
+| Mobile and API typecheck | Exit 0 |
+| Backend unit tests | 17 / 17 passed |
+| Total asset size | Approximately 164 KB |
+| Final APK size | Approximately 34 MB |
+| Navigation | 3 tabs |
+| Credential scan | No source-code credential leak reported |
+| Production build ID | `3696cda1-5309-4349-a0ea-7dbbfd03bd54` |
 
-- Provider credentials exist only in Vercel server-side environment variables.
-- Do not commit `.env`, Vercel tokens, EAS tokens, or provider keys.
-- Production rate limiting requires Upstash Redis; without it the API fails closed instead of silently using per-instance memory limits.
-- Rate limiting is IP-based. Since the central API has no user login, a public APK cannot provide a strong identity boundary. Keep strict rate limits and monitor provider quota. Consider adding a bot challenge or attestation before distributing the central APK widely.
-- The app stores history locally. The backend does not persist email addresses or request bodies.
-- Magic links are sensitive activation material; do not share them or write them to logs.
+## 🧭 Development direction
 
-## License and public repository
+DockKey is a completed application release with room for future development and refinement. The repository is maintained by its owner.
 
-The repository can be public on GitHub, but public visibility alone does not grant reuse rights. No license is selected in this starter. Choose and add a license before describing the repository as open source. If the intended model is source-visible but commercial-use restricted, use a source-available/commercial license instead of calling it OSI-approved open source.
+This project is **not published as an open-source contribution project**. It is presented publicly so people can understand the application and its purpose. Public visibility does not mean that the source code is free to reuse.
+
+## © Copyright & license
+
+**Copyright © 2026 RielAkuonza99. All rights reserved.**
+
+DockKey, including its source code, application design, project structure, documentation, and original assets, is proprietary.
+
+No permission is granted to copy, reproduce, modify, redistribute, publish, sublicense, sell, or commercially exploit this project or substantial portions of it without prior written permission from the copyright holder, except where applicable law expressly permits otherwise.
+
+Viewing this public repository does not grant any license or ownership rights. Third-party libraries and services remain subject to their respective licenses and terms.
+
+For permission requests, contact the repository owner through the GitHub profile:
+
+[**RielAkuonza99 on GitHub**](https://github.com/RielAkuonza99)
+
+---
+
+<div align="center">
+
+**DockKey** · A focused Android experience for the AM Generator workflow.
+
+Made and maintained by **RielAkuonza99**.
+
+</div>
