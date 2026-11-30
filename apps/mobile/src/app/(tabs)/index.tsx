@@ -1,5 +1,5 @@
 import { Image, Linking, Pressable, Text, View } from "react-native";
-import { ArrowRight, ExternalLink, Heart, ShieldCheck, Sparkles } from "lucide-react-native";
+import { ArrowRight, ExternalLink, Heart, Sparkles } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
@@ -68,13 +68,6 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      <View className="mt-4 flex-row items-start rounded-card border border-light-border bg-light-surface p-4 dark:border-dark-border dark:bg-dark-surface">
-        <ShieldCheck color={palette.green} size={20} />
-        <Text className="ml-3 flex-1 text-xs leading-5 text-light-muted dark:text-dark-muted">
-          Kredensial layanan hanya disimpan di server DockKey. Aplikasi tidak pernah meminta atau menyimpan API key.
-        </Text>
-      </View>
-
       <SectionTitle title="Dukungan" hint="Opsional" />
       <Pressable accessibilityRole="button" onPress={() => void openDonate()}>
         <Card className="flex-row items-center">
@@ -91,7 +84,7 @@ export default function HomeScreen() {
         </Card>
       </Pressable>
 
-      <View className="mt-8 items-center">
+      <View className="mt-12 items-center">
         <RillkuLogo width={84} />
         <Text className="mt-2 text-[11px] font-semibold text-light-muted dark:text-dark-muted">
           DockKey 2.0.0 • dibuat oleh Riel Akuonza

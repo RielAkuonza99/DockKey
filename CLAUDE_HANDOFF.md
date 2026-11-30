@@ -1,38 +1,42 @@
-# DockKey project handoff
+# DockKey 2.0.0 handoff
 
 ## Product definition
-DockKey is an Android Expo application for the AM API Service email-verification workflow. The user enters an email, requests a verification email, then asks the provider to retrieve the verification result using the same email.
+DockKey is an Android application for the AM API Service email-verification workflow. It features a curated catalog of tools with a unified branding identity (RillKU).
 
-## Locked decisions
-- Mobile: Expo + React Native + TypeScript + Expo Router + NativeWind.
-- Android distribution: EAS Build, APK output.
-- Backend: Vercel Functions in `apps/api`.
-- Provider: AM API Service.
-- Provider API key: backend environment only; never bundled in the app.
-- Distribution: official central APK plus public source code supporting self-hosting.
-- Central mode uses the operator's AM API Service key and quota.
-- Self-host mode uses the deployer's AM API Service key and quota.
-- No user login, admin login, subscriptions, payments, balance, or user-managed API keys.
-- Production rate limiting uses Upstash Redis.
-- Local history is stored on-device; the backend does not persist request emails.
+## Identity & Branding
+- **Provider:** Riel Akuonza / RillKU.
+- **Colors:** Coral primary (#F2705B), Warm Cream background, Burgundy/Green/Blue accents.
+- **Visuals:** Rounded corners (24-30px), clean typography (Jakarta Sans fallback), custom mascot.
+- **Assets:** Optimized PNGs (avatar, mascot, logo, splash) derived from SVGs via `@resvg/resvg-wasm`.
 
-## Repository layout
-- `apps/mobile`: Expo application.
-- `apps/api/api`: Vercel serverless routes.
-- `packages/contracts`: shared API types.
-- `docs`: deployment, installation, API, architecture, and contributing documentation.
+## Mobile Implementation (2.0.0)
+- **Navigation:** Compact Top Bar with 3 destinations (Home, Tools, Settings).
+- **Home:** Clean landing page highlighting Alight Motion Generator and Support links.
+- **Tools:** Categorized grid of tools. Active: AM Generator. Soon: Media Downloaders, Convert, Preset, Document.
+- **Settings:** Sub-screens for FAQ, Feedback, Theme (Light/Dark/System), History, About, Support.
+- **Popup System:** Global `DialogHost` using `zustand` store for consistent non-native popups.
+- **History:** Local-only storage (AsyncStorage) limited to 100 entries.
+- **Optimization:** arm64-only APK, R8 minification, resource shrinking, optimized asset sizes.
 
-## Provider integration boundary
-The published client repository documents `POST /api/alightmotion/send-link` with `{ email, apiKey }` and `POST /api/alightmotion/verify-link` with `{ email, magicLink, apiKey }`. The API key is sent in a JSON body by the backend only. Verify requires the HTTPS magic link copied from the email. The provider verify response includes session tokens; DockKey discards them and returns only a normalized status/message.
+## Backend Implementation
+- **Vercel Functions:** Serverless API for `/generate` and `/verify`.
+- **Security:** AM API key stored server-side only. No session tokens forwarded to APK.
+- **Rate Limiting:** IP-based via Upstash Redis. Fails closed in production if Redis is missing.
+- **Log Policy:** No payload logging. 12h retention recommended. No artificial keep-alive.
 
-## Security rules
-- Do not put AM API Service credentials in Expo variables, app config, mobile source, GitHub, or logs.
-- Public mobile clients are untrusted. Rate limiting is not authentication.
-- Production Vercel deployments must have Upstash Redis configured; the API fails closed if distributed rate limiting is unavailable.
-- Do not persist raw email requests or verification links on the backend.
-- Do not commit `.env`, tokens, keystores, or signing credentials.
+## Stack & Versions
+- **Expo SDK 56** (Hermes V1).
+- **React Native 0.85.3**.
+- **TypeScript 6.0.3**.
+- **NativeWind 4.2.7**.
+- **Zustand 5.0.0**.
 
-## Current implementation
-Backend (Vercel Functions) and mobile are implemented. Release-hardening pass done: lazy config with fail-closed behaviour, provider-specific send/verify endpoints and request bodies, sanitized provider errors, pure provider logic with unit tests (`apps/api/tests`), CI and EAS GitHub workflows, EAS environments, app icons.
+## Quality Checks
+- `npm run check` (Backend tests 17/17, typecheck).
+- `npx expo-doctor@1.20.0` (Pinned to avoid SDK 56 Hermes advisory).
+- `npx tsc --noEmit` (Mobile typecheck pass).
 
-Still requires external access (not available in the authoring sandbox): npm install and the first CI run, GitHub push, Vercel project + Upstash, real AM API Service key, EAS login (`eas init`, `EXPO_TOKEN`), and the cloud APK build. See `docs/DEPLOYMENT.md`.
+## Known Constraints
+- APK build requires `HOME=$TERMUX_HOME` and `gradleCommand` for arm64 optimization.
+- npm cache issues in sandbox require `--package-lock-only` or `--ignore-scripts`.
+- Vercel `outputDirectory: "public"` required for function-only deployments.
