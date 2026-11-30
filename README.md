@@ -1,24 +1,33 @@
 # DockKey
 
-DockKey adalah aplikasi Android yang membantu pengguna menyelesaikan proses verifikasi email melalui layanan AM Generator.
+DockKey adalah aplikasi Android **multi-tools** yang dirancang untuk mengumpulkan berbagai alat bantu dalam satu aplikasi. Tujuannya adalah memudahkan pengguna mengakses beberapa fungsi dari satu tempat melalui tampilan yang sederhana dan praktis.
 
-Dengan DockKey, pengguna dapat meminta email verifikasi, membuka email tersebut, lalu mengirimkan tautan verifikasi kembali melalui aplikasi. Tujuannya adalah membuat proses verifikasi lebih mudah dilakukan dari perangkat Android.
+DockKey tidak dibuat khusus untuk satu layanan saja. AM Generator merupakan salah satu integrasi alat yang tersedia, sementara fitur lainnya dapat dikembangkan dan ditambahkan secara bertahap.
 
 ## Fitur
 
-- **Meminta email verifikasi** — masukkan alamat email untuk meminta tautan verifikasi.
-- **Mengirim tautan verifikasi** — salin tautan dari email, lalu kirimkan melalui DockKey.
+- **Home** — halaman utama untuk mengakses aplikasi.
+- **Tools** — tempat mengakses alat bantu yang tersedia.
+- **AM Generator** — membantu proses verifikasi email dengan meminta email verifikasi dan mengirimkan tautan verifikasi yang diterima.
 - **Riwayat permintaan** — melihat riwayat permintaan yang tersimpan di aplikasi.
-- **Navigasi sederhana** — mengakses halaman Home, Tools, dan Settings.
-- **Pengelolaan API di server** — kredensial layanan AM API disimpan di sisi backend, bukan ditanam langsung di aplikasi Android.
+- **Settings** — mengakses pengaturan dan preferensi aplikasi.
+- **Sistem pemberitahuan** — menampilkan pesan informasi, konfirmasi, keberhasilan, atau kesalahan.
+
+Ketersediaan setiap alat mengikuti fitur yang sudah dirilis pada versi aplikasi. Halaman atau alat yang masih berstatus Coming Soon belum dapat digunakan.
 
 ## Cara menggunakan
 
 1. Buka DockKey.
-2. Masukkan alamat email yang ingin diverifikasi.
-3. Kirim permintaan email verifikasi.
-4. Buka email yang diterima dan salin tautan verifikasinya.
-5. Kembali ke DockKey, lalu masukkan atau kirim tautan tersebut untuk menyelesaikan verifikasi.
+2. Masuk ke halaman **Tools**.
+3. Pilih alat yang ingin digunakan dan tersedia di aplikasi.
+4. Ikuti petunjuk pada alat tersebut.
+
+Untuk fitur AM Generator:
+
+1. Masukkan alamat email.
+2. Kirim permintaan email verifikasi.
+3. Buka email yang diterima dan salin tautan verifikasinya.
+4. Kembali ke DockKey dan kirim tautan tersebut untuk menyelesaikan proses verifikasi.
 
 ## Teknologi yang digunakan
 
@@ -44,18 +53,18 @@ Versi Android yang telah diterbitkan tersedia melalui halaman GitHub Releases.
 
 ## Status proyek
 
-Versi publik terbaru yang tercatat di repository ini adalah **DockKey 2.0.0**. Fitur atau peningkatan yang belum dirilis tidak dianggap sebagai bagian dari versi yang tersedia saat ini.
+Versi publik terbaru yang tercatat di repository ini adalah **DockKey 2.0.0**. DockKey dikembangkan sebagai aplikasi multi-tools. Alat yang belum dirilis atau masih berstatus Coming Soon merupakan bagian dari rencana pengembangan, bukan fitur yang sudah tersedia.
 
 ## Rencana pengembangan
 
-Beberapa hal yang dapat dikembangkan pada versi berikutnya:
+Pengembangan berikutnya dapat mencakup:
 
-- Pengelolaan riwayat permintaan yang lebih lengkap.
-- Petunjuk status dan pesan kesalahan yang lebih mudah dipahami.
-- Penambahan alat bantu yang masih berkaitan dengan fungsi aplikasi.
-- Peningkatan aksesibilitas dan kenyamanan penggunaan.
+- Penambahan alat bantu dengan fungsi yang beragam.
+- Penyempurnaan alat yang sudah tersedia.
+- Pengelolaan riwayat dan aktivitas yang lebih baik.
+- Peningkatan kemudahan penggunaan dan aksesibilitas.
 
-Daftar tersebut merupakan rencana, bukan fitur yang sudah tersedia.
+Rencana tersebut dapat berubah sesuai arah pengembangan proyek.
 
 ## Pengembang
 
