@@ -1,76 +1,72 @@
 # DockKey
 
-DockKey adalah aplikasi Android **multi-tools** yang dirancang untuk mengumpulkan berbagai alat bantu dalam satu aplikasi. Tujuannya adalah memudahkan pengguna mengakses beberapa fungsi dari satu tempat melalui tampilan yang sederhana dan praktis.
+DockKey adalah aplikasi **Android multi-tools** yang menggabungkan berbagai alat bantu dalam satu tempat. Aplikasi ini dikembangkan agar pengguna dapat mengakses fungsi yang berbeda melalui antarmuka yang sederhana dan praktis.
 
-DockKey tidak dibuat khusus untuk satu layanan saja. AM Generator merupakan salah satu integrasi alat yang tersedia, sementara fitur lainnya dapat dikembangkan dan ditambahkan secara bertahap.
+DockKey tidak berfokus pada satu layanan tertentu. **AM Generator** merupakan salah satu alat yang tersedia di dalam aplikasi, sementara alat lainnya dapat ditambahkan secara bertahap.
 
 ## Fitur
 
-- **Home** — halaman utama untuk mengakses aplikasi.
-- **Tools** — tempat mengakses alat bantu yang tersedia.
-- **AM Generator** — membantu proses verifikasi email dengan meminta email verifikasi dan mengirimkan tautan verifikasi yang diterima.
-- **Riwayat permintaan** — melihat riwayat permintaan yang tersimpan di aplikasi.
-- **Settings** — mengakses pengaturan dan preferensi aplikasi.
-- **Sistem pemberitahuan** — menampilkan pesan informasi, konfirmasi, keberhasilan, atau kesalahan.
+- **Home** — halaman utama untuk mengakses DockKey.
+- **Tools** — menampilkan daftar alat bantu yang tersedia.
+- **AM Generator** — membantu proses verifikasi email melalui permintaan email verifikasi dan pengiriman tautan verifikasi.
+- **Riwayat permintaan** — menampilkan riwayat permintaan yang tersimpan di aplikasi.
+- **Settings** — menyediakan pengaturan dan preferensi aplikasi.
+- **Sistem pemberitahuan** — menampilkan informasi, konfirmasi, pesan berhasil, dan pesan kesalahan.
 
-Ketersediaan setiap alat mengikuti fitur yang sudah dirilis pada versi aplikasi. Halaman atau alat yang masih berstatus Coming Soon belum dapat digunakan.
+> Ketersediaan fitur mengikuti versi aplikasi yang dirilis. Alat atau halaman berstatus **Coming Soon** belum dapat digunakan.
 
-## Cara menggunakan
+## Memulai
 
-1. Buka DockKey.
-2. Masuk ke halaman **Tools**.
-3. Pilih alat yang ingin digunakan dan tersedia di aplikasi.
-4. Ikuti petunjuk pada alat tersebut.
+1. Unduh APK dari [GitHub Releases](https://github.com/RielAkuonza99/DockKey/releases).
+2. Instal aplikasi pada perangkat Android.
+3. Buka DockKey, lalu masuk ke halaman **Tools**.
+4. Pilih alat yang tersedia dan ikuti petunjuk di dalam aplikasi.
 
-Untuk fitur AM Generator:
+### Alur AM Generator
 
 1. Masukkan alamat email.
 2. Kirim permintaan email verifikasi.
-3. Buka email yang diterima dan salin tautan verifikasinya.
+3. Buka email yang diterima, lalu salin tautan verifikasi.
 4. Kembali ke DockKey dan kirim tautan tersebut untuk menyelesaikan proses verifikasi.
 
-## Teknologi yang digunakan
+## Teknologi
 
-| Bagian | Teknologi |
+| Komponen | Teknologi |
 |---|---|
 | Aplikasi Android | Expo, React Native, TypeScript |
 | Navigasi | Expo Router |
-| Tampilan | NativeWind |
+| UI | NativeWind |
 | Backend API | Vercel Functions, Node.js, TypeScript |
 | Validasi data | Zod |
 | Pembatasan permintaan | Upstash Redis |
 
 ## Unduhan
 
-Versi Android yang telah diterbitkan tersedia melalui halaman GitHub Releases.
+Versi Android yang telah diterbitkan dapat diunduh melalui halaman **GitHub Releases**.
 
 | Versi | Build | Expo SDK | Ukuran APK |
 |---|---:|---:|---:|
 | 2.0.0 | 5 | 56.0.0 | 33,29 MB |
 | 1.0.0 | 4 | 56.0.0 | 33,02 MB |
 
-**[Lihat semua rilis dan unduh APK](https://github.com/RielAkuonza99/DockKey/releases)**
+[**Lihat semua rilis dan unduh APK**](https://github.com/RielAkuonza99/DockKey/releases)
 
-## Status proyek
+## Status pengembangan
 
-Versi publik terbaru yang tercatat di repository ini adalah **DockKey 2.0.0**. DockKey dikembangkan sebagai aplikasi multi-tools. Alat yang belum dirilis atau masih berstatus Coming Soon merupakan bagian dari rencana pengembangan, bukan fitur yang sudah tersedia.
+Versi publik terbaru yang tercatat pada README ini adalah **2.0.0**. DockKey dikembangkan sebagai aplikasi multi-tools. Fitur yang belum dirilis atau masih berstatus Coming Soon tidak termasuk dalam fitur yang tersedia saat ini.
 
-## Rencana pengembangan
-
-Pengembangan berikutnya dapat mencakup:
-
+Rencana pengembangan dapat mencakup:
 - Penambahan alat bantu dengan fungsi yang beragam.
 - Penyempurnaan alat yang sudah tersedia.
-- Pengelolaan riwayat dan aktivitas yang lebih baik.
+- Peningkatan pengelolaan riwayat dan aktivitas.
 - Peningkatan kemudahan penggunaan dan aksesibilitas.
 
-Rencana tersebut dapat berubah sesuai arah pengembangan proyek.
+Rencana tersebut dapat berubah mengikuti arah pengembangan proyek.
 
 ## Pengembang
 
-**Riel Akuonza**  
-GitHub: [@RielAkuonza99](https://github.com/RielAkuonza99)
+**Riel Akuonza** · [@RielAkuonza99](https://github.com/RielAkuonza99)
 
 ## Lisensi
 
-DockKey menggunakan **Lisensi MIT**. Ketentuan penggunaan, penyalinan, perubahan, dan distribusi mengikuti isi berkas [LICENSE](LICENSE).
+DockKey menggunakan [Lisensi MIT](LICENSE).
