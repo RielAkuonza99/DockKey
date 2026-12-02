@@ -8,7 +8,7 @@
 4. Use Node.js runtime supported by Vercel and the package dependencies.
 5. Add `AM_API_KEY`, `AM_API_BASE_URL`, `AM_API_TIMEOUT_MS`, and the Upstash/rate-limit variables from `apps/api/.env.example` to the relevant Vercel environments.
 6. Create an Upstash Redis database and configure its REST URL/token.
-7. Configure `AM_API_KEY` from the AM API Service dashboard. The provider client documentation specifies JSON POST bodies containing `apiKey`; no custom API-key header or prefix is used by this adapter.
+7. Configure `AM_API_KEY` from the AM API Service dashboard. The provider contract uses the `x-api-key` header (not JSON body) for authentication. Routes are `/api/send-link` and `/api/verify-link`.
 8. Deploy and check `/api/v1/health`.
 
 Central deployment: `APP_MODE=central`.

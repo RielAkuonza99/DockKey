@@ -1,36 +1,52 @@
 # DockKey design system
 
-## Direction
-Close to the supplied reference: playful, rounded, colorful, mobile-first, editorial dashboard composition. Preserve DockKey's own brand and avoid copying any reference screen exactly.
+## Direction — "Night / Signal"
+Near-black surfaces, a single signal-yellow accent, and calm editorial spacing. The interface should feel like a precision tool, not a colorful template: one accent per screen, generous type, thin borders, and no full-card rainbow backgrounds.
+
+Reference points: dark studio dashboards, underlined filter tabs, pill search fields, compact bottom navigation.
 
 ## Palette
-- Coral: `#F2705B` (primary)
-- Coral soft: `#FBE3DE`
-- Burgundy: `#4E0D16`
-- Cream: `#FFF8EC`
-- Green: `#2E8B78`
-- Blue: `#5B8DEF`
-- Lavender: `#A79BF2`
-- Amber: `#F3B24B`
-- Ink: `#2A2024`
+- Accent (fill): `#FFD60A`
+- On accent: `#111113`
+- Accent ink (text on light surfaces): `#8A6A00`
+- Accent soft (dark tint): `#2A2410`
+- Accent border: `#3D3512`
 
-Light surfaces: background `#FFF8EC`, surface `#FFFFFF`, elevated `#FFFDF7`, text `#2A2024`, muted `#7A7076`, border `#EFE6D8`.
-Dark surfaces: background `#1A1418`, surface `#241C21`, elevated `#2E242A`, text `#F7F1EA`, muted `#B9AEB4`, border `#3B2F35`.
+Status:
+- Danger `#FF453A` / soft `#3A1512`
+- Success `#30D158` / soft `#0F2E1B`
+- Info `#64D2FF` / soft `#0F2430`
+
+Dark surfaces: background `#0B0B0C`, surface `#151517`, elevated `#1E1E21`, text `#F5F5F7`, muted `#8E8E93`, faint `#5A5A5F`, border `#2C2C30`.
+Light surfaces: background `#F5F5F7`, surface `#FFFFFF`, elevated `#ECECEF`, text `#111113`, muted `#6B6B70`, faint `#9A9AA0`, border `#E2E2E6`.
+
+Category colours (`activation`, `media`, `convert`, `preset`, `document`) are used **only** for icon glyphs and low-opacity icon tiles — never for full card backgrounds.
+
+New installs default to **Gelap** (dark); Terang and Ikuti Sistem remain available in Pengaturan → Tema.
 
 ## Typography
-Prefer Plus Jakarta Sans with system fallback. Display 32/800, H1 28/800, H2 23/700, H3 19/700, body 14–16, caption 12.
+System font. Display 30–34 / 800 with tight tracking (-1 px), section labels 10 / 800 uppercase with 2.5 px tracking, body 14 / 400 at 24 px line height, captions 11–12. Avoid more than three type sizes per screen.
 
 ## Geometry
-Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40. Radius: 12 small controls, 16 inputs, 20 small cards, 24 main cards, 28 hero cards. Use soft shadows sparingly.
+Spacing scale: 4, 8, 12, 16, 20, 24, 32. Radius: 16 controls/inputs, 20 cards, 28 hero surfaces, 999 pills. Borders are 1 px hairlines; shadows are reserved for dialogs only.
 
 ## Navigation
-No bottom navigation. A compact top bar exposes three destinations: Home, Tools, and Settings (gear icon). Detail screens are pushed on the stack, not added as tabs.
+- **Top bar:** mascot tile + DockKey wordmark, one history action on the right. No destination tabs in the header.
+- **Bottom navigation:** three destinations — Beranda, Tools, Pengaturan. The active item gets a yellow icon pill; labels stay neutral.
+- **Underline tabs:** used inside a screen for filters (for example the Tools category filter). Active tab = bold label + 3 px yellow underline.
+- Detail screens (generator, history, settings sub-pages) are pushed on the stack and do not show the bottom nav.
 
 ## Core components
-Button, Card, Badge, ToolCard, ListRow, AppHeader, TopNav, DialogHost (global popup system), EmptyState, ThemeToggle.
+Card, PrimaryButton (primary / secondary / ghost), Badge (dot + label), ToolCard (row), ListRow, AppHeader, TopNav, BottomNav, Screen, SectionTitle, DialogHost.
+
+- Primary button: yellow fill, dark label, 52 px height.
+- Badge: tinted pill with a status dot; never colour-only signalling.
+- ToolCard: surface row with tinted icon tile, title, subtitle, status badge, chevron.
+- DialogHost: global modal with tinted icon, one yellow or red confirm action.
 
 ## UX rules
 - Provide loading, empty, error, disabled, and success states.
-- Respect safe areas and minimum touch target 44 pt.
-- Use accessible labels and sufficient contrast.
-- Do not rely on color alone to communicate request status.
+- Respect safe areas and a minimum 44 pt touch target.
+- Use accessible labels and keep contrast safe in both light and dark mode.
+- Search and filters must always be resettable.
+- No fake results or dead buttons for unreleased tools.

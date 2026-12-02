@@ -5,14 +5,14 @@ DockKey is an Android application for the AM API Service email-verification work
 
 ## Identity & Branding
 - **Provider:** Riel Akuonza / RillKU.
-- **Colors:** Coral primary (#F2705B), Warm Cream background, Burgundy/Green/Blue accents.
-- **Visuals:** Rounded corners (24-30px), clean typography (Jakarta Sans fallback), custom mascot.
+- **Colors:** Signal yellow accent (#FFD60A) on near-black surfaces (#0B0B0C), with a light "paper" variant. Category colours are restricted to icon tints.
+- **Visuals:** Rounded corners (16-28px), hairline borders, one accent per screen, custom mascot.
 - **Assets:** Optimized PNGs (avatar, mascot, logo, splash) derived from SVGs via `@resvg/resvg-wasm`.
 
 ## Mobile Implementation (2.0.0)
-- **Navigation:** Compact Top Bar with 3 destinations (Home, Tools, Settings).
-- **Home:** Clean landing page highlighting Alight Motion Generator and Support links.
-- **Tools:** Categorized grid of tools. Active: AM Generator. Soon: Media Downloaders, Convert, Preset, Document.
+- **Navigation:** Bottom navigation with 3 destinations (Beranda, Tools, Pengaturan); brand bar on top.
+- **Home:** Editorial landing page highlighting Alight Motion Generator, quick access, and Support links.
+- **Tools:** Searchable catalog with underline category tabs. Active: AM Generator. Soon: Media Downloaders, Convert, Preset, Document.
 - **Settings:** Sub-screens for FAQ, Feedback, Theme (Light/Dark/System), History, About, Support.
 - **Popup System:** Global `DialogHost` using `zustand` store for consistent non-native popups.
 - **History:** Local-only storage (AsyncStorage) limited to 100 entries.

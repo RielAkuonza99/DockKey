@@ -32,9 +32,9 @@ export default function SupportScreen() {
     <Screen>
       <AppHeader title="Dukung DockKey" subtitle="Support & Donate" />
 
-      <Card className="items-center py-8">
-        <View className="h-20 w-20 items-center justify-center rounded-full bg-brand-coralSoft">
-          <Heart color={palette.coral} size={34} />
+      <Card padded={false} className="items-center px-4 py-8">
+        <View className="h-20 w-20 items-center justify-center rounded-full bg-brand-accent">
+          <Heart color={palette.onAccent} size={34} />
         </View>
         <Text className="mt-4 text-lg font-extrabold text-light-text dark:text-dark-text">Terima kasih sudah mampir</Text>
         <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">

@@ -5,16 +5,34 @@ import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { RillkuLogo } from "../../components/branding/Logo";
-import { palette } from "../../theme/tokens";
+import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
+
+function SectionIcon({
+  icon: Icon,
+  color
+}: {
+  icon: typeof Sparkles;
+  color: string;
+}) {
+  return (
+    <View
+      className="h-10 w-10 items-center justify-center rounded-2xl"
+      style={{ backgroundColor: withAlpha(color, "1F") }}
+    >
+      <Icon color={color} size={19} />
+    </View>
+  );
+}
 
 export default function AboutScreen() {
   const version = Constants.expoConfig?.version ?? "2.0.0";
+  const c = useThemeColors();
 
   return (
     <Screen>
       <AppHeader title="Tentang DockKey" subtitle={`Versi ${version}`} />
 
-      <Card className="items-center py-7">
+      <Card padded={false} className="items-center px-4 py-7">
         <Image
           source={require("../../../assets/icon.png")}
           style={{ width: 76, height: 76, borderRadius: 22 }}
@@ -30,9 +48,7 @@ export default function AboutScreen() {
 
       <Card className="mt-4">
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft">
-            <Sparkles color={palette.coral} size={19} />
-          </View>
+          <SectionIcon icon={Sparkles} color={c.accent} />
           <Text className="ml-3 text-sm font-extrabold text-light-text dark:text-dark-text">Apa itu DockKey?</Text>
         </View>
         <Text className="mt-3 text-sm leading-6 text-light-muted dark:text-dark-muted">
@@ -43,9 +59,7 @@ export default function AboutScreen() {
 
       <Card className="mt-4">
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-greenSoft">
-            <UserRound color={palette.green} size={19} />
-          </View>
+          <SectionIcon icon={UserRound} color={c.success} />
           <Text className="ml-3 text-sm font-extrabold text-light-text dark:text-dark-text">Pengembang</Text>
         </View>
         <Text className="mt-3 text-sm leading-6 text-light-muted dark:text-dark-muted">
@@ -56,9 +70,7 @@ export default function AboutScreen() {
 
       <Card className="mt-4">
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-amberSoft">
-            <Copyright color="#9A6A18" size={19} />
-          </View>
+          <SectionIcon icon={Copyright} color={c.warning} />
           <Text className="ml-3 text-sm font-extrabold text-light-text dark:text-dark-text">Lisensi</Text>
         </View>
         <Text className="mt-3 text-sm leading-6 text-light-muted dark:text-dark-muted">
@@ -73,9 +85,7 @@ export default function AboutScreen() {
 
       <Card className="mt-4">
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-blueSoft">
-            <ShieldCheck color={palette.blue} size={19} />
-          </View>
+          <SectionIcon icon={ShieldCheck} color={c.info} />
           <Text className="ml-3 text-sm font-extrabold text-light-text dark:text-dark-text">Privasi</Text>
         </View>
         <Text className="mt-3 text-sm leading-6 text-light-muted dark:text-dark-muted">
@@ -85,7 +95,7 @@ export default function AboutScreen() {
       </Card>
 
       <View className="mt-7 flex-row items-center justify-center">
-        <Heart color={palette.coral} size={13} />
+        <Heart color={c.danger} size={13} />
         <Text className="ml-1.5 text-[11px] font-semibold text-light-muted dark:text-dark-muted">
           Dibuat dengan teliti oleh RillKU
         </Text>

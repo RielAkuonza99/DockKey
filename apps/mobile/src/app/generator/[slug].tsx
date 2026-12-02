@@ -10,6 +10,7 @@ import { confirmDialog, notifyError, notifyInfo, notifySuccess, notifyWarning } 
 import { sendVerificationEmail, verifyEmail } from "../../lib/api";
 import { useHistoryStore } from "../../features/history/history-store";
 import { palette } from "../../theme/tokens";
+import { useThemeColors } from "../../theme/use-theme-colors";
 
 type Step = "email" | "sent" | "pending" | "done";
 
@@ -28,12 +29,14 @@ function stepIndex(step: Step) {
 export default function GeneratorScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  const c = useThemeColors();
   const [email, setEmail] = useState("");
   const [magicLink, setMagicLink] = useState("");
   const [step, setStep] = useState<Step>("email");
   const [loading, setLoading] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [focused, setFocused] = useState<"email" | "link" | null>(null);
   const addItem = useHistoryStore((state) => state.addItem);
 
   const title = useMemo(
@@ -177,24 +180,25 @@ export default function GeneratorScreen() {
     <Screen>
       <AppHeader title={title} subtitle="Aktivasi Alight Motion" onBack={goBack} />
 
-      <View className="mb-5 flex-row items-center">
+      <View className="mb-6 flex-row items-center">
         {steps.map((item, index) => {
           const done = index < activeStep;
           const current = index === activeStep;
           return (
             <View key={item.id} className="flex-1 flex-row items-center">
               <View
-                className="h-7 w-7 items-center justify-center rounded-full"
+                className="h-7 w-7 items-center justify-center rounded-full border"
                 style={{
-                  backgroundColor: done ? palette.green : current ? palette.coral : palette.light.border
+                  backgroundColor: done ? c.success : current ? c.accentFill : "transparent",
+                  borderColor: done ? c.success : current ? c.accentFill : c.border
                 }}
               >
                 {done ? (
-                  <Check color={palette.cream} size={14} />
+                  <Check color={palette.onAccent} size={14} strokeWidth={3} />
                 ) : (
                   <Text
                     className="text-[11px] font-extrabold"
-                    style={{ color: current ? "#3A2020" : palette.light.muted }}
+                    style={{ color: current ? c.onAccent : c.muted }}
                   >
                     {index + 1}
                   </Text>
@@ -202,14 +206,14 @@ export default function GeneratorScreen() {
               </View>
               <Text
                 className="ml-2 text-[11px] font-bold"
-                style={{ color: current || done ? palette.ink : palette.light.muted }}
+                style={{ color: current || done ? c.text : c.muted }}
               >
                 {item.label}
               </Text>
               {index < steps.length - 1 ? (
                 <View
                   className="mx-2 h-[2px] flex-1 rounded-pill"
-                  style={{ backgroundColor: index < activeStep ? palette.green : palette.light.border }}
+                  style={{ backgroundColor: index < activeStep ? c.success : c.border }}
                 />
               ) : null}
             </View>
@@ -218,15 +222,22 @@ export default function GeneratorScreen() {
       </View>
 
       <View className="mb-5">
-        <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-brand-coral">DockKey × Alight Motion</Text>
-        <Text className="mt-2 text-3xl font-extrabold leading-9 text-light-text dark:text-dark-text">{headline}</Text>
+        <View className="flex-row items-center">
+          <View className="mr-2 h-1.5 w-1.5 rounded-full bg-brand-accent" />
+          <Text className="text-[10px] font-extrabold uppercase tracking-[2.5px] text-light-muted dark:text-dark-muted">
+            DockKey × Alight Motion
+          </Text>
+        </View>
+        <Text className="mt-3 text-[30px] font-extrabold leading-9 tracking-[-0.8px] text-light-text dark:text-dark-text">
+          {headline}
+        </Text>
         <Text className="mt-2 text-sm leading-6 text-light-muted dark:text-dark-muted">{description}</Text>
       </View>
 
       <Card className="mb-4">
         <View className="mb-4 flex-row items-center">
-          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft">
-            <Mail color={palette.coral} size={21} />
+          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-accent/10 dark:bg-brand-accent/15">
+            <Mail color={c.accent} size={21} />
           </View>
           <View className="ml-3 flex-1">
             <Text className="text-base font-extrabold text-light-text dark:text-dark-text">Email verifikasi</Text>
@@ -239,16 +250,24 @@ export default function GeneratorScreen() {
             setEmail(value);
             if (emailError) setEmailError(null);
           }}
+          onFocus={() => setFocused("email")}
+          onBlur={() => setFocused(null)}
           editable={step === "email" && !loading}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="nama@email.com"
-          placeholderTextColor="#A9A0A5"
+          placeholderTextColor={c.faint}
           className="h-14 rounded-control border bg-light-background px-4 text-base text-light-text dark:bg-dark-elevated dark:text-dark-text"
-          style={{ borderColor: emailError ? palette.coral : palette.light.border }}
+          style={{
+            borderColor: emailError ? c.danger : focused === "email" ? c.accentFill : c.border
+          }}
         />
-        {emailError ? <Text className="mt-2 text-xs font-semibold text-brand-coral">{emailError}</Text> : null}
+        {emailError ? (
+          <Text className="mt-2 text-xs font-semibold" style={{ color: c.danger }}>
+            {emailError}
+          </Text>
+        ) : null}
         {step === "email" ? (
           <View className="mt-4">
             <PrimaryButton
@@ -260,7 +279,7 @@ export default function GeneratorScreen() {
           </View>
         ) : (
           <View className="mt-4 flex-row items-center">
-            <CheckCircle2 color={palette.green} size={16} />
+            <CheckCircle2 color={c.success} size={16} />
             <Text className="ml-2 flex-1 text-xs text-light-muted dark:text-dark-muted">
               Email terkirim. Lanjutkan dengan magic link di bawah.
             </Text>
@@ -271,8 +290,10 @@ export default function GeneratorScreen() {
       {step === "sent" || step === "pending" ? (
         <Card className="mb-4">
           <View className="flex-row items-center">
-            <ShieldCheck color={palette.green} size={23} />
-            <Text className="ml-2 flex-1 text-base font-extrabold text-light-text dark:text-dark-text">
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-green/10">
+              <ShieldCheck color={c.success} size={20} />
+            </View>
+            <Text className="ml-3 flex-1 text-base font-extrabold text-light-text dark:text-dark-text">
               Sudah memeriksa email?
             </Text>
           </View>
@@ -286,16 +307,24 @@ export default function GeneratorScreen() {
               setMagicLink(value);
               if (linkError) setLinkError(null);
             }}
+            onFocus={() => setFocused("link")}
+            onBlur={() => setFocused(null)}
             editable={!loading}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
             placeholder="https://..."
-            placeholderTextColor="#A9A0A5"
+            placeholderTextColor={c.faint}
             className="h-14 rounded-control border bg-light-background px-4 text-sm text-light-text dark:bg-dark-elevated dark:text-dark-text"
-            style={{ borderColor: linkError ? palette.coral : palette.light.border }}
+            style={{
+              borderColor: linkError ? c.danger : focused === "link" ? c.accentFill : c.border
+            }}
           />
-          {linkError ? <Text className="mt-2 text-xs font-semibold text-brand-coral">{linkError}</Text> : null}
+          {linkError ? (
+            <Text className="mt-2 text-xs font-semibold" style={{ color: c.danger }}>
+              {linkError}
+            </Text>
+          ) : null}
           <View className="mt-4">
             <PrimaryButton
               title="Verifikasi magic link"
@@ -314,15 +343,15 @@ export default function GeneratorScreen() {
             }}
             className="mt-3 items-center py-2"
           >
-            <Text className="text-sm font-bold text-brand-green">Gunakan email lain</Text>
+            <Text className="text-sm font-bold text-brand-accentInk dark:text-brand-accent">Gunakan email lain</Text>
           </Pressable>
         </Card>
       ) : null}
 
       {step === "done" ? (
-        <Card className="mb-4 items-center py-8">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-greenSoft">
-            <CheckCircle2 color={palette.green} size={34} />
+        <Card padded={false} className="mb-4 items-center px-4 py-8">
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-accent">
+            <CheckCircle2 color={palette.onAccent} size={34} />
           </View>
           <Text className="mt-4 text-xl font-extrabold text-light-text dark:text-dark-text">Semua selesai</Text>
           <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">
@@ -335,7 +364,7 @@ export default function GeneratorScreen() {
       ) : null}
 
       <View className="mt-2 flex-row items-start">
-        <Sparkles color={palette.light.muted} size={14} style={{ marginTop: 2 }} />
+        <Sparkles color={c.faint} size={14} style={{ marginTop: 2 }} />
         <Text className="ml-2 flex-1 text-xs leading-5 text-light-muted dark:text-dark-muted">
           DockKey tidak meminta password email. Magic link bersifat pribadi; jangan bagikan kepada siapa pun.
         </Text>

@@ -1,10 +1,9 @@
 import { Image } from "react-native";
-import { useColorScheme } from "nativewind";
-import { palette } from "../../theme/tokens";
+import { useThemeColors } from "../../theme/use-theme-colors";
 
 export function RillkuLogo({ width = 96, tint }: { width?: number; tint?: string }) {
-  const { colorScheme } = useColorScheme();
-  const color = tint ?? (colorScheme === "dark" ? palette.cream : palette.burgundy);
+  const c = useThemeColors();
+  const color = tint ?? c.text;
 
   return (
     <Image

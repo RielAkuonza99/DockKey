@@ -1,205 +1,371 @@
 # DockKey 2.0.0
 
-**Tool kecil, kerja lebih ringan.** DockKey adalah aplikasi Android ringan dari **RillKU** yang menyatukan tool praktis dalam satu tempat: aktivasi Alight Motion lewat email, dan deretan tool lain yang sedang disiapkan.
+**Tool kecil, kerja lebih ringan.** DockKey adalah aplikasi Android ringan dari **RillKU** yang menyatukan tool praktis dalam satu tempat: aktivasi Alight Motion lewat email, serta deretan tool lain yang sedang disiapkan untuk rilis mendatang.
 
 Dikembangkan oleh **Riel Akuonza** di bawah identitas **RillKU**.
 
 ---
 
-## Identitas
+## 1. Project Overview
 
-| | |
-|---|---|
-| Nama aplikasi | DockKey |
-| Versi | 2.0.0 |
-| Pengembang | Riel Akuonza |
-| Studio / brand | RillKU |
-| Platform | Android (Expo / React Native) |
-| Backend | Vercel Functions |
-| Lisensi | Source-available, bukan open-source permisif — lihat [LICENSE](LICENSE) |
+DockKey adalah aplikasi Android berbasis Expo dan React Native yang menyediakan alur aktivasi Alight Motion melalui email verifikasi dan magic link. Pengguna memasukkan alamat email, menerima tautan verifikasi dari email, lalu menyalin kembali magic link ke aplikasi untuk diproses oleh backend. DockKey tidak meminta password email, tidak menyimpan API key penyedia layanan di dalam APK, dan tidak menampilkan token sesi dari penyedia layanan kepada pengguna.
 
-Warna utama DockKey adalah coral hangat dengan latar krem, dipadukan burgundy, hijau, biru, dan amber. Karakter visualnya membulat, bersih, dan tidak berlebihan.
+Aplikasi ini dirancang sebagai produk source-available (bukan open-source permisif) dengan identitas visual RillKU: permukaan near-black, satu aksen kuning sinyal, sudut membulat, dan tipografi bersih.
 
-## Fitur
+## 2. Key Features
 
-### Navigasi tiga tab
+Fitur yang benar-benar tersedia dalam DockKey 2.0.0:
 
-Tidak ada bottom navigation. DockKey memakai navigasi atas yang ringkas:
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Navigasi 3 Tab** | Beranda, Tools, dan Pengaturan lewat bottom navigation; filter kategori memakai underline tab |
+| **Alight Motion Generator** | Alur aktivasi dua langkah: kirim email verifikasi, lalu tempel magic link HTTPS untuk diproses |
+| **Sistem Popup Global** | Dialog konfirmasi, sukses, error, peringatan, dan informasi yang digunakan ulang di seluruh aplikasi |
+| **Tema Aplikasi** | Pilihan tema Terang, Gelap, atau Ikuti Sistem (default Gelap); disimpan secara lokal di perangkat |
+| **Riwayat Lokal** | Riwayat aktivitas generator disimpan di perangkat (maksimal 100 entri), dapat dihapus kapan saja |
+| **Halaman Segera Hadir** | Katalog tool yang akan datang (Media Downloader, Konversi, Preset, Dokumen) tanpa output palsu |
+| **Splash Screen** | Identitas DockKey + RillKU dengan transisi ringan, tanpa animasi berat |
+| **Support & Donate** | Tautan ke halaman donasi resmi pengembang |
 
-- **Home** — sapaan, identitas DockKey, highlight Alight Motion Generator, dan Support & Donate.
-- **Tools** — seluruh tool dikelompokkan per kategori; tool aktif membuka layar kerjanya, tool lain diberi label **Segera Hadir**.
-- **Settings** (ikon gear) — tema, riwayat, FAQ, feedback, dukungan, dan informasi aplikasi.
+Tool yang tersedia dalam kategori "Segera Hadir" (belum aktif): Media Downloader (TikTok video/audio, YouTube video/audio, Instagram), Vector IMG → SVG, TikTok URL → Preset Alight Motion, Image → XML Generator, dan Document Compressor (PDF/DOCX/TXT/MD).
 
-### Tool yang aktif
+## 3. Application Architecture
 
-- **Alight Motion Generator** — alur dua langkah: kirim email verifikasi, lalu tempel magic link HTTPS dari email untuk diproses. DockKey tidak meminta password email dan tidak menampilkan token sesi layanan.
+DockKey terdiri dari tiga komponen utama:
 
-### Segera hadir
+```text
+Expo Android APK (apps/mobile)
+    |
+    | HTTPS /api/v1/generate, /api/v1/verify
+    v
+Vercel Serverless Functions (apps/api)
+    |-- Validasi request dengan Zod
+    |-- Rate limit berbasis IP (Upstash Redis)
+    |-- Adapter penyedia layanan (header x-api-key)
+    |-- Kredensial tersimpan di environment server
+    |
+    v
+AM API Service
+    |-- Kirim email verifikasi
+    |-- Verifikasi magic link
+    |-- Token sesi penyedia layanan dibuang oleh DockKey, tidak dikirim ke APK
+```
 
-Tool berikut sudah terdaftar di katalog, tetapi **belum aktif** dan tidak menampilkan hasil palsu:
+### Detail komponen
 
-- Media Downloader: TikTok video, TikTok audio, YouTube video, YouTube audio, Instagram.
-- Vector IMG → SVG.
-- TikTok URL → Preset Alight Motion.
-- Image → XML Generator.
-- Document Compressor: PDF, DOCX, TXT, MD.
+- **Mobile (`apps/mobile`):** Expo Router dengan stack dan bottom navigation tiga tujuan. Semua layar diatur di `src/app/`, komponen UI di `src/components/`, dan logika state di `src/features/`.
+- **Backend (`apps/api`):** Vercel Functions dengan rute `/api/v1/generate` dan `/api/v1/verify`. Rate limit menggunakan Upstash Redis; tanpa Upstash di produksi, API gagal tertutup (fail closed).
+- **Kontrak bersama (`packages/contracts`):** Tipe TypeScript yang dibagikan antara mobile dan backend.
+- **Dokumentasi (`docs/`):** Catatan arsitektur, API, deployment, desain, dan instalasi.
 
-Setiap tool baru cukup ditambahkan ke `apps/mobile/src/features/tools/catalog.ts`; halaman Segera Hadir akan otomatis memakai datanya.
+## 4. Technology Stack
 
-### Pengalaman aplikasi
+Teknologi yang benar-benar digunakan dalam DockKey 2.0.0:
 
-- Splash screen dengan identitas DockKey + RillKU, transisi ringan tanpa animasi berat.
-- Sistem popup global: info, sukses, peringatan, error, konfirmasi, dan konfirmasi tindakan destruktif.
-- Tema terang, gelap, atau mengikuti sistem; pilihan disimpan di perangkat.
-- Riwayat aktivitas lokal (maksimal 100 entri) yang bisa dihapus kapan saja.
-- Penanganan error jaringan yang ramah, status loading, dan pencegahan permintaan ganda.
+| Kategori | Teknologi | Versi |
+|----------|-----------|-------|
+| Framework mobile | Expo | SDK 56 |
+| UI library | React Native | 0.85.3 |
+| Bahasa | TypeScript | 6.0.3 (mobile), 5.9.0 (API) |
+| Styling | NativeWind (Tailwind CSS) | 4.2.7 |
+| Navigasi | Expo Router | ~56.2.22 |
+| Manajemen state | Zustand | 5.0.0 |
+| Penyimpanan lokal | @react-native-async-storage/async-storage | 2.2.0 |
+| Ikon | lucide-react-native | ^0.468.0 |
+| SVG | react-native-svg | 15.15.4 |
+| Backend | Vercel Functions | Node.js |
+| Rate limit | @upstash/ratelimit + @upstash/redis | Terbaru |
+| Validasi | Zod | ^4.1.0 |
+| Build APK | EAS Build | Terbaru |
 
-## Instalasi
+## 5. Project Structure
 
-Kebutuhan:
+```text
+dockkey/
+├── .github/
+│   ├── check-secrets.sh              # Pemeriksaan kebocoran rahasia saat CI
+│   └── workflows/
+│       ├── bootstrap-deps.yml         # Align dependensi Expo SDK 56
+│       ├── ci.yml                     # Typecheck, tes, expo-doctor, export Android
+│       └── eas-build.yml              # Build APK melalui EAS
+├── LICENSE                            # Lisensi kustom Riel Akuonza / RillKU
+├── README.md                          # Dokumentasi utama (file ini)
+├── package.json                       # Monorepo root (workspaces)
+├── package-lock.json                  # Lockfile untuk instalasi deterministik
+├── .npmrc                             # Konfigurasi npm (legacy-peer-deps, save-exact)
+├── .gitignore                         # Menyimpan node_modules, .env, build artifacts, dll.
+├── CLAUDE_HANDOFF.md                  # Catatan handoff proyek
+├── apps/
+│   ├── mobile/
+│   │   ├── app.json                   # Konfigurasi Expo dan EAS
+│   │   ├── eas.json                   # Profil build EAS
+│   │   ├── metro.config.js            # Konfigurasi Metro dengan fallback NativeWind
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── tailwind.config.js
+│   │   ├── global.css
+│   │   ├── nativewind-env.d.ts
+│   │   ├── .env.example               # Template variabel environment mobile
+│   │   ├── assets/                    # Ikon, splash, logo, maskot, avatar
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   │   ├── _layout.tsx        # Root layout + splash + DialogHost
+│   │   │   │   ├── (tabs)/            # Home, Tools, Settings
+│   │   │   │   ├── generator/[slug].tsx
+│   │   │   │   ├── history.tsx
+│   │   │   │   ├── coming-soon/[slug].tsx
+│   │   │   │   └── settings/          # Tema, FAQ, Feedback, Tentang, Dukungan
+│   │   │   ├── components/            # UI dasar, popup, navigasi, branding
+│   │   │   ├── features/              # Katalog tool, riwayat
+│   │   │   ├── lib/                   # Klien API
+│   │   │   └── theme/                 # Token warna, penyimpanan tema
+│   │   └── node_modules/
+│   └── api/
+│       ├── api/
+│       │   ├── _lib/                  # Konfigurasi, handler, rate limit, adapter penyedia
+│       │   └── v1/                    # generate.ts, verify.ts, health.ts
+│       ├── tests/                     # Uji unit backend (17 tes)
+│       ├── package.json
+│       ├── tsconfig.json
+│       ├── vercel.json                # Konfigurasi Vercel (outputDirectory: public)
+│       └── .env.example               # Template variabel environment backend
+├── packages/
+│   └── contracts/
+│       ├── package.json
+│       └── src/index.ts               # Tipe API bersama
+└── docs/
+    ├── API.md                         # Referensi endpoint API
+    ├── ARCHITECTURE.md                # Arsitektur sistem
+    ├── DEPLOYMENT.md                  # Panduan deployment
+    ├── DESIGN_SYSTEM.md               # Sistem desain dan branding
+    └── INSTALLATION.md                # Panduan instalasi dan self-hosting
+```
+
+## 6. Installation Guide
+
+### Persyaratan sistem
 
 - Node.js 20.19 atau lebih baru
 - npm dengan dukungan workspaces
-- Akun Expo + EAS CLI untuk build APK
-- Akun Vercel untuk backend
+- Akun Expo dan EAS CLI (untuk build APK)
+- Akun Vercel (untuk deployment backend)
 - API key AM API Service (khusus operator backend)
-- Upstash Redis REST untuk rate limit produksi
+- Upstash Redis REST database (untuk rate limit produksi)
+
+### Instalasi dependensi
 
 ```bash
+# Dari root repository
 npm install
 ```
 
-Jalankan backend lokal:
+Pastikan `package-lock.json` tersedia untuk instalasi deterministik. Jika belum tersedia, jalankan workflow **Bootstrap dependencies** di GitHub Actions.
 
-```bash
-cd apps/api
-cp .env.example .env
-npx vercel dev
-```
+## 7. Environment Variables
 
-Jalankan aplikasi:
-
-```bash
-cd apps/mobile
-cp .env.example .env
-npx expo start
-```
-
-Untuk perangkat Android fisik, jangan memakai `localhost` sebagai host API. Gunakan IP LAN komputer atau URL HTTPS backend yang sudah dideploy.
-
-## Struktur repositori
-
-```text
-apps/mobile/                 Aplikasi Expo Router + konfigurasi EAS
-  src/app/(tabs)/            Home, Tools, Settings
-  src/app/settings/          Tema, FAQ, Feedback, Tentang, Dukungan
-  src/app/generator/         Alur Alight Motion Generator
-  src/app/coming-soon/       Halaman informasi tool yang belum aktif
-  src/features/tools/        Katalog tool (mudah ditambah)
-  src/components/feedback/   Sistem popup global
-  src/components/ui/         Komponen dasar (Card, Button, ToolCard, dll.)
-  src/theme/                 Token warna, radius, dan penyimpanan tema
-apps/api/api/                Vercel serverless functions
-packages/contracts/          Kontrak API bersama
-docs/                        Catatan arsitektur, API, deployment, desain
-```
-
-## Konfigurasi environment
-
-### Mobile (`apps/mobile/.env`)
+### Mobile (`apps/mobile/.env.example`)
 
 ```bash
 # Hanya URL backend publik. Jangan pernah menaruh secret di EXPO_PUBLIC_*.
 EXPO_PUBLIC_API_BASE_URL=https://your-dockkey-backend.vercel.app
 ```
 
-Nilai ini ditanam saat build. Backend wajib HTTPS; HTTP hanya ditoleransi untuk host lokal saat mode development.
+Salin `.env.example` menjadi `.env` dan isi dengan URL backend Anda. Nilai ini ditanam saat build APK melalui EAS. Backend wajib menggunakan HTTPS; HTTP hanya ditoleransi untuk host lokal saat development.
 
-### Backend (`apps/api/.env`)
+### Backend (`apps/api/.env.example`)
 
 ```bash
-APP_MODE=central
+APP_MODE=central          # central | selfhost
+
+# Kredensial penyedia layanan (server-side only, tidak pernah masuk APK)
 AM_API_KEY=
 AM_API_BASE_URL=https://am-api-service.vercel.app
 AM_API_TIMEOUT_MS=20000
+
+# Rate limit produksi (Upstash Redis REST). Wajib di produksi.
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 RATE_LIMIT_REQUESTS=5
 RATE_LIMIT_WINDOW_SECONDS=60
+
+# Opsional: origin browser yang diizinkan oleh CORS (aplikasi native tidak perlu).
 DOCKKEY_ALLOWED_ORIGINS=
 ```
 
-- `AM_API_KEY` hanya boleh ada di environment server.
-- `UPSTASH_*` wajib di produksi. Tanpa itu backend menolak permintaan (fail closed).
-- `DOCKKEY_ALLOWED_ORIGINS` hanya diperlukan jika ada klien web; aplikasi native tidak membutuhkannya.
+Perhatikan:
+- `AM_API_KEY` hanya boleh diisi di environment server (Vercel Project Settings), tidak di git, tidak di Expo.
+- `UPSTASH_*` wajib di produksi. Tanpa konfigurasi ini, backend menolak permintaan (fail closed).
+- `DOCKKEY_ALLOWED_ORIGINS` hanya diperlukan jika ada klien web; aplikasi native tidak menggunakannya.
 
-## Backend dan deployment
+## 8. Development Guide
 
-Deploy `apps/api` sebagai proyek Vercel dengan **Root Directory** `apps/api`, lalu isi environment di Project Settings. Health check ringan tersedia di:
+### Menjalankan backend secara lokal
 
-```text
-GET /api/v1/health
+```bash
+cd apps/api
+cp .env.example .env
+# Isi AM_API_KEY dan Upstash sesuai kebutuhan pengujian
+npx vercel dev
 ```
 
-Endpoint aplikasi:
-
-```text
-POST /api/v1/generate   { "email": "user@example.com" }
-POST /api/v1/verify     { "email": "user@example.com", "magicLink": "https://..." }
-```
-
-Keduanya mengembalikan status aman dan pesan singkat; token sesi dari layanan aktivasi dibuang di server.
-
-### Catatan operasional
-
-- **Tanpa keep-alive buatan.** Tidak ada ping berkala untuk menjaga function tetap hangat.
-- **Tanpa cron atau scheduled call yang tidak perlu.** Function hanya berjalan saat ada permintaan pengguna atau health check.
-- **Cold start** ditangani dengan inisialisasi lazy: koneksi Redis dan konfigurasi dibuat saat pertama dibutuhkan, bukan saat modul dimuat.
-- **Health check ringan.** Hanya membaca boolean konfigurasi; tidak memanggil layanan eksternal.
-- **Tanpa penyimpanan payload.** Email dan magic link tidak ditulis ke database atau log aplikasi.
-- **Log monitoring.** DockKey tidak menyimpan log aplikasi sendiri. Log runtime mengikuti platform hosting dan bersifat sementara. Jika operator menambahkan log eksternal, retensi harus dibatasi maksimum 12 jam dengan pembersihan otomatis, dan isi payload sensitif tidak boleh dicatat.
-
-## Build APK
+### Menjalankan aplikasi mobile
 
 ```bash
 cd apps/mobile
-npx eas-cli init
-npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL \
-  --value https://YOUR-BACKEND.vercel.app --environment production --visibility plaintext
-npx eas-cli build --platform android --profile production
+cp .env.example .env
+# Set EXPO_PUBLIC_API_BASE_URL ke URL backend yang dapat dijangkau perangkat
+npx expo start
 ```
 
-Profil produksi menghasilkan APK arm64 dengan R8/minify dan shrink resources untuk menekan ukuran unduhan. Jangan menaruh `AM_API_KEY` di Expo atau variabel `EXPO_PUBLIC_*`.
+Untuk perangkat Android fisik, jangan gunakan `localhost` sebagai host API. Gunakan IP LAN komputer atau URL HTTPS backend yang sudah dideploy.
 
-## Pengujian
+### Struktur alur generator
+
+Pengguna memasukkan email → sistem mengirim email verifikasi → pengguna menyalin magic link dari email → magic link ditempel kembali di DockKey → diproses oleh backend. DockKey tidak menyimpan atau menampilkan token sesi penyedia layanan.
+
+## 9. Testing
+
+Berikut perintah pengujian yang dapat diverifikasi berdasarkan hasil audit sebelumnya:
 
 ```bash
-npm run check                 # typecheck + unit test backend
-cd apps/mobile && npx tsc --noEmit
+# Typecheck seluruh workspaces (mobile + API)
+npm run typecheck
+
+# Uji unit backend (handler dan adapter penyedia)
+npm test
+
+# Pemeriksaan kompatibilitas Expo (SDK 56, Hermes V1)
 cd apps/mobile && npx expo-doctor@1.20.0
+
+# Ekspor bundle Android untuk validasi build
 cd apps/mobile && npx expo export --platform android
 ```
 
-> **Catatan kompatibilitas:** Expo SDK 56 memakai Hermes V1 `250829098.0.10`, yang memiliki advisory memori dari React Native. Perbaikannya tersedia di SDK 57 / RN 0.86.2. CI memakai `expo-doctor@1.20.0` agar advisory upstream ini tidak memblokir pemeriksaan kompatibilitas lain; peningkatan SDK akan dilakukan terpisah setelah seluruh tool 2.0 stabil.
+**Hasil audit teknis sebelumnya (dari laporan audit yang dilakukan):**
 
-Yang perlu diuji sebelum rilis: navigasi tiga tab, semua popup, alur generator (kirim email, magic link valid/tidak valid, timeout), tema terang/gelap, hapus riwayat, pembukaan halaman Segera Hadir, serta build APK di perangkat Android.
+| Pemeriksaan | Hasil |
+|-------------|-------|
+| Status audit | PASSED |
+| Typecheck mobile | Exit 0 |
+| Typecheck API | Exit 0 |
+| Uji unit backend | 17/17 passed |
+| Total ukuran aset | Sekitar 164 KB |
+| Ukuran APK final | 34 MB |
+| Navigasi aplikasi | 3 tab |
+| Kebocoran kredensial | Tidak ditemukan di kode sumber yang diperiksa |
+| Build ID APK | 3696cda1-5309-4349-a0ea-7dbbfd03bd54 |
 
-## Keamanan dan privasi
+Angka di atas berasal dari laporan audit teknis yang telah dilakukan sebelumnya. Pengujian ulang tidak dilakukan sebagai bagian dari tugas ini.
 
-- Kredensial layanan hanya ada di environment server dan tidak pernah masuk APK.
-- Semua komunikasi aplikasi ke backend memakai HTTPS.
-- Rate limit berbasis IP memakai Upstash Redis dan gagal tertutup jika penyimpanan tidak tersedia.
-- Backend tidak menyimpan email, magic link, atau token sesi.
-- Riwayat aktivitas hanya tersimpan lokal di perangkat dan dapat dihapus pengguna.
-- Magic link bersifat sensitif; aplikasi mengingatkan pengguna untuk tidak membagikannya.
-- Pesan error ke pengguna dibuat generik agar detail infrastruktur tidak terbuka.
+Area yang perlu diuji sebelum rilis produksi: navigasi tiga tab, semua popup (konfirmasi, sukses, error, peringatan, informasi), alur generator (kirim email, magic link valid/tidak valid, timeout), tema terang/gelap, penghapusan riwayat, pembukaan halaman Segera Hadir, dan build APK di perangkat Android.
 
-Temukan masalah keamanan? Laporkan secara privat ke pengembang, bukan lewat issue publik yang memuat data sensitif.
+## 10. Build & Release
 
-## Lisensi
+### Build APK produksi
+
+```bash
+cd apps/mobile
+
+# Inisialisasi atau tautkan proyek EAS
+npx eas-cli init
+
+# Setel URL backend sebagai environment variabel EAS
+npx eas-cli env:create --name EXPO_PUBLIC_API_BASE_URL \
+  --value https://YOUR-BACKEND.vercel.app --environment production --visibility plaintext
+
+# Build APK produksi
+npx eas-cli build --platform android --profile production
+```
+
+Profil produksi di `eas.json` dikonfigurasi untuk:
+- Output APK (`android.buildType = apk`)
+- Arsitektur arm64-only (`-PreactNativeArchitectures=arm64-v8a`)
+- R8/minify dan shrink resources melalui `expo-build-properties`
+
+Jangan menaruh `AM_API_KEY` di Expo atau variabel `EXPO_PUBLIC_*`. Hanya URL backend publik yang termasuk dalam build mobile.
+
+## 11. Deployment Guide
+
+### Deployment backend ke Vercel
+
+1. Push repositori ke GitHub.
+2. Impor repositori ke Vercel.
+3. Setel **Root Directory** proyek Vercel ke `apps/api`.
+4. Tambahkan variabel environment dari `apps/api/.env.example` di Project Settings Vercel:
+   - `AM_API_KEY`
+   - `AM_API_BASE_URL`
+   - `AM_API_TIMEOUT_MS`
+   - `UPSTASH_REDIS_REST_URL`
+   - `UPSTASH_REDIS_REST_TOKEN`
+   - `RATE_LIMIT_REQUESTS`
+   - `RATE_LIMIT_WINDOW_SECONDS`
+   - `APP_MODE` (`central` untuk resmi, `selfhost` untuk deployment sendiri)
+5. Buat database Upstash Redis dan konfigurasikan REST URL/token.
+6. Deploy dan periksa kesehatan backend di `GET /api/v1/health`.
+
+### Catatan operasional backend
+
+- Tidak ada *keep-alive* buatan atau ping berkala.
+- Tidak ada cron atau panggilan terjadwal yang tidak perlu.
+- *Cold start* ditangani dengan inisialisasi lazy: koneksi Redis dan konfigurasi dibuat saat pertama kali dibutuhkan.
+- Health check ringan: hanya membaca boolean konfigurasi, tidak memanggil layanan eksternal.
+- Tidak ada penyimpanan payload: email dan magic link tidak ditulis ke database atau log aplikasi.
+- Log monitoring mengikuti platform hosting dan bersifat sementara. Jika operator menambahkan log eksternal, retensi harus dibatasi maksimum 12 jam dengan pembersihan otomatis; isi payload sensitif tidak boleh dicatat.
+
+## 12. Security
+
+### Penanganan kredensial
+
+- Kredensial penyedia layanan hanya tersimpan di environment server (Vercel), tidak pernah dimasukkan ke APK atau repositori publik.
+- Semua komunikasi aplikasi ke backend menggunakan HTTPS.
+- Rate limit berbasis IP menggunakan Upstash Redis; API gagal tertutup jika penyimpanan tidak tersedia.
+- Backend tidak menyimpan email, magic link, atau token sesi penyedia layanan.
+- Riwayat aktivitas hanya disimpan lokal di perangkat pengguna dan dapat dihapus kapan saja.
+- Pesan error yang ditampilkan kepada pengguna dibuat generik untuk tidak membocorkan detail infrastruktur.
+- Magic link bersifat sensitif; aplikasi memberi peringatan kepada pengguna untuk tidak membagikannya.
+
+### Pencegahan kebocoran rahasia
+
+Workflow CI memeriksa secara otomatis:
+- File `.env` yang tidak sengaja di-commit (kecuali `.env.example`)
+- File signing material (`.keystore`, `.jks`, `.p8`, `.p12`, `.mobileprovision`)
+- Pola token GitHub (`ghp_`, `github_pat_`), AWS Access Key (`AKIA`), dan private key PEM
+
+Jika menemukan masalah keamanan, laporkan secara privat ke pengembang, bukan melalui issue publik yang memuat data sensitif.
+
+## 13. Audit Report
+
+Ringkasan hasil audit DockKey 2.0.0 (berdasarkan laporan audit teknis sebelumnya):
+
+| Aspek | Status | Detail |
+|-------|--------|--------|
+| Status audit | **PASSED** | Semua komponen utama telah diperiksa |
+| Typecheck mobile | Exit 0 | `tsc --noEmit` lolos |
+| Typecheck API | Exit 0 | `tsc --noEmit` lolos |
+| Uji unit backend | 17/17 passed | Handler, adapter penyedia, rate limit |
+| Ukuran aset total | ~164 KB | Ikon, splash, logo, maskot, avatar dioptimalkan |
+| Ukuran APK final | 34 MB | arm64-only, R8/minify, shrink resources |
+| Navigasi | 3 tab | Beranda, Tools, Pengaturan (bottom nav) |
+| Kebocoran kredensial | Tidak ditemukan | Tidak ada secret di kode sumber yang diperiksa |
+| Build APK | Selesai | Build ID: `3696cda1-5309-4349-a0ea-7dbbfd03bd54` |
+
+Catatan: Angka di atas berasal dari laporan audit teknis yang dilakukan sebelumnya. Pengujian ulang tidak dilakukan sebagai bagian dari tugas dokumentasi ini.
+
+## 14. Known Limitations
+
+- **SDK 56 Hermes V1 advisory:** Expo SDK 56 menggunakan Hermes V1 versi yang memiliki masalah memori dikenal. Perbaikan tersedia di Expo SDK 57 / React Native 0.86.2, tetapi peningkatan SDK dilakukan terpisah setelah seluruh tool 2.0 stabil. CI menggunakan `expo-doctor@1.20.0` agar advisory upstream tidak memblokir pemeriksaan kompatibilitas lainnya.
+- **AM API Service API key:** Harus diklaim secara manual melalui saluran WhatsApp penyedia layanan dan diatur di Vercel Project Settings sebelum generator dapat berfungsi di produksi.
+- **Upstash Redis wajib di produksi:** Tanpa Upstash, backend menolak semua permintaan di lingkungan produksi (fail closed).
+- **Build APK memerlukan EAS:** Tidak ada opsi build APK lokal tanpa EAS CLI dan akun Expo.
+- **Semua tool "Segera Hadir" belum aktif:** Hanya Alight Motion Generator yang tersedia untuk digunakan saat ini.
+- **Aplikasi hanya Android:** Tidak ada build iOS dalam konfigurasi saat ini.
+
+## 15. License
+
+DockKey adalah proyek **source-available**, bukan open-source permisif.
 
 DockKey **boleh digunakan** untuk keperluan pribadi. Menjual ulang, mendistribusikan secara komersial, atau memaketkan DockKey ke produk lain memerlukan izin tertulis dari pengembang. Hanya pengembang dan pihak yang diberi izin tertulis yang boleh menjual atau mendistribusikan DockKey secara komersial. Karya turunan tidak boleh dipakai untuk menghindari ketentuan ini.
 
-DockKey adalah proyek **source-available**, bukan open-source permisif. Teks lengkap ada di [LICENSE](LICENSE).
+Teks lengkap lisensi tersedia di [LICENSE](LICENSE).
 
 © 2026 Riel Akuonza / RillKU. Seluruh hak dilindungi.

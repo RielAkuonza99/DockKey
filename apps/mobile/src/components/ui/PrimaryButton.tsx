@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { palette } from "../../theme/tokens";
+import { useThemeColors } from "../../theme/use-theme-colors";
 
 type Variant = "primary" | "secondary" | "ghost";
 
@@ -19,20 +19,26 @@ export function PrimaryButton({
   variant?: Variant;
   icon?: LucideIcon;
 }) {
+  const c = useThemeColors();
   const inactive = disabled || loading;
+
   const surface =
-    variant === "primary" ? palette.coral : variant === "secondary" ? palette.burgundy : "transparent";
-  const label = variant === "primary" ? "#3A2020" : variant === "secondary" ? palette.cream : palette.coral;
+    variant === "primary" ? c.accentFill : variant === "secondary" ? c.surface : "transparent";
+  const label = variant === "primary" ? c.onAccent : variant === "secondary" ? c.text : c.accent;
+  const border = variant === "secondary" ? c.border : variant === "ghost" ? `${c.accentFill}66` : "transparent";
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      className={`h-[52px] flex-row items-center justify-center rounded-control px-5 ${
-        variant === "ghost" ? "border border-brand-coral/40" : ""
-      }`}
-      style={{ backgroundColor: surface, opacity: inactive ? 0.65 : 1 }}
+      className="h-[52px] flex-row items-center justify-center rounded-control border px-5"
+      style={{
+        backgroundColor: surface,
+        borderColor: border,
+        opacity: inactive ? 0.55 : 1
+      }}
     >
       {loading ? (
         <ActivityIndicator color={label} />

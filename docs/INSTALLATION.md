@@ -11,7 +11,7 @@
 
 ## Backend
 
-Deploy `apps/api` as the Vercel project root. Copy `apps/api/.env.example` into the Vercel environment settings and set `AM_API_KEY` from the AM API Service dashboard. The integration sends the key in the backend-to-provider JSON request body. Production requests require Upstash Redis configuration.
+Deploy `apps/api` as the Vercel project root. Copy `apps/api/.env.example` into the Vercel environment settings and set `AM_API_KEY` from the AM API Service dashboard. The provider contract uses the `x-api-key` header (not JSON body) for authentication. Production requests require Upstash Redis configuration.
 
 ## Mobile
 

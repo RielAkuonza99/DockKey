@@ -6,15 +6,18 @@ export function Screen({
   children,
   scroll = true,
   padded = true,
-  header
-}: PropsWithChildren<{ scroll?: boolean; padded?: boolean; header?: ReactNode }>) {
+  header,
+  padBottom = 40
+}: PropsWithChildren<{ scroll?: boolean; padded?: boolean; header?: ReactNode; padBottom?: number }>) {
   return (
     <SafeAreaView className="flex-1 bg-light-background dark:bg-dark-background" edges={["top"]}>
       {header}
       {scroll ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ padding: padded ? 20 : 0, paddingBottom: 36 }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={{ padding: padded ? 20 : 0, paddingBottom: padBottom }}
         >
           {children}
         </ScrollView>

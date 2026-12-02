@@ -79,25 +79,30 @@ export default function RootLayout() {
             backgroundColor: resolved === "dark" ? palette.dark.background : palette.light.background
           }}
         >
-          <Image
-            source={require("../../assets/mascot.png")}
-            style={{ width: 132, height: 132 }}
-            resizeMode="contain"
-            accessibilityLabel="Maskot DockKey"
-          />
-          <Text className="mt-3 text-3xl font-extrabold text-light-text dark:text-dark-text">DockKey</Text>
+          <View className="h-32 w-32 items-center justify-center rounded-[36px] border border-light-border bg-light-surface dark:border-dark-border dark:bg-dark-surface">
+            <Image
+              source={require("../../assets/mascot.png")}
+              style={{ width: 100, height: 100 }}
+              resizeMode="contain"
+              accessibilityLabel="Maskot DockKey"
+            />
+          </View>
+          <Text className="mt-5 text-[32px] font-extrabold tracking-[-0.8px] text-light-text dark:text-dark-text">
+            DockKey
+          </Text>
+          <View className="mt-2 h-1 w-8 rounded-pill bg-brand-accent" />
           <Image
             source={require("../../assets/rillku-logo.png")}
             style={{
-              width: 96,
-              height: 30,
-              marginTop: 14,
-              tintColor: resolved === "dark" ? palette.cream : palette.burgundy
+              width: 92,
+              height: 29,
+              marginTop: 16,
+              tintColor: resolved === "dark" ? palette.dark.text : palette.light.text
             }}
             resizeMode="contain"
             accessibilityLabel="RillKU"
           />
-          <Text className="mt-2 text-[10px] font-extrabold uppercase tracking-[3px] text-light-muted dark:text-dark-muted">
+          <Text className="mt-2 text-[9px] font-extrabold uppercase tracking-[3px] text-light-muted dark:text-dark-muted">
             Tools by RillKU
           </Text>
         </Animated.View>

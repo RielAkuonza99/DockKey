@@ -5,16 +5,18 @@ import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { useThemeStore, type ThemeMode } from "../../theme/theme-store";
 import { palette } from "../../theme/tokens";
+import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
 
 const options: { id: ThemeMode; title: string; description: string; icon: LucideIcon }[] = [
-  { id: "light", title: "Terang", description: "Latar krem hangat dengan teks gelap.", icon: Sun },
-  { id: "dark", title: "Gelap", description: "Latar gelap yang nyaman untuk malam.", icon: Moon },
+  { id: "light", title: "Terang", description: "Latar terang dengan teks gelap.", icon: Sun },
+  { id: "dark", title: "Gelap", description: "Latar near-black dengan aksen kuning.", icon: Moon },
   { id: "system", title: "Ikuti sistem", description: "Menyesuaikan pengaturan Android.", icon: Monitor }
 ];
 
 export default function ThemeScreen() {
   const mode = useThemeStore((state) => state.mode);
   const setMode = useThemeStore((state) => state.setMode);
+  const c = useThemeColors();
 
   return (
     <Screen>
@@ -32,23 +34,25 @@ export default function ThemeScreen() {
             >
               <Card
                 className="flex-row items-center"
-                style={active ? { borderColor: palette.coral, borderWidth: 1.5 } : undefined}
+                style={active ? { borderColor: c.accentFill, borderWidth: 1.5 } : undefined}
               >
                 <View
                   className="h-11 w-11 items-center justify-center rounded-2xl"
-                  style={{ backgroundColor: active ? palette.coralSoft : palette.burgundySoft }}
+                  style={{ backgroundColor: withAlpha(active ? c.accentFill : c.muted, "1F") }}
                 >
-                  <Icon color={active ? palette.coral : palette.burgundy} size={20} />
+                  <Icon color={active ? c.accent : c.muted} size={20} />
                 </View>
                 <View className="ml-3 flex-1">
                   <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">{title}</Text>
                   <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">{description}</Text>
                 </View>
                 {active ? (
-                  <View className="h-6 w-6 items-center justify-center rounded-full bg-brand-coral">
-                    <Check color="#3A2020" size={14} />
+                  <View className="h-6 w-6 items-center justify-center rounded-full bg-brand-accent">
+                    <Check color={palette.onAccent} size={14} strokeWidth={3} />
                   </View>
-                ) : null}
+                ) : (
+                  <View className="h-6 w-6 rounded-full border border-light-border dark:border-dark-border" />
+                )}
               </Card>
             </Pressable>
           );
