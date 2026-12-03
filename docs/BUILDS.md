@@ -40,7 +40,31 @@ Keduanya membawa `expo-updates`, URL `https://u.expo.dev/88f3bef4-be16-4125-8ee7
 | Launch asset hash | `ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0` |
 | Pesan | `test: verifikasi OTA + badge Berjalan dari OTA` |
 
-Update ini dipublikasikan dari Termux dengan `--no-bytecode` karena `hermesc` x86_64 crash (`SIGILL`). Bundle tetap berisi UI terbaru dan dipakai untuk menguji alur update. Untuk production, publish dari CI/mesin x86_64 agar memakai Hermes bytecode.
+## Update production
+
+| Item | Nilai |
+|------|-------|
+| Group ID | `f208f7c5-10b5-49e5-a5d1-5b62fee7e757` |
+| Update Android | `01a23a7d-43c4-744e-9821-cb46783c48a3` |
+| Branch | `production` |
+| Runtime | `2.0.0` |
+| Launch asset hash | `ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0` |
+| Commit | `38ac5ea` |
+| Pesan | `release: migration build 2.0.0 + OTA` |
+| Permalink | https://u.expo.dev/update/01a23a7d-43c4-744e-9821-cb46783c48a3 |
+
+## Update production
+
+| Item | Nilai |
+|------|-------|
+| Group ID | `f208f7c5-10b5-49e5-a5d1-5b62fee7e757` |
+| Update Android | `01a23a7d-43c4-744e-9821-cb46783c48a3` |
+| Branch | `production` |
+| Runtime | `2.0.0` |
+| Launch asset hash | `ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0` |
+| Pesan | `release: migration build 2.0.0 + OTA` |
+
+Update production dipublikasikan dari Termux dengan `--no-bytecode` karena `hermesc` x86_64 crash (`SIGILL`). Bundle tetap berisi kode final (hash sama dengan hasil export lokal). Untuk rilis production berikutnya, publish dari CI/mesin x86_64 agar memakai Hermes bytecode.
 
 ## Status validasi
 
@@ -48,10 +72,11 @@ Update ini dipublikasikan dari Termux dengan `--no-bytecode` karena `hermesc` x8
 - [x] Package, channel, runtime, dan URL update sesuai varian.
 - [x] Sertifikat signing production sama dengan APK lama.
 - [x] Server menolak runtime `1.0.0` (HTTP 404).
-- [x] Channel `production` belum menerima update preview (HTTP 404).
+- [x] Channel `production` menerima update production untuk runtime `2.0.0` (HTTP 200).
 - [x] Manifest preview mengembalikan update ID dan runtime `2.0.0`.
 - [x] Hash SHA-256 bundle Android lokal sama dengan `launchAsset.hash` manifest (`ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0`).
 - [x] Bundle Android lolos `node --check` dan memuat string UI pembaruan.
+- [x] OTA production dipublikasikan (group `f208f7c5-10b5-49e5-a5d1-5b62fee7e757`).
 - [ ] Instalasi APK preview di perangkat.
 - [ ] Alur cek → unduh → banner → Terapkan → reload.
 - [ ] Mode pesawat, error jaringan, dan rollback.
