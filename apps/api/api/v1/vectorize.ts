@@ -1,0 +1,44 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { z } from "zod";
+import { ConfigError } from "../_lib/config.js";
+import { applyCors, errorResponse, setSecurityHeaders } from "../_lib/http.js";
+import { enforceRateLimit } from "../_lib/rate-limit.js";
+import { VectorizerError, vectorizeImage } from "../_lib/vectorize.js";
+import { VectorizeInputError, VECTORIZE_MODES } from "../_lib/vectorize-core.js";
+
+const requestSchema = z
+  .object({
+    image: z.string().min(1).max(4_500_000),
+    filename: z.string().max(160).optional(),
+    mode: z.enum(VECTORIZE_MODES).optional()
+  })
+  .strict();
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  setSecurityHeaders(res);
+  applyCors(req, res);
+  try {
+    if (req.method === "OPTIONS") return res.status(204).end();
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "POST, OPTIONS");
+      return errorResponse(res, 405, "METHOD_NOT_ALLOWED", "Gunakan POST untuk endpoint ini.");
+    }
+    if (!(await enforceRateLimit(req, res, { prefix: "vectorize", limit: 4, windowSeconds: 60 }))) return;
+
+    const parsed = requestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return errorResponse(res, 400, "INVALID_REQUEST", "Kirim gambar PNG/JPG/WebP yang valid.");
+    }
+
+    const result = await vectorizeImage(parsed.data);
+    return res.status(200).json({
+      data: { svg: result.svg, bytes: result.bytes, mode: result.mode, format: "svg" },
+      meta: { action: "vectorize", credits: result.mode === "production" ? 1 : result.mode === "preview" ? 0.2 : 0 }
+    });
+  } catch (error) {
+    if (error instanceof ConfigError) return errorResponse(res, 503, "BACKEND_MISCONFIGURED", "Layanan vektor belum dikonfigurasi di server.");
+    if (error instanceof VectorizeInputError) return errorResponse(res, 422, "INVALID_IMAGE", error.message);
+    if (error instanceof VectorizerError) return errorResponse(res, error.status, error.code, error.message);
+    return errorResponse(res, 500, "INTERNAL_ERROR", "Terjadi kesalahan internal.");
+  }
+}

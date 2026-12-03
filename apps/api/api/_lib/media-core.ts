@@ -1,0 +1,169 @@
+/** URL allow-listing for the media endpoints. */
+
+export type MediaPlatform = "youtube" | "tiktok";
+
+export class MediaInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MediaInputError";
+  }
+}
+
+const YOUTUBE_HOSTS = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtu.be",
+  "www.youtu.be"
+]);
+
+const TIKTOK_HOSTS = new Set([
+  "tiktok.com",
+  "www.tiktok.com",
+  "m.tiktok.com",
+  "vm.tiktok.com",
+  "vt.tiktok.com"
+]);
+
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
+
+function parse(url: string): URL {
+  if (typeof url !== "string" || url.trim().length === 0) throw new MediaInputError("Tempel tautan terlebih dahulu.");
+  if (url.length > 2048) throw new MediaInputError("Tautan terlalu panjang.");
+  let parsed: URL;
+  try {
+    parsed = new URL(url.trim());
+  } catch {
+    throw new MediaInputError("Format tautan tidak valid.");
+  }
+  if (parsed.protocol !== "https:") throw new MediaInputError("Tautan harus menggunakan HTTPS.");
+  if (parsed.username || parsed.password) throw new MediaInputError("Tautan tidak boleh memuat kredensial.");
+  if (parsed.port) throw new MediaInputError("Tautan dengan port khusus tidak didukung.");
+  if (!parsed.hostname.includes(".")) throw new MediaInputError("Domain tautan tidak valid.");
+  return parsed;
+}
+
+function normalizeYoutube(parsed: URL): string | null {
+  const host = parsed.hostname.toLowerCase();
+  if (host === "youtu.be" || host === "www.youtu.be") {
+    const id = parsed.pathname.split("/").filter(Boolean)[0];
+    return id && YOUTUBE_ID.test(id) ? `https://www.youtube.com/watch?v=${id}` : null;
+  }
+  if (parsed.pathname === "/watch") {
+    const id = parsed.searchParams.get("v");
+    return id && YOUTUBE_ID.test(id) ? `https://www.youtube.com/watch?v=${id}` : null;
+  }
+  const shorts = /^\/shorts\/([A-Za-z0-9_-]{6,20})\/?$/.exec(parsed.pathname);
+  if (shorts) return `https://www.youtube.com/shorts/${shorts[1]}`;
+  const embed = /^\/embed\/([A-Za-z0-9_-]{6,20})\/?$/.exec(parsed.pathname);
+  if (embed) return `https://www.youtube.com/watch?v=${embed[1]}`;
+  return null;
+}
+
+function normalizeTiktok(parsed: URL): string | null {
+  const host = parsed.hostname.toLowerCase();
+  if (host === "vm.tiktok.com" || host === "vt.tiktok.com") {
+    return /^\/[A-Za-z0-9]+\/?$/.test(parsed.pathname) ? `https://${host}${parsed.pathname}` : null;
+  }
+  if (/^\/@[^/]+\/video\/\d+\/?$/.test(parsed.pathname)) return `https://www.tiktok.com${parsed.pathname}`;
+  if (/^\/t\/[A-Za-z0-9]+\/?$/.test(parsed.pathname)) return `https://www.tiktok.com${parsed.pathname}`;
+  return null;
+}
+
+/**
+ * Returns a canonical public URL, or throws. Only public single-post links are
+ * accepted; playlists, channels, profiles, and live rooms are rejected so the
+ * worker never receives an open-ended job.
+ */
+export function normalizeMediaUrl(rawUrl: string): { platform: MediaPlatform; url: string } {
+  const parsed = parse(rawUrl);
+  const host = parsed.hostname.toLowerCase();
+
+  if (YOUTUBE_HOSTS.has(host)) {
+    const url = normalizeYoutube(parsed);
+    if (url) return { platform: "youtube", url };
+    throw new MediaInputError("Gunakan tautan video YouTube, Shorts, atau youtu.be.");
+  }
+
+  if (TIKTOK_HOSTS.has(host)) {
+    const url = normalizeTiktok(parsed);
+    if (url) return { platform: "tiktok", url };
+    throw new MediaInputError("Gunakan tautan video TikTok publik (bukan profil atau LIVE).");
+  }
+
+  throw new MediaInputError("Hanya tautan YouTube dan TikTok yang didukung.");
+}
+
+export type MediaFormat = {
+  id: string;
+  kind: "video" | "audio";
+  label: string;
+  ext: string;
+  height?: number;
+  sizeBytes?: number;
+  url: string;
+};
+
+export type MediaInfo = {
+  platform: MediaPlatform;
+  title: string;
+  author: string;
+  durationSeconds: number;
+  thumbnail?: string;
+  formats: MediaFormat[];
+};
+
+function asString(value: unknown, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asNumber(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+/**
+ * The worker is trusted infrastructure, but its output is still narrowed here
+ * so a compromised or outdated worker cannot send arbitrary fields or URLs to
+ * the mobile app.
+ */
+export function sanitizeWorkerInfo(raw: unknown): MediaInfo {
+  if (!raw || typeof raw !== "object") throw new MediaInputError("Respons layanan media tidak valid.");
+  const data = raw as Record<string, unknown>;
+  const platform = data.platform;
+  if (platform !== "youtube" && platform !== "tiktok") throw new MediaInputError("Platform media tidak dikenali.");
+
+  const formatsRaw = Array.isArray(data.formats) ? data.formats : [];
+  const formats: MediaFormat[] = [];
+  for (const item of formatsRaw) {
+    if (!item || typeof item !== "object") continue;
+    const format = item as Record<string, unknown>;
+    const id = asString(format.id);
+    const url = asString(format.url);
+    const kind = format.kind === "audio" ? "audio" : format.kind === "video" ? "video" : null;
+    const label = asString(format.label);
+    const ext = asString(format.ext);
+    if (!id || !url || !kind || !label || !ext) continue;
+    if (!/^https:\/\//i.test(url)) continue;
+    formats.push({
+      id: id.slice(0, 40),
+      kind,
+      label: label.slice(0, 40),
+      ext: ext.slice(0, 8),
+      height: asNumber(format.height),
+      sizeBytes: asNumber(format.sizeBytes),
+      url
+    });
+  }
+  if (formats.length === 0) throw new MediaInputError("Tidak ada format unduhan yang tersedia untuk tautan ini.");
+
+  const duration = asNumber(data.durationSeconds) ?? 0;
+  return {
+    platform,
+    title: asString(data.title, "Tanpa judul").slice(0, 200),
+    author: asString(data.author, "Tidak diketahui").slice(0, 120),
+    durationSeconds: Math.max(0, Math.min(duration, 60 * 60 * 4)),
+    thumbnail: typeof data.thumbnail === "string" && /^https:\/\//i.test(data.thumbnail) ? data.thumbnail : undefined,
+    formats: formats.slice(0, 12)
+  };
+}

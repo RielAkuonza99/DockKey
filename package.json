@@ -1,9 +1,14 @@
 {
   "name": "dockkey",
   "private": true,
-  "version": "1.0.0",
-  "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=20.19.0" },
+  "version": "2.5.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev:mobile": "npm run start --workspace @dockkey/mobile",
     "dev:api": "npm run dev --workspace @dockkey/api",

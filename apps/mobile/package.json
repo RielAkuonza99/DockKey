@@ -1,6 +1,6 @@
 {
   "name": "@dockkey/mobile",
-  "version": "0.1.0",
+  "version": "2.5.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {

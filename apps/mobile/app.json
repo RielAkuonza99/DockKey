@@ -3,7 +3,7 @@
     "name": "DockKey",
     "slug": "dockkey",
     "scheme": "dockkey",
-    "version": "2.0.0",
+    "version": "2.5.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -49,7 +49,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#4E0D16"
-      }
+      },
+      "versionCode": 7
     },
     "ios": {
       "bundleIdentifier": "com.dockkey.app"
