@@ -136,9 +136,11 @@ dockkey/
 └── docs/
     ├── API.md                         # Referensi endpoint API
     ├── ARCHITECTURE.md                # Arsitektur sistem
+    ├── BUILDS.md                      # Registry build dan update OTA
     ├── DEPLOYMENT.md                  # Panduan deployment
     ├── DESIGN_SYSTEM.md               # Sistem desain dan branding
-    └── INSTALLATION.md                # Panduan instalasi dan self-hosting
+    ├── INSTALLATION.md                # Panduan instalasi dan self-hosting
+    └── OTA.md                         # Panduan EAS Update dan rollback
 ```
 
 ## 6. Installation Guide
@@ -284,6 +286,57 @@ Profil produksi di `eas.json` dikonfigurasi untuk:
 
 Jangan menaruh `AM_API_KEY` di Expo atau variabel `EXPO_PUBLIC_*`. Hanya URL backend publik yang termasuk dalam build mobile.
 
+### OTA Update (EAS Update)
+
+DockKey memakai EAS Update untuk mengirim perubahan frontend tanpa membuat APK baru. Panduan lengkap, termasuk troubleshooting dan prosedur rollback, ada di [docs/OTA.md](docs/OTA.md). Artefak build dan update uji tercatat di [docs/BUILDS.md](docs/BUILDS.md).
+
+**Penting:** APK lama (versionCode ≤ 5) belum memuat `expo-updates`. Diperlukan satu **migration build** sebelum OTA bisa digunakan.
+
+Channel dan runtime:
+
+| Channel | Profil build | Package Android | Runtime |
+|---------|--------------|-----------------|---------|
+| `production` | `production` | `com.dockkey.app` | `2.0.0` |
+| `preview` | `preview` | `com.dockkey.app.preview` | `2.0.0` |
+| `development` | `development` | `com.dockkey.app.preview` | `2.0.0` |
+
+`runtimeVersion` memakai policy `appVersion`, sehingga runtime mengikuti `expo.version`. Perubahan JS/aset cukup dikirim lewat OTA. Perubahan native (modul, izin, SDK, ikon, splash, `applicationId`) wajib bump `version` dan build APK baru.
+
+`EXPO_PUBLIC_*` di-inline ke bundle JS saat publish, jadi perubahan nilainya bisa dikirim lewat OTA. Pengecualian: jika nilai itu dipakai untuk konfigurasi native (misalnya `applicationId` atau plugin di `app.config.js`), build APK baru tetap diperlukan. Jangan pernah menaruh secret di `EXPO_PUBLIC_*`.
+
+Deploy OTA:
+
+```bash
+cd apps/mobile
+
+# Pengguna umum
+APP_VARIANT=production eas update --channel production --environment production --platform android --message "fix: perbaikan tampilan generator"
+
+# Pengujian
+APP_VARIANT=preview eas update --channel preview --environment preview --platform android --message "test: banner pembaruan"
+```
+
+`APP_VARIANT` membuat `app.config.js` memakai identitas yang sesuai (production atau preview). Channel tetap ditentukan oleh flag `--channel`.
+
+Jika publish dijalankan dari Termux/ARM dan `hermesc` crash dengan `SIGILL`, tambahkan `--no-bytecode` (bundle JS biasa tetap didukung `expo-updates`) untuk pengujian. Untuk production, publish dari CI/mesin x86_64 agar bundle tetap memakai Hermes bytecode dan startup lebih cepat.
+
+Rollback:
+
+```bash
+eas update:list --branch production --platform android --limit 10
+eas update:rollback <GROUP_ID> --platform android --message "Rollback ke versi stabil" --non-interactive
+```
+
+Build migration (sekali):
+
+```bash
+cd apps/mobile
+eas build --profile preview --platform android
+eas build --profile production --platform android
+```
+
+Aplikasi mengecek update saat dibuka dan saat kembali ke foreground (jeda minimal 15 menit), mengunduh di latar belakang, lalu menampilkan banner non-modal. Reload hanya terjadi setelah pengguna menekan **Terapkan** dan menyetujui konfirmasi. Status lengkap ada di **Pengaturan → Pembaruan**. Backend tetap dideploy terpisah ke Vercel; deploy backend yang backward-compatible lebih dulu, lalu publikasikan OTA.
+
 ## 11. Deployment Guide
 
 ### Deployment backend ke Vercel
@@ -357,6 +410,8 @@ Catatan: Angka di atas berasal dari laporan audit teknis yang dilakukan sebelumn
 - **AM API Service API key:** Harus diklaim secara manual melalui saluran WhatsApp penyedia layanan dan diatur di Vercel Project Settings sebelum generator dapat berfungsi di produksi.
 - **Upstash Redis wajib di produksi:** Tanpa Upstash, backend menolak semua permintaan di lingkungan produksi (fail closed).
 - **Build APK memerlukan EAS:** Tidak ada opsi build APK lokal tanpa EAS CLI dan akun Expo.
+- **OTA hanya untuk JS/aset:** Perubahan native seperti modul baru, izin, SDK, ikon, splash, dan `applicationId` tetap memerlukan APK baru.
+- **APK lama belum mendukung OTA:** Build dengan versionCode ≤ 5 belum memuat `expo-updates`; pengguna perlu memasang APK migration satu kali.
 - **Semua tool "Segera Hadir" belum aktif:** Hanya Alight Motion Generator yang tersedia untuk digunakan saat ini.
 - **Aplikasi hanya Android:** Tidak ada build iOS dalam konfigurasi saat ini.
 

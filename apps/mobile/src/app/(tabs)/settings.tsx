@@ -6,8 +6,10 @@ import {
   Info,
   MessageSquare,
   Palette,
+  RefreshCw,
   ShieldCheck
 } from "lucide-react-native";
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
@@ -16,9 +18,33 @@ import { TopNav } from "../../components/navigation/TopNav";
 import { RillkuLogo } from "../../components/branding/Logo";
 import { useThemeStore } from "../../theme/theme-store";
 import { useHistoryStore } from "../../features/history/history-store";
+import { useUpdateStatus, type UpdatePhase } from "../../features/updates/use-update-status";
 import { useThemeColors } from "../../theme/use-theme-colors";
 
 const modeLabel = { light: "Terang", dark: "Gelap", system: "Ikuti sistem" } as const;
+
+function updateSubtitle(phase: UpdatePhase, progress: number | null, version: string) {
+  switch (phase) {
+    case "checking":
+      return "Memeriksa pembaruan…";
+    case "downloading":
+      return progress == null ? "Mengunduh pembaruan…" : `Mengunduh ${Math.round(progress * 100)}%`;
+    case "available":
+      return "Pembaruan ditemukan";
+    case "ready":
+      return "Pembaruan siap diterapkan";
+    case "upToDate":
+      return `Versi ${version} • Terbaru`;
+    case "error":
+      return "Gagal memeriksa pembaruan";
+    case "disabled":
+      return "OTA tidak tersedia di build ini";
+    case "restarting":
+      return "Memuat ulang…";
+    default:
+      return `Versi ${version} • Ketuk untuk memeriksa`;
+  }
+}
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -40,6 +66,8 @@ export default function SettingsScreen() {
   const c = useThemeColors();
   const mode = useThemeStore((state) => state.mode);
   const historyCount = useHistoryStore((state) => state.items.length);
+  const version = Constants.expoConfig?.version ?? "2.0.0";
+  const update = useUpdateStatus();
 
   return (
     <Screen header={<TopNav />} padBottom={128}>
@@ -97,6 +125,16 @@ export default function SettingsScreen() {
         />
       </Group>
 
+      <Group title="Aplikasi">
+        <ListRow
+          icon={RefreshCw}
+          title="Pembaruan"
+          subtitle={updateSubtitle(update.phase, update.progress, version)}
+          iconTone="accent"
+          onPress={() => router.push("/settings/updates" as never)}
+        />
+      </Group>
+
       <Group title="Bantuan">
         <ListRow
           icon={BookOpen}
@@ -127,7 +165,7 @@ export default function SettingsScreen() {
         <ListRow
           icon={Info}
           title="Tentang DockKey"
-          subtitle="Versi 2.0.0 • RillKU"
+          subtitle={`Versi ${version} • RillKU`}
           iconTone="neutral"
           onPress={() => router.push("/settings/about" as never)}
         />
@@ -152,7 +190,7 @@ export default function SettingsScreen() {
         className="mt-8 items-center"
       >
         <Text className="text-[11px] font-semibold text-light-muted dark:text-dark-muted">
-          DockKey 2.0.0 • dibuat oleh Riel Akuonza
+          DockKey {version} • dibuat oleh Riel Akuonza
         </Text>
       </Pressable>
     </Screen>

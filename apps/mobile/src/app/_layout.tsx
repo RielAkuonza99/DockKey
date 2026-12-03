@@ -8,6 +8,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme as useSystemColorScheme } from "react-native";
 import { useThemeStore, resolveTheme } from "../theme/theme-store";
 import { DialogHost } from "../components/feedback/DialogHost";
+import { UpdateBanner } from "../components/feedback/UpdateBanner";
+import { useUpdateChecker } from "../features/updates/use-update-checker";
 import { palette } from "../theme/tokens";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -20,6 +22,8 @@ export default function RootLayout() {
   const system = useSystemColorScheme();
   const { setColorScheme } = useColorScheme();
   const resolved = resolveTheme(mode, system);
+
+  useUpdateChecker(hydrated);
 
   const [showSplash, setShowSplash] = useState(true);
   const opacity = useRef(new Animated.Value(1)).current;
@@ -63,6 +67,7 @@ export default function RootLayout() {
         <Stack.Screen name="history" options={{ animation: "slide_from_right" }} />
       </Stack>
       <DialogHost />
+      <UpdateBanner />
 
       {showSplash ? (
         <Animated.View

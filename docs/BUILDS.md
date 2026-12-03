@@ -1,0 +1,73 @@
+# DockKey build & OTA registry
+
+Catatan artefak untuk migrasi OTA. Jangan menaruh token atau kredensial di file ini.
+
+## Runtime
+
+| Item | Nilai |
+|------|-------|
+| Runtime policy | `appVersion` |
+| Runtime | `2.0.0` |
+| EAS project | `88f3bef4-be16-4125-8ee7-f8268730688a` |
+| Signing certificate SHA-256 | `C7:51:AC:BA:55:16:A0:61:6C:6A:2B:40:D3:13:33:2F:2A:DB:7C:00:68:45:4B:5B:28:92:E2:94:A2:A1:2A:C9` |
+
+Sertifikat production baru identik dengan APK lama, sehingga APK `versionCode 6` dapat dipasang di atas versi 5 tanpa uninstall.
+
+## APK migration
+
+| Varian | Build ID | Version code | Package | Channel | Ukuran | SHA-256 |
+|--------|----------|-------------|---------|---------|--------|---------|
+| Production | `fb7b517c-8d94-4778-a431-7a5606f6afb1` | 6 | `com.dockkey.app` | `production` | 36.516.574 byte | `ed8bae8cd4b9abb87d968670f6acbda1af5a3f5305751f8fab4fba47b61dc84a` |
+| Preview | `07195250-dbe4-4139-ba28-62f1df53a909` | 2 | `com.dockkey.app.preview` | `preview` | 36.516.538 byte | `9885ddece53c9c01c2b6e9ce3c8433e993a19cb319eef4eee8f1b745c37c1c5d` |
+
+Tautan:
+
+- Production build: https://expo.dev/accounts/rillku/projects/dockkey/builds/fb7b517c-8d94-4778-a431-7a5606f6afb1
+- Production APK: https://expo.dev/artifacts/eas/rd5lBlsj4154EceKORmYuYlPfyAXD9vAxq7wBwjbX8U.apk
+- Preview build: https://expo.dev/accounts/rillku/projects/dockkey/builds/07195250-dbe4-4139-ba28-62f1df53a909
+- Preview APK: https://expo.dev/artifacts/eas/tlEeBlgiselgZdBP8Ae9oiYSLT-HeXYy2Qt4pCoUn_0.apk
+
+Keduanya membawa `expo-updates`, URL `https://u.expo.dev/88f3bef4-be16-4125-8ee7-f8268730688a`, dan runtime `2.0.0`.
+
+## Update uji preview
+
+| Item | Nilai |
+|------|-------|
+| Group ID | `4235f991-7a00-4d39-8cf1-c52171264f80` |
+| Update Android | `01a23a1e-fcf0-72ba-8584-f744be9ce818` |
+| Branch | `preview` |
+| Runtime | `2.0.0` |
+| Launch asset hash | `ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0` |
+| Pesan | `test: verifikasi OTA + badge Berjalan dari OTA` |
+
+Update ini dipublikasikan dari Termux dengan `--no-bytecode` karena `hermesc` x86_64 crash (`SIGILL`). Bundle tetap berisi UI terbaru dan dipakai untuk menguji alur update. Untuk production, publish dari CI/mesin x86_64 agar memakai Hermes bytecode.
+
+## Status validasi
+
+- [x] APK berisi `expo/modules/updates/UpdatesPackage`.
+- [x] Package, channel, runtime, dan URL update sesuai varian.
+- [x] Sertifikat signing production sama dengan APK lama.
+- [x] Server menolak runtime `1.0.0` (HTTP 404).
+- [x] Channel `production` belum menerima update preview (HTTP 404).
+- [x] Manifest preview mengembalikan update ID dan runtime `2.0.0`.
+- [x] Hash SHA-256 bundle Android lokal sama dengan `launchAsset.hash` manifest (`ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0`).
+- [x] Bundle Android lolos `node --check` dan memuat string UI pembaruan.
+- [ ] Instalasi APK preview di perangkat.
+- [ ] Alur cek → unduh → banner → Terapkan → reload.
+- [ ] Mode pesawat, error jaringan, dan rollback.
+- [ ] Instalasi APK production di atas versi 5.
+
+## Perintah verifikasi cepat
+
+```bash
+# Channel dan branch
+eas channel:list
+eas update:list --branch preview --platform android --limit 5
+
+# Build
+eas build:view fb7b517c-8d94-4778-a431-7a5606f6afb1
+eas build:view 07195250-dbe4-4139-ba28-62f1df53a909
+
+# Hash APK
+sha256sum assets/source/dockkey.apk
+```
