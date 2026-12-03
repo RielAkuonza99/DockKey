@@ -1,28 +1,45 @@
-# DockKey API
+# API Reference
 
-Base URL: the deployed Vercel project URL.
+DockKey's backend exposes a small HTTP API through Vercel Functions. The base URL is the deployed API origin.
 
-## Health
+## Endpoints
+
+### Health check
 
 `GET /api/v1/health`
 
-## Send verification email
+Returns service health, version, and non-sensitive configuration status.
+
+### Request a verification email
 
 `POST /api/v1/generate`
 
+Request body:
+
 ```json
-{ "email": "user@example.com" }
+{
+  "email": "user@example.com"
+}
 ```
 
-## Retrieve verification result
+### Verify a magic link
 
 `POST /api/v1/verify`
 
+Request body:
+
 ```json
-{ "email": "user@example.com", "magicLink": "https://..." }
+{
+  "email": "user@example.com",
+  "magicLink": "https://..."
+}
 ```
 
-## Error format
+The magic link must be an HTTPS URL copied from the verification email.
+
+## Error response
+
+Errors use a consistent structure:
 
 ```json
 {
@@ -33,22 +50,19 @@ Base URL: the deployed Vercel project URL.
 }
 ```
 
-The API validates email input, enforces rate limits, normalizes provider errors, and does not return raw provider responses.
-
-## Error codes
+## Common error codes
 
 | HTTP | Code | Meaning |
-| --- | --- | --- |
-| 400 | `INVALID_REQUEST` | Request body is invalid |
-| 400 | `MAGIC_LINK_REQUIRED` | Verify request is missing the HTTPS `magicLink` |
-| 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method |
-| 429 | `RATE_LIMITED` | DockKey per-IP limit reached (see `Retry-After`) |
-| 429 | `PROVIDER_QUOTA_OR_RATE_LIMIT` | AM API provider quota/limit reached |
-| 400 | `PROVIDER_REQUEST_FAILED` | Provider rejected the request (sanitized message) |
-| 502 | `PROVIDER_AUTH_FAILED` | Provider rejected the backend credentials (details hidden) |
-| 502 | `PROVIDER_UNAVAILABLE` / `PROVIDER_REJECTED` | Provider error or unsuccessful result |
-| 503 | `PROVIDER_NOT_CONFIGURED`, `INVALID_MAGIC_LINK`, `BACKEND_MISCONFIGURED` | Operator configuration missing/invalid |
-| 503 | `RATE_LIMIT_NOT_CONFIGURED`, `RATE_LIMIT_UNAVAILABLE` | Upstash missing or failing; the API fails closed |
-| 504 | `PROVIDER_TIMEOUT` | Provider did not answer within `AM_API_TIMEOUT_MS` |
+|---|---|---|
+| 400 | `INVALID_REQUEST` | Invalid request body |
+| 400 | `MAGIC_LINK_REQUIRED` | Verification link is missing |
+| 405 | `METHOD_NOT_ALLOWED` | HTTP method is not supported |
+| 429 | `RATE_LIMITED` | DockKey request limit reached |
+| 429 | `PROVIDER_QUOTA_OR_RATE_LIMIT` | Provider quota or limit reached |
+| 502 | `PROVIDER_AUTH_FAILED` | Provider rejected backend credentials |
+| 502 | `PROVIDER_UNAVAILABLE` / `PROVIDER_REJECTED` | Provider unavailable or rejected the operation |
+| 503 | `PROVIDER_NOT_CONFIGURED` / `BACKEND_MISCONFIGURED` | Backend configuration is missing or invalid |
+| 503 | `RATE_LIMIT_NOT_CONFIGURED` / `RATE_LIMIT_UNAVAILABLE` | Distributed rate limiting is unavailable |
+| 504 | `PROVIDER_TIMEOUT` | Provider did not respond in time |
 
-Emails are trimmed and lower-cased before being sent to the provider.
+Email addresses are trimmed and lower-cased before being sent to the provider. Raw provider responses and provider session tokens are not returned to the mobile app.

@@ -1,59 +1,45 @@
-# DockKey architecture
+# Architecture
 
-## Runtime topology
+DockKey consists of an Android application, a server-side API, and the AM API Service provider.
+
+## Request flow
 
 ```text
-Expo Android APK
-    |
-    | HTTPS /api/v1
-    v
+DockKey Android app
+       |
+       | HTTPS
+       v
 Vercel Functions (apps/api)
-    |-- request validation (Zod)
-    |-- IP rate limit (Upstash Redis)
-    |-- provider adapter
-    |-- server-side environment secrets
-    |
-    v
+       |
+       |-- Request validation (Zod)
+       |-- IP rate limiting (Upstash Redis)
+       |-- Provider adapter
+       |-- Server-side credentials
+       v
 AM API Service
-    |-- send verification email
-    |-- verify the copied magic link and receive provider session tokens (discarded by DockKey)
 ```
 
-## Central mode
+## Components
 
-The official APK points to the DockKey operator's Vercel URL. The operator configures one AM API Service API key in Vercel. All APK requests consume that provider key's quota. Users do not configure provider credentials and do not create accounts.
+- `apps/mobile`: Expo and React Native Android application.
+- `apps/api`: Vercel serverless API.
+- `packages/contracts`: shared API contracts and types.
 
-## Self-host mode
+## API operations
 
-A developer forks or downloads the public source, deploys `apps/api` to their own Vercel project, configures their own AM API Service API key, then builds the Expo app with their own backend URL. The same codebase is used; no separate product fork is required.
+- `GET /api/v1/health`: reports service health and non-sensitive configuration status.
+- `POST /api/v1/generate`: requests a verification email.
+- `POST /api/v1/verify`: submits the email address and copied magic link for verification.
 
-## Trust boundaries
+The provider may return session tokens during verification. DockKey discards those tokens and returns only a normalized status and message.
 
-- The mobile app is an untrusted public client. Never embed provider secrets, private API tokens, or deployment credentials in it.
-- Vercel environment variables hold provider secrets.
-- Upstash Redis is required for distributed production rate limiting because Vercel Functions are stateless and may execute on multiple instances.
-- The API does not use user/admin authentication. IP rate limiting is abuse mitigation, not user authentication.
-- Email addresses are sent to AM API Service only for the requested operation. DockKey does not persist them on the backend.
-- Local history is stored on the device and can be cleared by the user.
+## Data and security boundaries
 
-## API contract
+- The mobile app is a public client and must not contain provider credentials.
+- `AM_API_KEY` and other private configuration belong in the Vercel server environment.
+- Upstash Redis provides distributed rate limiting for production deployments.
+- Rate limiting reduces abuse; it is not user authentication.
+- Email addresses and magic links are sent to the provider for the requested operation. The backend does not persist request emails.
+- Request history is stored locally on the device and can be cleared by the user.
 
-### `GET /api/v1/health`
-
-Returns service status, version, and deployment mode. It does not reveal secret configuration.
-
-### `POST /api/v1/generate`
-
-Request: `{ "email": "user@example.com" }`
-
-Calls the AM API Service send-link endpoint.
-
-### `POST /api/v1/verify`
-
-Request: `{ "email": "user@example.com", "magicLink": "https://..." }`
-
-Calls the AM API Service verify-link endpoint. Provider session tokens are intentionally discarded; only a normalized success status and message are returned to the app.
-
-## Provider configuration
-
-See `apps/api/.env.example`. The provider client repository documents both endpoint paths and JSON request bodies. `apiKey` is passed in the request body; no custom header or prefix is required by this integration. Verify requires the HTTPS magic link copied from the email.
+Deployment configuration is documented in [DEPLOYMENT.md](DEPLOYMENT.md). API details are in [API.md](API.md).

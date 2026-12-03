@@ -1,40 +1,21 @@
-DockKey License
-Copyright (c) 2026 Riel Akuonza / RillKU. All rights reserved.
+MIT License
 
-DockKey is source-available software. It is not permissively licensed open
-source. The source code is published so the app can be audited and used, not so
-it can be resold or repackaged as someone else's product.
+Copyright (c) 2026 RielAkuonza99
 
-1. Personal use
-   You may use, copy, and modify this software for personal, non-commercial
-   purposes.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-2. No resale or commercial distribution
-   You may not sell, resell, rent, sublicense, or distribute this software, or
-   any derivative of it, as part of a commercial product or paid service
-   without prior written permission from the copyright holder. Only the
-   developer and parties explicitly authorized in writing may sell or
-   distribute DockKey commercially.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-3. Derivatives
-   You may create derivative works for personal, non-commercial use. You may
-   not use a derivative work to avoid or circumvent the restrictions in this
-   license. Any derivative shared with others remains subject to these terms.
-
-4. Attribution
-   Copies and derivatives must keep this notice and the copyright notice above.
-   Do not remove or replace DockKey or RillKU branding in a way that implies
-   the work is yours.
-
-5. No warranty
-   This software is provided "as is", without warranty of any kind, express or
-   implied, including merchantability, fitness for a particular purpose, and
-   non-infringement. The copyright holder is not liable for any claim, damage,
-   or loss arising from use of the software.
-
-6. Termination
-   Rights under this license end automatically if you breach these terms.
-   Written permission from the copyright holder is required to restore them.
-
-For commercial licensing or written permission, contact the developer:
-Riel Akuonza / RillKU.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

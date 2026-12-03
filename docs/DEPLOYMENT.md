@@ -1,41 +1,67 @@
-# Deployment guide
+# Production Deployment
 
-## Vercel backend
+This guide records the deployment setup for the DockKey project maintainer.
 
-1. Push the repository to GitHub.
-2. Import it into Vercel.
-3. Set the Vercel project's Root Directory to `apps/api`.
-4. Use Node.js runtime supported by Vercel and the package dependencies.
-5. Add `AM_API_KEY`, `AM_API_BASE_URL`, `AM_API_TIMEOUT_MS`, and the Upstash/rate-limit variables from `apps/api/.env.example` to the relevant Vercel environments.
-6. Create an Upstash Redis database and configure its REST URL/token.
-7. Configure `AM_API_KEY` from the AM API Service dashboard. The provider contract uses the `x-api-key` header (not JSON body) for authentication. Routes are `/api/send-link` and `/api/verify-link`.
-8. Deploy and check `/api/v1/health`.
+## Backend on Vercel
 
-Central deployment: `APP_MODE=central`.
-Self-host deployment: `APP_MODE=selfhost`.
+1. Import the DockKey repository into the Vercel project.
+2. Set the project Root Directory to `apps/api`.
+3. Configure the environment variables listed in [apps/api/.env.example](../apps/api/.env.example).
+4. Set `AM_API_KEY` using the credential issued by AM API Service.
+5. Configure Upstash Redis REST credentials for distributed rate limiting.
+6. Set `APP_MODE=central` for the official DockKey service.
+7. Deploy the project and check `GET /api/v1/health`.
 
-Do not set provider keys in `apps/mobile` or EAS build variables.
+Keep provider credentials in Vercel server-side environment variables. Never place them in the mobile app, Expo public variables, GitHub, or build artifacts.
 
-## Expo APK
+## Android release with EAS
 
-1. Open `apps/mobile` and install dependencies through the monorepo root.
-2. Create or link the EAS project (`npx eas-cli init`; commits `extra.eas.projectId` into `app.json`).
-3. Set `EXPO_PUBLIC_API_BASE_URL` as an EAS environment variable (`eas env:create`, environments `preview` and `production`, plaintext) to the HTTPS URL of the Vercel backend. The `preview`/`production` profiles in `eas.json` read those environments.
-4. Build preview APK: `npx eas-cli build --platform android --profile preview`.
-5. Test the full send and verify flow on a physical Android device.
-6. Build release APK: `npx eas-cli build --platform android --profile production`.
+1. From the repository root, install dependencies with `npm install`.
+2. Ensure the EAS project is linked in `apps/mobile/app.json`.
+3. Set `EXPO_PUBLIC_API_BASE_URL` in the appropriate EAS environment to the HTTPS URL of the production API.
+4. Build a preview APK with `npm run build:apk:preview`.
+5. Test the send and verify flow on a physical Android device.
+6. Build the production APK with `npm run build:apk:production`.
 
-Both preview and production profiles are configured with `android.buildType=apk`.
+The preview and production profiles are configured to produce APK files.
+
+## OTA updates
+
+Build 6 and later include `expo-updates` with runtime `2.0.0`. Publish frontend changes without a new APK:
+
+```bash
+cd apps/mobile
+
+# Production
+APP_VARIANT=production eas update --channel production --environment production --platform android --message "fix: ..."
+
+# Preview
+APP_VARIANT=preview eas update --channel preview --environment preview --platform android --message "test: ..."
+```
+
+Publish from an x86_64 CI machine for Hermes bytecode. See [OTA.md](OTA.md) for channels, runtime rules, rollback, and troubleshooting.
 
 ## Local development
 
-Run `npx vercel dev` from `apps/api`. Run `npx expo start` from `apps/mobile`. For physical-device testing, use a reachable LAN IP or deployed HTTPS backend rather than `localhost`.
+Run the mobile app from the repository root:
 
-## Release verification order
+```bash
+npm run dev:mobile
+```
 
-1. Vercel: deploy, set env vars (including Upstash), then `GET /api/v1/health` must show `configured.provider: true` and `configured.rateLimit: true`.
-2. `POST /api/v1/generate` with a real address you own; confirm the email arrives.
-3. `POST /api/v1/verify` with both `email` and the copied HTTPS `magicLink`; confirm the provider accepts the link. DockKey deliberately does not forward provider session tokens to the APK.
-4. Send more than `RATE_LIMIT_REQUESTS` requests inside the window; expect `429 RATE_LIMITED` with `Retry-After`.
-5. Build the `preview` APK, test on a device, then the `production` APK.
-6. Confirm no `AM_API_KEY` value appears in EAS environment variables, the repository, or the APK.
+Run the API locally:
+
+```bash
+npm run dev:api
+```
+
+For physical-device testing, configure a reachable LAN address or HTTPS API URL instead of `localhost`.
+
+## Release checks
+
+- Confirm the health endpoint reports provider and rate-limit configuration as available.
+- Test email generation with an address you control.
+- Test verification using the HTTPS magic link received by email.
+- Confirm rate limiting responds with HTTP 429 when the configured limit is exceeded.
+- Test the preview APK before producing the production APK.
+- Confirm no provider key or deployment secret is present in the repository or APK.
