@@ -6,6 +6,7 @@ export type VerificationStatus = "accepted" | "pending" | "completed";
 export type GeneratorResult = { success: boolean; status: VerificationStatus; email: string; message: string };
 
 const REQUEST_TIMEOUT_MS = 25000;
+const MEDIA_TIMEOUT_MS = 180000; // Apify job needs longer than the standard request.
 
 export class ApiError extends Error {
   constructor(message: string, public code?: string, public status?: number) {
@@ -23,16 +24,17 @@ function isAllowedBaseUrl(url: string) {
   return /^https:\/\//i.test(url) || (__DEV__ && /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+)(:\d+)?/i.test(url));
 }
 
-export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
   if (!API_BASE_URL) throw new ApiError("Alamat backend belum dikonfigurasi. Atur EXPO_PUBLIC_API_BASE_URL saat build.", "NOT_CONFIGURED");
   if (!isAllowedBaseUrl(API_BASE_URL)) throw new ApiError("Alamat backend harus menggunakan HTTPS.", "INSECURE_BASE_URL");
+  const { timeoutMs = REQUEST_TIMEOUT_MS, ...init } = options;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
+      ...init,
       signal: controller.signal,
-      headers: { Accept: "application/json", "Content-Type": "application/json", ...options.headers }
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...init.headers }
     });
     const body = (await response.json().catch(() => ({}))) as Partial<ApiEnvelope<T>> & ApiFailure;
     if (!response.ok) {
@@ -50,25 +52,29 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   }
 }
 
+export function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  return request<T>(path, options);
+}
+
 export function sendVerificationEmail(email: string) {
-  return apiRequest<GeneratorResult>("/api/v1/generate", { method: "POST", body: JSON.stringify({ email }) });
+  return request<GeneratorResult>("/api/v1/generate", { method: "POST", body: JSON.stringify({ email }) });
 }
 
 export function verifyEmail(email: string, magicLink: string) {
-  return apiRequest<GeneratorResult>("/api/v1/verify", { method: "POST", body: JSON.stringify({ email, magicLink }) });
+  return request<GeneratorResult>("/api/v1/verify", { method: "POST", body: JSON.stringify({ email, magicLink }) });
 }
 
 export async function checkApiHealth() {
-  return apiRequest<{ status: string; service: string; version: string; mode: string }>("/api/v1/health", { method: "GET" });
+  return request<{ status: string; service: string; version: string; mode: string }>("/api/v1/health", { method: "GET" });
 }
 
 /** Vectorizer.AI mode values. */
 export type VectorizeMode = "production" | "preview" | "test";
 
 /** Result of vectorize operation. */
-export type VectorizeResult = { svg: string; bytes: number; mode: VectorizeMode };
+export type VectorizeResult = { svg: string; bytes: number; mode: VectorizeMode; format: string };
 
-/** Media info returned from worker. */
+/** Media info returned from backend. */
 export type MediaInfo = {
   platform: "youtube" | "tiktok";
   title: string;
@@ -88,34 +94,20 @@ export type MediaFormat = {
   url: string;
 };
 
-/** Resolve media URL (frontend-compatible wrapper). */
-export function resolveMedia(rawUrl: string): Promise<MediaInfo> {
-  // Delegated to the API's media-core normalize logic conceptually;
-  // frontend uses this stub until backend integration.
-  const url = rawUrl.trim();
-  if (url.includes("youtube.com") || url.includes("youtu.be")) {
-    return Promise.resolve({
-      platform: "youtube",
-      title: "Video YouTube",
-      author: "Uploader",
-      durationSeconds: 0,
-      formats: [{ id: "v1", kind: "video", label: "MP4", ext: "mp4", url }]
-    });
-  }
-  if (url.includes("tiktok.com") || url.includes("vm.tiktok.com")) {
-    return Promise.resolve({
-      platform: "tiktok",
-      title: "Video TikTok",
-      author: "Creator",
-      durationSeconds: 0,
-      formats: [{ id: "v1", kind: "video", label: "MP4", ext: "mp4", url }]
-    });
-  }
-  return Promise.reject(new Error("Hanya tautan YouTube dan TikTok yang didukung."));
+/** Resolve a YouTube/TikTok URL through the backend Apify/worker provider. */
+export function resolveMedia(url: string): Promise<MediaInfo> {
+  return request<MediaInfo>("/api/v1/media/resolve", {
+    method: "POST",
+    body: JSON.stringify({ url }),
+    timeoutMs: MEDIA_TIMEOUT_MS
+  });
 }
 
-/** Vectorizer.AI image-to-SVG export (stub). */
-export function vectorizeImage(input: { image: string; filename?: string; mode?: unknown }): Promise<VectorizeResult> {
-  // Stub — diproduction kaitkan ke backend Vectorizer.AI.
-  return Promise.resolve({ svg: "", bytes: 0, mode: "production" });
+/** Convert an image to SVG through the backend Vectorizer.AI integration. */
+export function vectorizeImage(input: { image: string; filename?: string; mode?: VectorizeMode }): Promise<VectorizeResult> {
+  return request<VectorizeResult>("/api/v1/vectorize", {
+    method: "POST",
+    body: JSON.stringify(input),
+    timeoutMs: 90000
+  });
 }

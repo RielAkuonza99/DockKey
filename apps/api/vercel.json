@@ -3,6 +3,8 @@
   "version": 2,
   "outputDirectory": "public",
   "functions": {
+    "api/v1/media/resolve.ts": { "maxDuration": 300 },
+    "api/v1/vectorize.ts": { "maxDuration": 60 },
     "api/v1/*.ts": { "maxDuration": 30 }
   },
   "headers": [

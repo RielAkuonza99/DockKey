@@ -1,5 +1,6 @@
 import { ConfigError, getConfig } from "./config.js";
 import { MediaInputError, normalizeMediaUrl, sanitizeWorkerInfo, type MediaInfo } from "./media-core.js";
+import { ApifyProviderError, resolveWithApify } from "./apify.js";
 
 export class MediaProviderError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -24,12 +25,10 @@ function mapWorkerStatus(status: number): { status: number; code: string; messag
   return { status: 502, code: "MEDIA_UNAVAILABLE", message: "Layanan media tidak dapat dihubungi." };
 }
 
-export async function resolveMedia(rawUrl: string): Promise<MediaInfo> {
+/** Resolve through the self-hosted yt-dlp worker (fallback). */
+async function resolveWithWorker(url: string): Promise<MediaInfo> {
   const config = getConfig();
-  if (!config.MEDIA_WORKER_URL) {
-    throw new ConfigError("Media worker belum dikonfigurasi.");
-  }
-  const { url } = normalizeMediaUrl(rawUrl);
+  if (!config.MEDIA_WORKER_URL) throw new ConfigError("Media worker belum dikonfigurasi.");
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), config.MEDIA_TIMEOUT_MS);
@@ -62,4 +61,26 @@ export async function resolveMedia(rawUrl: string): Promise<MediaInfo> {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/**
+ * Resolve a public YouTube/TikTok URL. Apify Actors are the primary provider;
+ * the self-hosted worker is used as a fallback when no Apify token exists.
+ */
+export async function resolveMedia(rawUrl: string): Promise<MediaInfo> {
+  const config = getConfig();
+  const { platform, url } = normalizeMediaUrl(rawUrl);
+
+  if (config.APIFY_API_TOKEN) {
+    try {
+      return await resolveWithApify(platform, url);
+    } catch (error) {
+      if (error instanceof ApifyProviderError) {
+        throw new MediaProviderError(error.status, error.code, error.message);
+      }
+      throw error;
+    }
+  }
+
+  return resolveWithWorker(url);
 }

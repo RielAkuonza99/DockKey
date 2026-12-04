@@ -9,7 +9,7 @@
     },
     "updates": {
       "url": "https://u.expo.dev/88f3bef4-be16-4125-8ee7-f8268730688a",
-      "checkAutomatically": "NEVER",
+      "checkAutomatically": "ALWAYS",
       "fallbackToCacheTimeout": 0
     },
     "orientation": "portrait",

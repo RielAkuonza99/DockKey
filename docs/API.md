@@ -37,6 +37,59 @@ Request body:
 
 The magic link must be an HTTPS URL copied from the verification email.
 
+### Resolve a YouTube or TikTok URL
+
+`POST /api/v1/media/resolve`
+
+Request body:
+
+```json
+{
+  "url": "https://www.youtube.com/watch?v=..."
+}
+```
+
+Only single public video URLs are accepted. Playlists, channels, profiles,
+LIVE rooms, non-HTTPS links, and unknown hosts are rejected with `422`.
+The backend uses the Apify Actors (`C1Jifz903cNFbFNt` for YouTube,
+`yqgy7BPN7FIFvkSOW` for TikTok) and falls back to the self-hosted media
+worker when `APIFY_API_TOKEN` is not configured.
+
+Successful response:
+
+```json
+{
+  "data": {
+    "platform": "youtube",
+    "title": "Video title",
+    "author": "Channel",
+    "durationSeconds": 42,
+    "thumbnail": "https://...",
+    "formats": [
+      { "id": "video-best", "kind": "video", "label": "MP4", "ext": "mp4", "url": "https://..." }
+    ]
+  },
+  "meta": { "action": "media-resolve" }
+}
+```
+
+### Convert an image to SVG
+
+`POST /api/v1/vectorize`
+
+Request body:
+
+```json
+{
+  "image": "data:image/png;base64,...",
+  "filename": "logo.png",
+  "mode": "preview"
+}
+```
+
+`mode` is one of `production`, `preview`, or `test`. The image is converted
+through Vectorizer.AI using server-side Basic Auth credentials.
+
 ## Error response
 
 Errors use a consistent structure:

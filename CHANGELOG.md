@@ -8,11 +8,13 @@ Katalog dan kode 2.5.0 sudah disiapkan. APK 2.5.0 belum dibangun/diuji pada pera
 
 ### Added
 
-- Tool **YouTube**: resolusi tautan publik, pilihan MP4 hingga 1080p, dan ekstraksi MP3 192 kbps.
-- Tool **TikTok**: unduhan video publik dan ekstraksi audio MP3.
-- Tool **Vector IMG → SVG** melalui Vectorizer.AI, dengan mode Pratinjau dan Kualitas penuh.
+- Tool **YouTube** aktif: resolusi tautan publik via Apify Actor `C1Jifz903cNFbFNt`, pilihan MP4 hingga 1080p, dan ekstraksi MP3.
+- Tool **TikTok** aktif: unduhan video publik via Apify Actor `yqgy7BPN7FIFvkSOW` dan ekstraksi audio MP3.
+- Tool **Vector IMG → SVG / Image → XML** aktif melalui Vectorizer.AI, dengan mode Pratinjau dan Kualitas penuh.
+- Instagram ditandai Coming Soon tanpa downloader aktif.
+- Adapter Apify dengan alur async `runs → polling status → dataset items`, timeout, dan penanganan status terminal.
 - Endpoint backend `POST /api/v1/vectorize` dengan kredensial Vectorizer.AI hanya di server.
-- Endpoint backend `POST /api/v1/media/resolve` dengan validasi URL YouTube/TikTok.
+- Endpoint backend `POST /api/v1/media/resolve` dengan validasi URL YouTube/TikTok dan fallback media-worker.
 - Service `services/media-worker` (Express + yt-dlp + FFmpeg) dengan token HMAC 15 menit dan pembersihan direktori sementara.
 - Halaman tool web di DockWeb untuk YouTube, TikTok, dan Vector SVG.
 - Bagian katalog, keamanan, dan FAQ baru di DockWeb.
@@ -26,8 +28,11 @@ Katalog dan kode 2.5.0 sudah disiapkan. APK 2.5.0 belum dibangun/diuji pada pera
 - Katalog tool menandai fitur aktif dan Coming Soon secara jujur.
 - UI tool memiliki state loading, kosong, galat, konfirmasi, progres unduhan, dan pembatalan.
 - Home menampilkan tool baru dan versi dari `expo-constants`.
-- Health endpoint melaporkan status vectorizer dan media worker tanpa membocorkan rahasia.
+- Health endpoint melaporkan status Apify, vectorizer, dan media worker tanpa membocorkan rahasia.
 - Rate limiter mendukung bucket terpisah per endpoint.
+- Cek update OTA diaktifkan (`checkAutomatically: ALWAYS`).
+- Frontend memanggil endpoint backend nyata (bukan stub) untuk resolve media dan vectorize.
+- Timeout request media dinaikkan menjadi 180 detik dan `maxDuration` Vercel 300 detik.
 - DockWeb memakai hash route agar tetap kompatibel dengan hosting statis.
 
 ### Fixed

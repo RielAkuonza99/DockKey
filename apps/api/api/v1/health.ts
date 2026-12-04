@@ -12,11 +12,14 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     data: {
       status: "ok",
       service: "dockkey-api",
-      version: "2.0.0",
+      version: "2.5.0",
       mode: env.APP_MODE === "central" ? "central" : "selfhost",
       configured: {
         provider: Boolean(env.AM_API_KEY),
-        rateLimit: Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN)
+        rateLimit: Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN),
+        apify: Boolean(env.APIFY_API_TOKEN),
+        vectorizer: Boolean(env.VECTORIZER_API_ID && env.VECTORIZER_API_SECRET),
+        mediaWorker: Boolean(env.MEDIA_WORKER_URL)
       }
     }
   });

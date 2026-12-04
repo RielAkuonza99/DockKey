@@ -23,13 +23,22 @@ function getLimiter() {
   return limiter;
 }
 
-export async function enforceRateLimit(req: VercelRequest, res: VercelResponse): Promise<boolean> {
+export type RateLimitOptions = {
+  prefix?: string;
+  limit?: number;
+  windowSeconds?: number;
+};
+
+export async function enforceRateLimit(req: VercelRequest, res: VercelResponse, options: RateLimitOptions = {}): Promise<boolean> {
   const config = getConfig();
   const ip = getClientIp(req);
+  const prefix = options.prefix ?? "api";
+  const limit = options.limit ?? config.RATE_LIMIT_REQUESTS;
+  const windowSeconds = options.windowSeconds ?? config.RATE_LIMIT_WINDOW_SECONDS;
   const distributed = getLimiter();
   if (distributed) {
     try {
-      const result = await distributed.limit(ip);
+      const result = await distributed.limit(`${prefix}:${ip}`);
       res.setHeader("X-RateLimit-Limit", String(result.limit));
       res.setHeader("X-RateLimit-Remaining", String(result.remaining));
       if (!result.success) {
@@ -49,7 +58,7 @@ export async function enforceRateLimit(req: VercelRequest, res: VercelResponse):
     return false;
   }
 
-  const local = checkLocalLimit(localBuckets, ip, config.RATE_LIMIT_REQUESTS, config.RATE_LIMIT_WINDOW_SECONDS);
+  const local = checkLocalLimit(localBuckets, `${prefix}:${ip}`, limit, windowSeconds);
   if (!local.allowed) {
     res.setHeader("Retry-After", String(local.retryAfter));
     errorResponse(res, 429, "RATE_LIMITED", "Terlalu banyak permintaan. Coba lagi sebentar.");

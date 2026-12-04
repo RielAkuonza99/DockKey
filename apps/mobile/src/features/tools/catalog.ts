@@ -67,72 +67,66 @@ export const tools: Tool[] = [
   {
     slug: "tiktok-video",
     title: "TikTok Video",
-    subtitle: "Unduh video tanpa watermark",
+    subtitle: "Video publik tanpa watermark",
     category: "media",
     icon: Download,
-    status: "soon",
-    description: "Menyimpan video TikTok ke galeri dengan kualitas terbaik yang tersedia.",
-    planned: ["Tempel tautan video TikTok", "Pilih kualitas unduhan", "Simpan langsung ke galeri"]
+    status: "active",
+    href: "/tools/tiktok"
   },
   {
     slug: "tiktok-audio",
     title: "TikTok Audio",
-    subtitle: "Simpan audio menjadi MP3",
+    subtitle: "Audio video menjadi MP3",
     category: "media",
     icon: Music2,
-    status: "soon",
-    description: "Mengambil audio dari video TikTok dan menyimpannya sebagai berkas MP3.",
-    planned: ["Tempel tautan video TikTok", "Ekstrak audio asli", "Simpan sebagai MP3"]
+    status: "active",
+    href: "/tools/tiktok"
   },
   {
     slug: "youtube-video",
     title: "YouTube Video",
-    subtitle: "Unduh video sesuai pilihan",
+    subtitle: "MP4 hingga 1080p",
     category: "media",
     icon: Youtube,
-    status: "soon",
-    description: "Mengunduh video YouTube pada resolusi yang tersedia untuk diakses offline.",
-    planned: ["Tempel tautan YouTube", "Pilih resolusi", "Simpan ke galeri"]
+    status: "active",
+    href: "/tools/youtube"
   },
   {
     slug: "youtube-audio",
     title: "YouTube Audio",
-    subtitle: "Simpan audio menjadi MP3",
+    subtitle: "Audio video menjadi MP3",
     category: "media",
     icon: Music2,
-    status: "soon",
-    description: "Mengubah video YouTube menjadi berkas audio MP3 yang siap diputar offline.",
-    planned: ["Tempel tautan YouTube", "Pilih kualitas audio", "Simpan sebagai MP3"]
+    status: "active",
+    href: "/tools/youtube"
   },
   {
     slug: "instagram-media",
     title: "Instagram",
-    subtitle: "Unduh foto & video publik",
+    subtitle: "Foto & video publik",
     category: "media",
     icon: Instagram,
     status: "soon",
-    description: "Menyimpan foto atau video dari tautan Instagram publik.",
+    description: "Menyimpan foto atau video dari tautan Instagram publik. Belum tersedia karena belum ada jalur resmi tanpa bypass proteksi.",
     planned: ["Tempel tautan postingan publik", "Pilih media yang ingin disimpan", "Simpan ke galeri"]
   },
   {
     slug: "img-to-svg",
     title: "Vector IMG → SVG",
-    subtitle: "Ubah gambar menjadi vektor",
+    subtitle: "Gambar raster menjadi vektor",
     category: "convert",
     icon: FileImage,
-    status: "soon",
-    description: "Mengubah gambar raster menjadi SVG yang bisa diperbesar tanpa pecah.",
-    planned: ["Pilih gambar dari galeri", "Atur tingkat detail vektor", "Ekspor sebagai SVG"]
+    status: "active",
+    href: "/tools/vectorize"
   },
   {
     slug: "image-to-xml",
     title: "Image → XML",
-    subtitle: "Generator XML dari gambar",
+    subtitle: "SVG/XML dari gambar",
     category: "convert",
     icon: ImageIcon,
-    status: "soon",
-    description: "Menyusun berkas XML dari gambar untuk kebutuhan alur kerja tertentu.",
-    planned: ["Pilih gambar sumber", "Pratinjau struktur XML", "Ekspor berkas XML"]
+    status: "active",
+    href: "/tools/vectorize"
   },
   {
     slug: "tiktok-to-preset",
