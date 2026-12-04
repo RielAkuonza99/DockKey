@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react-native";
 import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
-import { useThemeColors } from "../../theme/use-theme-colors";
+import { palette } from "../../theme/tokens";
 
 const faqs = [
   {
@@ -33,17 +33,16 @@ const faqs = [
   },
   {
     q: "Bagaimana cara menghapus riwayat?",
-    a: "Buka Pengaturan → Riwayat, lalu tekan ikon tempat sampah di kanan atas. Konfirmasi akan muncul sebelum data dihapus permanen."
+    a: "Buka Settings → Riwayat, lalu tekan ikon tempat sampah di kanan atas. Konfirmasi akan muncul sebelum data dihapus permanen."
   },
   {
     q: "Bagaimana cara melaporkan bug atau memberi masukan?",
-    a: "Buka Pengaturan → Feedback. Kamu bisa mengirim email ke pengembang dengan template yang sudah disiapkan."
+    a: "Buka Settings → Feedback. Kamu bisa mengirim email ke pengembang dengan template yang sudah disiapkan."
   }
 ];
 
 export default function FaqScreen() {
   const [open, setOpen] = useState<number | null>(0);
-  const c = useThemeColors();
 
   return (
     <Screen>
@@ -53,23 +52,20 @@ export default function FaqScreen() {
         {faqs.map((item, index) => {
           const expanded = open === index;
           return (
-            <Card key={item.q} padded={false}>
+            <Card key={item.q} className="p-0">
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
                 onPress={() => setOpen(expanded ? null : index)}
                 className="flex-row items-center px-4 py-4"
               >
-                <Text className="flex-1 pr-3 text-sm font-extrabold leading-5 text-light-text dark:text-dark-text">
-                  {item.q}
-                </Text>
+                <Text className="flex-1 pr-3 text-sm font-extrabold text-light-text dark:text-dark-text">{item.q}</Text>
                 <View
-                  className={`h-8 w-8 items-center justify-center rounded-full ${
-                    expanded ? "bg-brand-accent" : "bg-brand-accent/10 dark:bg-brand-accent/15"
-                  }`}
+                  className="h-8 w-8 items-center justify-center rounded-full"
+                  style={{ backgroundColor: palette.burgundySoft }}
                 >
                   <ChevronDown
-                    color={expanded ? c.onAccent : c.accent}
+                    color={palette.burgundy}
                     size={16}
                     style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }] }}
                   />
@@ -84,7 +80,7 @@ export default function FaqScreen() {
       </View>
 
       <Text className="mt-6 text-center text-[11px] leading-5 text-light-muted dark:text-dark-muted">
-        Belum menemukan jawaban? Kirim pertanyaan lewat Pengaturan → Feedback.
+        Belum menemukan jawaban? Kirim pertanyaan lewat Settings → Feedback.
       </Text>
     </Screen>
   );

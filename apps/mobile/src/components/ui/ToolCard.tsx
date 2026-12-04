@@ -1,7 +1,6 @@
 import { Pressable, Text, View } from "react-native";
-import { ChevronRight, type LucideIcon } from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import { Badge } from "./Badge";
-import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
 
 export type ToolTone = { bg: string; fg: string; icon: string };
 
@@ -24,33 +23,27 @@ export function ToolCard({
   disabled?: boolean;
   onPress?: () => void;
 }) {
-  const c = useThemeColors();
-  const isActive = badgeTone === "active";
-  const tile = c.isDark ? withAlpha(tone.icon, "24") : withAlpha(tone.icon, "1C");
-
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      className="flex-row items-center rounded-card border bg-light-surface p-3.5 active:opacity-90 dark:bg-dark-surface"
-      style={{
-        borderColor: isActive ? withAlpha(c.accentFill, c.isDark ? "59" : "66") : c.border,
-        opacity: disabled ? 0.65 : 1
-      }}
-    >
-      <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: tile }}>
-        <Icon color={tone.icon} size={22} />
+    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} className="flex-1">
+      <View
+        className="min-h-[150px] justify-between rounded-card p-4"
+        style={{ backgroundColor: tone.bg, opacity: disabled ? 0.72 : 1 }}
+      >
+        <View className="flex-row items-start justify-between">
+          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-white/70">
+            <Icon color={tone.icon} size={22} />
+          </View>
+          {badge ? <Badge label={badge} tone={badgeTone} /> : null}
+        </View>
+        <View className="mt-4">
+          <Text className="text-[15px] font-extrabold leading-5" style={{ color: tone.fg }}>
+            {title}
+          </Text>
+          <Text className="mt-1 text-[11px] font-medium leading-4" style={{ color: tone.fg, opacity: 0.78 }}>
+            {subtitle}
+          </Text>
+        </View>
       </View>
-      <View className="ml-3 flex-1 pr-2">
-        <Text className="text-[15px] font-extrabold leading-5 text-light-text dark:text-dark-text">{title}</Text>
-        <Text className="mt-0.5 text-[11px] leading-4 text-light-muted dark:text-dark-muted" numberOfLines={2}>
-          {subtitle}
-        </Text>
-      </View>
-      {badge ? <Badge label={badge} tone={badgeTone} /> : null}
-      <ChevronRight color={c.faint} size={18} style={{ marginLeft: 6 }} />
     </Pressable>
   );
 }

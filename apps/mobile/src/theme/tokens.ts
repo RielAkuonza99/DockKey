@@ -15,12 +15,27 @@ export const palette = {
   pink: "#F2A7C3",
   pinkSoft: "#FCE4ED",
   ink: "#2A2024",
+  // Compatibility aliases for screens added after 2.0.0 (OTA, updates, tools).
+  accent: "#F2705B",       // == coral
+  accentInk: "#4E0D16",    // == burgundy
+  accentSoft: "#FBE3DE",   // == coralSoft
+  accentBorder: "#F0C9C1",
+  onAccent: "#FFF8EC",     // == cream
+  danger: "#C0432F",
+  dangerSoft: "#FBE3DE",
+  success: "#2E8B78",
+  successSoft: "#DDF2EB",
+  info: "#5B8DEF",
+  infoSoft: "#E3ECFB",
+  warning: "#B47A16",
+  warningSoft: "#FDF0D9",
   light: {
     background: "#FFF8EC",
     surface: "#FFFFFF",
     elevated: "#FFFDF7",
     text: "#2A2024",
     muted: "#7A7076",
+    faint: "#A69A9F",
     border: "#EFE6D8"
   },
   dark: {
@@ -29,6 +44,7 @@ export const palette = {
     elevated: "#2E242A",
     text: "#F7F1EA",
     muted: "#B9AEB4",
+    faint: "#8A7F85",
     border: "#3B2F35"
   }
 } as const;

@@ -2,21 +2,20 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { AlertTriangle, CheckCircle2, HelpCircle, Info, XCircle } from "lucide-react-native";
 import { useDialogStore, type DialogKind } from "./dialog-store";
-import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
+import { palette } from "../../theme/tokens";
 
-const meta: Record<DialogKind, { icon: typeof Info; tone: "success" | "danger" | "warning" | "info" | "accent" }> = {
-  success: { icon: CheckCircle2, tone: "success" },
-  error: { icon: XCircle, tone: "danger" },
-  warning: { icon: AlertTriangle, tone: "warning" },
-  info: { icon: Info, tone: "info" },
-  confirm: { icon: HelpCircle, tone: "accent" }
+const meta: Record<DialogKind, { icon: typeof Info; bg: string; color: string }> = {
+  success: { icon: CheckCircle2, bg: palette.greenSoft, color: palette.green },
+  error: { icon: XCircle, bg: palette.coralSoft, color: "#C0432F" },
+  warning: { icon: AlertTriangle, bg: palette.amberSoft, color: "#9A6A18" },
+  info: { icon: Info, bg: palette.blueSoft, color: palette.blue },
+  confirm: { icon: HelpCircle, bg: palette.burgundySoft, color: palette.burgundy }
 };
 
 export function DialogHost() {
   const current = useDialogStore((s) => s.current);
   const close = useDialogStore((s) => s.close);
   const [busy, setBusy] = useState(false);
-  const c = useThemeColors();
 
   useEffect(() => {
     setBusy(false);
@@ -26,17 +25,6 @@ export function DialogHost() {
   const appearance = meta[kind];
   const Icon = appearance.icon;
   const isConfirm = kind === "confirm";
-  const tint =
-    appearance.tone === "success"
-      ? c.success
-      : appearance.tone === "danger"
-        ? c.danger
-        : appearance.tone === "warning"
-          ? c.warning
-          : appearance.tone === "info"
-            ? c.info
-            : c.accent;
-  const tintFill = appearance.tone === "accent" ? c.accentFill : tint;
 
   async function handleConfirm() {
     if (!current || busy) return;
@@ -63,17 +51,14 @@ export function DialogHost() {
 
   return (
     <Modal visible={Boolean(current)} transparent animationType="fade" statusBarTranslucent onRequestClose={handleCancel}>
-      <View className="flex-1 items-center justify-center bg-black/60 px-6">
+      <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
-          className="w-full rounded-[28px] border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface"
-          style={{ elevation: 24, shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 12 } }}
+          className="w-full rounded-[28px] bg-light-surface p-6 dark:bg-dark-surface"
+          style={{ elevation: 24, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 24, shadowOffset: { width: 0, height: 12 } }}
         >
           <View className="items-center">
-            <View
-              className="mb-4 h-16 w-16 items-center justify-center rounded-3xl"
-              style={{ backgroundColor: withAlpha(tintFill, "1F") }}
-            >
-              <Icon color={tint} size={30} />
+            <View className="mb-4 h-16 w-16 items-center justify-center rounded-3xl" style={{ backgroundColor: appearance.bg }}>
+              <Icon color={appearance.color} size={30} />
             </View>
             <Text className="text-center text-xl font-extrabold text-light-text dark:text-dark-text">{current?.title}</Text>
             {current?.message ? (
@@ -97,18 +82,12 @@ export function DialogHost() {
               disabled={busy}
               onPress={() => void handleConfirm()}
               className="h-12 flex-1 flex-row items-center justify-center rounded-control"
-              style={{
-                backgroundColor: current?.destructive ? c.danger : c.accentFill,
-                opacity: busy ? 0.7 : 1
-              }}
+              style={{ backgroundColor: current?.destructive ? palette.burgundy : palette.coral, opacity: busy ? 0.7 : 1 }}
             >
               {busy ? (
-                <ActivityIndicator color={current?.destructive ? "#FFFFFF" : c.onAccent} />
+                <ActivityIndicator color={palette.cream} />
               ) : (
-                <Text
-                  className="font-extrabold"
-                  style={{ color: current?.destructive ? "#FFFFFF" : c.onAccent }}
-                >
+                <Text className="font-extrabold" style={{ color: current?.destructive ? palette.cream : "#3A2020" }}>
                   {current?.confirmLabel ?? (isConfirm ? "Lanjutkan" : "OK")}
                 </Text>
               )}

@@ -119,7 +119,7 @@ export default function VectorizeToolScreen() {
     try {
       const prepared = await prepareImage(picked);
       setPhase("uploading");
-      const result = await vectorizeImage(prepared.base64, prepared.filename, mode);
+      const result = await vectorizeImage({ image: prepared.base64, filename: prepared.filename, mode });
       const file = await writeSvgFile(result.svg, picked.filename.replace(/\.[^.]+$/, "") || "vektor");
       setSvg(result.svg);
       setSvgBytes(result.bytes);

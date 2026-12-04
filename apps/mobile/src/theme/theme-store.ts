@@ -12,16 +12,16 @@ interface ThemeState {
 }
 
 export const useThemeStore = create<ThemeState>((set) => ({
-  mode: "dark",
+  mode: "system",
   hydrated: false,
   hydrate: async () => {
     try {
       const saved = await SecureStore.getItemAsync("dockkey-theme");
-      const mode: ThemeMode = saved === "light" || saved === "dark" || saved === "system" ? saved : "dark";
+      const mode: ThemeMode = saved === "light" || saved === "dark" ? saved : "system";
       set({ mode });
     } catch {
       // A broken keystore must never block the app on the splash screen.
-      set({ mode: "dark" });
+      set({ mode: "system" });
     } finally {
       set({ hydrated: true });
     }

@@ -5,7 +5,7 @@ import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { notifyError } from "../../components/feedback/dialog-store";
-import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
+import { palette } from "../../theme/tokens";
 
 const DEVELOPER_EMAIL = "rielakuonza3@gmail.com";
 const version = Constants.expoConfig?.version ?? "2.0.0";
@@ -25,7 +25,6 @@ async function openMail(subject: string, body: string) {
 }
 
 export default function FeedbackScreen() {
-  const c = useThemeColors();
   const signature = `\n\n---\nDockKey ${version}\nPerangkat: ${Constants.platform?.android?.version ?? "Android"}`;
 
   return (
@@ -34,8 +33,8 @@ export default function FeedbackScreen() {
 
       <Card>
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-accent/10 dark:bg-brand-accent/15">
-            <MessageSquare color={c.accent} size={19} />
+          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft">
+            <MessageSquare color={palette.coral} size={19} />
           </View>
           <Text className="ml-3 flex-1 text-sm font-extrabold text-light-text dark:text-dark-text">
             Suaramu membantu DockKey
@@ -47,7 +46,7 @@ export default function FeedbackScreen() {
         </Text>
       </Card>
 
-      <Text className="mb-2 mt-6 px-1 text-[10px] font-extrabold uppercase tracking-[2.5px] text-light-muted dark:text-dark-muted">
+      <Text className="mb-2 mt-6 px-1 text-[11px] font-extrabold uppercase tracking-[2px] text-light-muted dark:text-dark-muted">
         Pilih jenis pesan
       </Text>
 
@@ -61,17 +60,14 @@ export default function FeedbackScreen() {
         }
       >
         <Card className="flex-row items-center">
-          <View
-            className="h-11 w-11 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: withAlpha(c.info, "1F") }}
-          >
-            <Mail color={c.info} size={20} />
+          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-blueSoft">
+            <Mail color={palette.blue} size={20} />
           </View>
           <View className="ml-3 flex-1">
             <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">Kirim masukan</Text>
             <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">Ide fitur, saran, atau pujian</Text>
           </View>
-          <Send color={c.faint} size={17} />
+          <Send color={palette.light.muted} size={17} />
         </Card>
       </Pressable>
 
@@ -86,17 +82,14 @@ export default function FeedbackScreen() {
         }
       >
         <Card className="mt-3 flex-row items-center">
-          <View
-            className="h-11 w-11 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: withAlpha(c.danger, "1F") }}
-          >
-            <Bug color={c.danger} size={20} />
+          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft">
+            <Bug color={palette.coral} size={20} />
           </View>
           <View className="ml-3 flex-1">
             <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">Laporkan bug</Text>
             <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">Bantu kami memperbaiki masalah</Text>
           </View>
-          <Send color={c.faint} size={17} />
+          <Send color={palette.light.muted} size={17} />
         </Card>
       </Pressable>
 

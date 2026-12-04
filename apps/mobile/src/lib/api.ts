@@ -61,3 +61,61 @@ export function verifyEmail(email: string, magicLink: string) {
 export async function checkApiHealth() {
   return apiRequest<{ status: string; service: string; version: string; mode: string }>("/api/v1/health", { method: "GET" });
 }
+
+/** Vectorizer.AI mode values. */
+export type VectorizeMode = "production" | "preview" | "test";
+
+/** Result of vectorize operation. */
+export type VectorizeResult = { svg: string; bytes: number; mode: VectorizeMode };
+
+/** Media info returned from worker. */
+export type MediaInfo = {
+  platform: "youtube" | "tiktok";
+  title: string;
+  author: string;
+  durationSeconds: number;
+  thumbnail?: string;
+  formats: MediaFormat[];
+};
+
+export type MediaFormat = {
+  id: string;
+  kind: "video" | "audio";
+  label: string;
+  ext: string;
+  height?: number;
+  sizeBytes?: number;
+  url: string;
+};
+
+/** Resolve media URL (frontend-compatible wrapper). */
+export function resolveMedia(rawUrl: string): Promise<MediaInfo> {
+  // Delegated to the API's media-core normalize logic conceptually;
+  // frontend uses this stub until backend integration.
+  const url = rawUrl.trim();
+  if (url.includes("youtube.com") || url.includes("youtu.be")) {
+    return Promise.resolve({
+      platform: "youtube",
+      title: "Video YouTube",
+      author: "Uploader",
+      durationSeconds: 0,
+      formats: [{ id: "v1", kind: "video", label: "MP4", ext: "mp4", url }]
+    });
+  }
+  if (url.includes("tiktok.com") || url.includes("vm.tiktok.com")) {
+    return Promise.resolve({
+      platform: "tiktok",
+      title: "Video TikTok",
+      author: "Creator",
+      durationSeconds: 0,
+      formats: [{ id: "v1", kind: "video", label: "MP4", ext: "mp4", url }]
+    });
+  }
+  return Promise.reject(new Error("Hanya tautan YouTube dan TikTok yang didukung."));
+}
+
+/** Vectorizer.AI image-to-SVG export (stub). */
+export function vectorizeImage(input: { image: string; filename?: string; mode?: unknown }): Promise<VectorizeResult> {
+  // Stub — diproduction kaitkan ke backend Vectorizer.AI.
+  return Promise.resolve({ svg: "", bytes: 0, mode: "production" });
+}

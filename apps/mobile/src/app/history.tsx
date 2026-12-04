@@ -5,12 +5,11 @@ import { Card } from "../components/ui/Card";
 import { AppHeader } from "../components/ui/AppHeader";
 import { confirmDialog } from "../components/feedback/dialog-store";
 import { useHistoryStore } from "../features/history/history-store";
-import { useThemeColors, withAlpha } from "../theme/use-theme-colors";
+import { palette } from "../theme/tokens";
 
 export default function HistoryScreen() {
   const items = useHistoryStore((state) => state.items);
   const clear = useHistoryStore((state) => state.clear);
-  const c = useThemeColors();
 
   function askClear() {
     if (items.length === 0) return;
@@ -35,19 +34,18 @@ export default function HistoryScreen() {
               accessibilityRole="button"
               accessibilityLabel="Hapus semua riwayat"
               onPress={askClear}
-              className="h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: withAlpha(c.danger, "1F") }}
+              className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft"
             >
-              <Trash2 color={c.danger} size={18} />
+              <Trash2 color="#C0432F" size={18} />
             </Pressable>
           ) : null
         }
       />
 
       {items.length === 0 ? (
-        <Card padded={false} className="mt-4 items-center px-4 py-10">
-          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-brand-accent/10">
-            <Clock3 color={c.accent} size={28} />
+        <Card className="mt-4 items-center py-10">
+          <View className="mb-4 h-16 w-16 items-center justify-center rounded-3xl bg-brand-coralSoft">
+            <Clock3 color={palette.coral} size={28} />
           </View>
           <Text className="text-lg font-extrabold text-light-text dark:text-dark-text">Belum ada aktivitas</Text>
           <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">
@@ -56,44 +54,41 @@ export default function HistoryScreen() {
         </Card>
       ) : (
         <View className="mt-4 gap-3">
-          {items.map((item) => {
-            const accent = item.status === "success" ? c.success : c.danger;
-            return (
-              <Card key={item.id}>
-                <View className="flex-row items-center">
-                  <View
-                    className="h-10 w-10 items-center justify-center rounded-2xl"
-                    style={{ backgroundColor: withAlpha(accent, "1F") }}
-                  >
-                    {item.action === "send" ? (
-                      <Send color={accent} size={18} />
-                    ) : (
-                      <ShieldCheck color={accent} size={18} />
-                    )}
-                  </View>
-                  <View className="ml-3 flex-1">
-                    <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">
-                      {item.action === "send"
-                        ? "Email verifikasi dikirim"
-                        : item.verification === "completed"
-                          ? "Verifikasi selesai"
-                          : "Verifikasi belum selesai"}
-                    </Text>
-                    <Text className="mt-1 text-xs text-light-muted dark:text-dark-muted">{item.email}</Text>
-                  </View>
-                  {item.status === "success" ? (
-                    <CheckCircle2 color={c.success} size={20} />
+          {items.map((item) => (
+            <Card key={item.id}>
+              <View className="flex-row items-center">
+                <View
+                  className="h-10 w-10 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: item.status === "success" ? palette.greenSoft : palette.coralSoft }}
+                >
+                  {item.action === "send" ? (
+                    <Send color={item.status === "success" ? palette.green : "#C0432F"} size={18} />
                   ) : (
-                    <XCircle color={c.danger} size={20} />
+                    <ShieldCheck color={item.status === "success" ? palette.green : "#C0432F"} size={18} />
                   )}
                 </View>
-                <Text className="mt-3 text-sm leading-5 text-light-muted dark:text-dark-muted">{item.message}</Text>
-                <Text className="mt-2 text-[11px] text-light-muted dark:text-dark-muted">
-                  {new Date(item.createdAt).toLocaleString()}
-                </Text>
-              </Card>
-            );
-          })}
+                <View className="ml-3 flex-1">
+                  <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">
+                    {item.action === "send"
+                      ? "Email verifikasi dikirim"
+                      : item.verification === "completed"
+                        ? "Verifikasi selesai"
+                        : "Verifikasi belum selesai"}
+                  </Text>
+                  <Text className="mt-1 text-xs text-light-muted dark:text-dark-muted">{item.email}</Text>
+                </View>
+                {item.status === "success" ? (
+                  <CheckCircle2 color={palette.green} size={20} />
+                ) : (
+                  <XCircle color={palette.coral} size={20} />
+                )}
+              </View>
+              <Text className="mt-3 text-sm leading-5 text-light-muted dark:text-dark-muted">{item.message}</Text>
+              <Text className="mt-2 text-[11px] text-light-muted dark:text-dark-muted">
+                {new Date(item.createdAt).toLocaleString()}
+              </Text>
+            </Card>
+          ))}
         </View>
       )}
 
