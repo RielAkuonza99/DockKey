@@ -51,9 +51,10 @@ Request body:
 
 Only single public video URLs are accepted. Playlists, channels, profiles,
 LIVE rooms, non-HTTPS links, and unknown hosts are rejected with `422`.
-The backend uses the Apify Actors (`C1Jifz903cNFbFNt` for YouTube,
-`yqgy7BPN7FIFvkSOW` for TikTok) and falls back to the self-hosted media
-worker when `APIFY_API_TOKEN` is not configured.
+The backend calls FastSaver (`https://api.fastsaver.io`) as the primary
+provider and automatically switches to InterAPI (`https://api.interapi.dev`)
+when FastSaver is out of credits, rate-limited, or unavailable. Provider keys
+are server-side only.
 
 Successful response:
 

@@ -52,7 +52,7 @@ If `VITE_API_BASE_URL` is empty or not HTTPS, the tool pages render a clear noti
 
 ## Security and compliance
 
-- Never put `VECTORIZER_API_ID`, `VECTORIZER_API_SECRET`, or `MEDIA_WORKER_TOKEN` in Vite variables. `VITE_*` values are public.
+- Never put `VECTORIZER_API_ID`, `VECTORIZER_API_SECRET`, `FASTSAVER_API_KEY`, or `INTERAPI_API_KEY` in Vite variables. `VITE_*` values are public.
 - The rights checkbox is required before resolving media.
 - Instagram is not exposed because the previously available SaveInsta flow bypasses Cloudflare and conflicts with DockKey's no-bypass rule.
 - The site states that media downloads are only for content the user has rights to.

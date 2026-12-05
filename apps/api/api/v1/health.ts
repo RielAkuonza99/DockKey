@@ -17,9 +17,9 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
       configured: {
         provider: Boolean(env.AM_API_KEY),
         rateLimit: Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN),
-        apify: Boolean(env.APIFY_API_TOKEN),
-        vectorizer: Boolean(env.VECTORIZER_API_ID && env.VECTORIZER_API_SECRET),
-        mediaWorker: Boolean(env.MEDIA_WORKER_URL)
+        fastsaver: Boolean(env.FASTSAVER_API_KEY),
+        interapi: Boolean(env.INTERAPI_API_KEY),
+        vectorizer: Boolean(env.VECTORIZER_API_ID && env.VECTORIZER_API_SECRET)
       }
     }
   });

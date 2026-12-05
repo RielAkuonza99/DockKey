@@ -9,14 +9,14 @@ This guide records the deployment setup for the DockKey project maintainer.
 3. Configure the environment variables listed in [apps/api/.env.example](../apps/api/.env.example).
 4. Set `AM_API_KEY` using the credential issued by AM API Service.
 5. Configure Upstash Redis REST credentials for distributed rate limiting.
-6. Set `APIFY_API_TOKEN` for the YouTube/TikTok downloader Actors. Actor IDs
-   default to `C1Jifz903cNFbFNt` (YouTube) and `yqgy7BPN7FIFvkSOW` (TikTok).
-7. Set `VECTORIZER_API_ID` and `VECTORIZER_API_SECRET` for Vectorizer.AI.
-8. Optionally set `MEDIA_WORKER_URL` / `MEDIA_WORKER_TOKEN` for the self-hosted
-   yt-dlp fallback (only used when `APIFY_API_TOKEN` is empty).
+6. Set `FASTSAVER_API_KEY` (primary media provider, https://api.fastsaver.io).
+7. Set `INTERAPI_API_KEY` (automatic failover provider, https://api.interapi.dev).
+   Failover triggers on 402/429/5xx/timeouts — no manual switching needed.
+8. Set `VECTORIZER_API_ID` and `VECTORIZER_API_SECRET` for Vectorizer.AI.
+   Set `VECTORIZE_MAINTENANCE=true` while the vector feature is paused.
 9. Set `APP_MODE=central` for the official DockKey service.
 10. Deploy the project and check `GET /api/v1/health`. The response reports
-    booleans for `apify`, `vectorizer`, and `mediaWorker` configuration.
+    booleans for `fastsaver`, `interapi`, and `vectorizer` configuration.
 
 Keep provider credentials in Vercel server-side environment variables. Never place them in the mobile app, Expo public variables, GitHub, or build artifacts.
 

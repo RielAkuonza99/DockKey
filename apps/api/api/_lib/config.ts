@@ -11,16 +11,13 @@ const schema = z.object({
   RATE_LIMIT_REQUESTS: z.coerce.number().int().min(1).max(100).default(5),
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
 
-  // Media worker (self-host fallback)
-  MEDIA_WORKER_URL: z.string().default(""),
-  MEDIA_WORKER_TOKEN: z.string().default(""),
-  MEDIA_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
-
-  // Apify Actors (primary provider for YouTube & TikTok)
-  APIFY_API_TOKEN: z.string().default(""),
-  APIFY_TIMEOUT_MS: z.coerce.number().int().min(5000).max(300000).default(120000),
-  APIFY_YOUTUBE_ACTOR_ID: z.string().default("C1Jifz903cNFbFNt"),
-  APIFY_TIKTOK_ACTOR_ID: z.string().default("yqgy7BPN7FIFvkSOW"),
+  // Media providers — FastSaver (primary) + InterAPI (automatic failover).
+  // Keys are server-side only; never exposed to the mobile app.
+  FASTSAVER_API_URL: z.string().url().default("https://api.fastsaver.io"),
+  FASTSAVER_API_KEY: z.string().default(""),
+  INTERAPI_API_URL: z.string().url().default("https://api.interapi.dev"),
+  INTERAPI_API_KEY: z.string().default(""),
+  MEDIA_PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(5000).max(90000).default(60000),
 
   // Vectorizer.AI
   VECTORIZER_API_ID: z.string().default(""),

@@ -1,0 +1,155 @@
+/**
+ * Media provider adapter with automatic failover.
+ *
+ * Order: FastSaver (primary) → InterAPI (failover).
+ * A failover happens on: network error, 5xx, 402 (no credits), 429 (rate limit),
+ * or provider payload that signals insufficient balance/quota.
+ *
+ * API keys stay server-side. The mobile app only receives a sanitized MediaInfo.
+ */
+
+import { ConfigError, getConfig } from "./config.js";
+import { sanitizeWorkerInfo, type MediaInfo } from "./media-core.js";
+import {
+  mapFastSaverFetch,
+  mapFastSaverYoutube,
+  mapInterAPI,
+  shouldFailover,
+  type MediaPlatform,
+  ProviderResponseError
+} from "./media-provider-core.js";
+
+export class MediaProviderError extends Error {
+  constructor(public status: number, public code: string, message: string, public provider?: string) {
+    super(message);
+    this.name = "MediaProviderError";
+  }
+}
+
+type FetchResult =
+  | { ok: true; info: MediaInfo }
+  | { ok: false; failover: boolean; code: string; message: string };
+
+type FetchOutcome = { ok: true; body: unknown } | Extract<FetchResult, { ok: false }>;
+
+function mapHttp(status: number): { failover: boolean; code: string; message: string } {
+  if (status === 402 || status === 429) {
+    return { failover: true, code: "PROVIDER_LIMIT", message: "Kuota provider habis. Mencoba penyedia cadangan…" };
+  }
+  if (status >= 500) return { failover: true, code: "PROVIDER_UNAVAILABLE", message: "Provider sedang gangguan. Mencoba cadangan…" };
+  if (status === 401 || status === 403) return { failover: false, code: "PROVIDER_AUTH", message: "Kredensial provider ditolak. Periksa konfigurasi server." };
+  if (status === 404) return { failover: false, code: "MEDIA_NOT_FOUND", message: "Konten tidak ditemukan atau sudah dihapus." };
+  return { failover: false, code: "MEDIA_UNSUPPORTED", message: "Konten tidak dapat diproses. Pastikan tautan publik dan masih tersedia." };
+}
+
+async function providerFetch(path: string, apiKey: string, header: string, init: RequestInit = {}, timeoutMs = 60000): Promise<FetchOutcome> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(path, {
+      ...init,
+      headers: { Accept: "application/json", [header]: apiKey, ...init.headers },
+      signal: controller.signal,
+      redirect: "error"
+    });
+    const rawText = await response.text();
+    let body: unknown = null;
+    try { body = JSON.parse(rawText); } catch { /* handled below */ }
+
+    if (!response.ok) {
+      const detail = body && typeof body === "object" ? String((body as Record<string, unknown>).detail ?? (body as Record<string, unknown>).message ?? "") : "";
+      const mapped = mapHttp(response.status);
+      return {
+        ok: false as const,
+        failover: mapped.failover || shouldFailover(response.status, detail),
+        code: mapped.code,
+        message: detail || mapped.message
+      };
+    }
+    return { ok: true, body };
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      return { ok: false as const, failover: true, code: "PROVIDER_TIMEOUT", message: "Provider melebihi batas waktu. Mencoba cadangan…" };
+    }
+    return { ok: false as const, failover: true, code: "PROVIDER_NETWORK", message: "Tidak dapat terhubung ke provider. Mencoba cadangan…" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
+  const key = getConfig().FASTSAVER_API_KEY;
+  if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver belum dikonfigurasi." };
+  const base = getConfig().FASTSAVER_API_URL.replace(/\/+$/, "");
+
+  let result: Awaited<ReturnType<typeof providerFetch>>;
+  if (platform === "youtube") {
+    result = await providerFetch(
+      `${base}/v1/youtube/download`,
+      key,
+      "X-Api-Key",
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, format: "720p" }) },
+      timeoutMs
+    );
+  } else {
+    result = await providerFetch(`${base}/v1/fetch?url=${encodeURIComponent(url)}`, key, "X-Api-Key", { method: "GET" }, timeoutMs);
+  }
+  if (!result.ok) return result;
+  try {
+    const info = platform === "youtube" ? mapFastSaverYoutube(result.body) : mapFastSaverFetch(result.body, "tiktok");
+    return { ok: true, info: sanitizeWorkerInfo(info) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Respons provider tidak valid.";
+    return { ok: false, failover: true, code: "BAD_RESPONSE", message };
+  }
+}
+
+async function tryInterAPI(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
+  const key = getConfig().INTERAPI_API_KEY;
+  if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "InterAPI belum dikonfigurasi." };
+  const base = getConfig().INTERAPI_API_URL.replace(/\/+$/, "");
+  const endpoint = platform === "youtube" ? "youtube" : "tiktok";
+  const result = await providerFetch(`${base}/api/v1/${endpoint}?url=${encodeURIComponent(url)}`, key, "X-API-Key", { method: "GET" }, timeoutMs);
+  if (!result.ok) return result;
+  try {
+    const info = mapInterAPI(result.body, platform);
+    return { ok: true, info: sanitizeWorkerInfo(info) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Respons provider tidak valid.";
+    return { ok: false, failover: true, code: "BAD_RESPONSE", message };
+  }
+}
+
+/**
+ * Resolve a normalized public URL through the provider chain.
+ * Throws a controlled error only when all usable providers fail.
+ */
+export async function resolveWithProviders(platform: MediaPlatform, url: string): Promise<MediaInfo> {
+  const config = getConfig();
+  if (!config.FASTSAVER_API_KEY && !config.INTERAPI_API_KEY) {
+    throw new ConfigError("Belum ada penyedia media yang dikonfigurasi di server.");
+  }
+
+  const timeout = config.MEDIA_PROVIDER_TIMEOUT_MS;
+  const chain: Array<{ name: string; run: () => Promise<FetchResult> }> = [
+    { name: "FastSaver", run: () => tryFastSaver(platform, url, timeout) },
+    { name: "InterAPI", run: () => tryInterAPI(platform, url, timeout) }
+  ];
+
+  const failures: string[] = [];
+  for (const provider of chain) {
+    const result = await provider.run();
+    if (result.ok) return result.info;
+    failures.push(`${provider.name}: ${result.message}`);
+    if (!result.failover) {
+      throw new MediaProviderError(
+        result.code === "MEDIA_NOT_FOUND" ? 404 : result.code === "PROVIDER_AUTH" ? 502 : 422,
+        result.code,
+        result.message,
+        provider.name
+      );
+    }
+  }
+
+  throw new MediaProviderError(502, "ALL_PROVIDERS_FAILED", `Semua penyedia gagal. ${failures.join(" | ")}`, "chain");
+}
