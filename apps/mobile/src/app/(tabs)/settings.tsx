@@ -1,4 +1,5 @@
 import { Image, Pressable, Text, View } from "react-native";
+import Constants from "expo-constants";
 import {
   BookOpen,
   DownloadCloud,
@@ -38,6 +39,7 @@ function Divider() {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const version = Constants.expoConfig?.version ?? "2.5.0";
   const mode = useThemeStore((state) => state.mode);
   const historyCount = useHistoryStore((state) => state.items.length);
 
@@ -116,7 +118,7 @@ export default function SettingsScreen() {
         <ListRow
           icon={Info}
           title="Tentang DockKey"
-          subtitle="Versi 2.0.0 • RillKU"
+          subtitle={`Versi ${version} • RillKU`}
           onPress={() => router.push("/settings/about" as never)}
         />
       </Group>
@@ -140,7 +142,7 @@ export default function SettingsScreen() {
         className="mt-8 items-center"
       >
         <Text className="text-[11px] font-semibold text-light-muted dark:text-dark-muted">
-          DockKey 2.0.0 • dibuat oleh Riel Akuonza
+          DockKey {version} • dibuat oleh Riel Akuonza
         </Text>
       </Pressable>
     </Screen>

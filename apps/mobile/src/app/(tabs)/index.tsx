@@ -1,4 +1,5 @@
 import { Image, Linking, Pressable, Text, View } from "react-native";
+import Constants from "expo-constants";
 import { ArrowRight, ExternalLink, Heart, ShieldCheck, Sparkles } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { Screen } from "../../components/ui/Screen";
@@ -13,6 +14,7 @@ const DONATE_URL = "https://teer.id/riel_akuonza";
 
 export default function HomeScreen() {
   const router = useRouter();
+  const version = Constants.expoConfig?.version ?? "2.5.0";
 
   async function openDonate() {
     try {
@@ -94,7 +96,7 @@ export default function HomeScreen() {
       <View className="mt-8 items-center">
         <RillkuLogo width={84} />
         <Text className="mt-2 text-[11px] font-semibold text-light-muted dark:text-dark-muted">
-          DockKey 2.0.0 • dibuat oleh Riel Akuonza
+          DockKey {version} • dibuat oleh Riel Akuonza
         </Text>
       </View>
     </Screen>
