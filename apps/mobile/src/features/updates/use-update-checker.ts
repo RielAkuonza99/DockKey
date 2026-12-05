@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
 import * as Updates from "expo-updates";
-import { checkAndDownloadUpdate } from "./update-service";
+import { checkForUpdatePrompt } from "./update-service";
 
-const FOREGROUND_THROTTLE_MS = 15 * 60 * 1000;
+const CHECK_THROTTLE_MS = 15 * 60 * 1000;
 
 /**
  * Cek update sekali setelah aplikasi siap, lalu saat kembali ke foreground
- * dengan jeda minimal 15 menit. Tidak pernah memblokir UI.
+ * dengan jeda minimal 15 menit. Tidak pernah memblokir UI, dan popup
+ * hanya muncul sekali per update (anti-spam di update-prompt-store).
  */
 export function useUpdateChecker(enabled: boolean) {
   const lastCheck = useRef(0);
@@ -17,9 +18,9 @@ export function useUpdateChecker(enabled: boolean) {
 
     const run = () => {
       const now = Date.now();
-      if (now - lastCheck.current < FOREGROUND_THROTTLE_MS) return;
+      if (now - lastCheck.current < CHECK_THROTTLE_MS) return;
       lastCheck.current = now;
-      void checkAndDownloadUpdate({ silent: true });
+      void checkForUpdatePrompt();
     };
 
     const timer = setTimeout(run, 1500);

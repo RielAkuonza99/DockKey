@@ -23,6 +23,9 @@ Katalog dan kode 2.5.0 sudah disiapkan. APK 2.5.0 belum dibangun/diuji pada pera
 
 ### Improved
 
+- Popup pembaruan OTA di tengah halaman: tampil saat update terdeteksi, unduh, lalu muat ulang otomatis.
+- Anti-spam popup: satu update hanya ditampilkan sekali, cooldown global 30 menit, dan "Nanti" menekan update yang sama selama 24 jam.
+- Menu "Pembaruan" tersedia di Settings untuk pengecekan manual.
 - Frontend dikembalikan ke identitas 2.0.0: coral, cream, burgundy, logo DockKey, dan RillKU.
 - Navigasi kembali memakai top nav; bottom nav Night/Signal dihapus.
 - Katalog tool menandai fitur aktif dan Coming Soon secara jujur.

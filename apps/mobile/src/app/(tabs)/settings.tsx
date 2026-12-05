@@ -1,6 +1,7 @@
 import { Image, Pressable, Text, View } from "react-native";
 import {
   BookOpen,
+  DownloadCloud,
   Heart,
   History,
   Info,
@@ -78,6 +79,13 @@ export default function SettingsScreen() {
           title="Riwayat"
           subtitle={historyCount > 0 ? `${historyCount} aktivitas tersimpan di perangkat` : "Belum ada aktivitas"}
           onPress={() => router.push("/history" as never)}
+        />
+        <Divider />
+        <ListRow
+          icon={DownloadCloud}
+          title="Pembaruan"
+          subtitle="Cek versi terbaru DockKey (OTA)"
+          onPress={() => router.push("/settings/updates" as never)}
         />
       </Group>
 

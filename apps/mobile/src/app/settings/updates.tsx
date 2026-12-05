@@ -16,7 +16,7 @@ import { AppHeader } from "../../components/ui/AppHeader";
 import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import { confirmDialog } from "../../components/feedback/dialog-store";
 import { useUpdateStatus, type UpdatePhase } from "../../features/updates/use-update-status";
-import { applyDownloadedUpdate, checkAndDownloadUpdate, describeUpdateError } from "../../features/updates/update-service";
+import { applyDownloadedUpdate, checkForUpdatePrompt, describeUpdateError } from "../../features/updates/update-service";
 import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
 
 function formatDateTime(value?: Date | null) {
@@ -206,7 +206,7 @@ export default function UpdatesScreen() {
           icon={RefreshCw}
           loading={busy}
           disabled={status.phase === "disabled"}
-          onPress={() => void checkAndDownloadUpdate()}
+          onPress={() => void checkForUpdatePrompt()}
         />
       </View>
 
