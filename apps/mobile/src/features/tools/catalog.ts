@@ -113,20 +113,22 @@ export const tools: Tool[] = [
   {
     slug: "img-to-svg",
     title: "Vector IMG → SVG",
-    subtitle: "Gambar raster menjadi vektor",
+    subtitle: "Sedang maintenance",
     category: "convert",
     icon: FileImage,
-    status: "active",
-    href: "/tools/vectorize"
+    status: "soon",
+    description: "Konversi gambar menjadi SVG/XML sedang dalam maintenance sementara. Silakan coba lagi nanti.",
+    planned: ["Pilih gambar dari galeri", "Atur tingkat detail vektor", "Ekspor sebagai SVG"]
   },
   {
     slug: "image-to-xml",
     title: "Image → XML",
-    subtitle: "SVG/XML dari gambar",
+    subtitle: "Sedang maintenance",
     category: "convert",
     icon: ImageIcon,
-    status: "active",
-    href: "/tools/vectorize"
+    status: "soon",
+    description: "Konversi gambar menjadi XML sedang dalam maintenance sementara. Silakan coba lagi nanti.",
+    planned: ["Pilih gambar sumber", "Pratinjau struktur XML", "Ekspor berkas XML"]
   },
   {
     slug: "tiktok-to-preset",

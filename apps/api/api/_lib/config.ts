@@ -27,7 +27,8 @@ const schema = z.object({
   VECTORIZER_API_SECRET: z.string().default(""),
   VECTORIZER_BASE_URL: z.string().url().default("https://api.vectorizer.ai/api/v1"),
   VECTORIZER_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(60000),
-  VECTORIZER_MAX_IMAGE_BYTES: z.coerce.number().int().min(1024).max(20_000_000).default(4_000_000)
+  VECTORIZER_MAX_IMAGE_BYTES: z.coerce.number().int().min(1024).max(20_000_000).default(4_000_000),
+  VECTORIZE_MAINTENANCE: z.enum(["true", "false"]).default("false")
 });
 
 export type AppConfig = z.infer<typeof schema> & { IS_PRODUCTION: boolean };

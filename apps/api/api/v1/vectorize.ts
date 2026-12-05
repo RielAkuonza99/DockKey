@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ConfigError } from "../_lib/config.js";
+import { ConfigError, getConfig } from "../_lib/config.js";
 import { applyCors, errorResponse, setSecurityHeaders } from "../_lib/http.js";
 import { enforceRateLimit } from "../_lib/rate-limit.js";
 import { VectorizerError, vectorizeImage } from "../_lib/vectorize.js";
@@ -24,6 +24,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return errorResponse(res, 405, "METHOD_NOT_ALLOWED", "Gunakan POST untuk endpoint ini.");
     }
     if (!(await enforceRateLimit(req, res, { prefix: "vectorize", limit: 4, windowSeconds: 60 }))) return;
+
+    if (getConfig().VECTORIZE_MAINTENANCE === "true") {
+      return errorResponse(res, 503, "VECTORIZE_MAINTENANCE", "Fitur Vector IMG/XML sedang dalam maintenance. Silakan coba lagi nanti.");
+    }
 
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) {
