@@ -63,7 +63,7 @@ DockKey 2.0.0 build 6 mendukung **EAS Update**, sehingga perubahan frontend dapa
 
 APK lama dengan build ≤ 5 belum memuat `expo-updates`; pasang APK build 6 satu kali sebagai **migration build**. Setelah itu pembaruan JS/aset berikutnya dikirim lewat channel yang sesuai.
 
-Panduan lengkap, termasuk rollback dan keamanan, ada di [docs/OTA.md](docs/OTA.md). Registry build dan update uji ada di [docs/BUILDS.md](docs/BUILDS.md).
+Panduan lengkap, termasuk rollback dan keamanan, ada di [docs/OTA.md](docs/OTA.md). Panduan Alur Update Patch & Otomasi DockWeb ada di [docs/PATCH_UPDATE.md](docs/PATCH_UPDATE.md). Registry build dan update uji ada di [docs/BUILDS.md](docs/BUILDS.md).
 
 ## Status pengembangan
 
