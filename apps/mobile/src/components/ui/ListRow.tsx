@@ -1,6 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
+import { PressableScale } from "./PressableScale";
 import { palette } from "../../theme/tokens";
+import { useThemeColors } from "../../theme/use-theme-colors";
 
 export function ListRow({
   icon: Icon,
@@ -19,8 +21,9 @@ export function ListRow({
   danger?: boolean;
   showChevron?: boolean;
 }) {
+  const c = useThemeColors();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
       disabled={!onPress}
@@ -43,7 +46,7 @@ export function ListRow({
         ) : null}
       </View>
       {right ?? null}
-      {showChevron && onPress ? <ChevronRight color={palette.light.muted} size={18} /> : null}
-    </Pressable>
+      {showChevron && onPress ? <ChevronRight color={c.faint} size={18} /> : null}
+    </PressableScale>
   );
 }

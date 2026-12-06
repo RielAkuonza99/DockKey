@@ -34,7 +34,7 @@ The preview and production profiles are configured to produce APK files.
 ## OTA updates
 
 Build 7 (2.5.0) and later include `expo-updates` with runtime `2.5.0`.
-`checkAutomatically` is set to `ALWAYS` so the app checks on foreground.
+`checkAutomatically` is set to `ON_LOAD`; the app also checks on foreground with a 15-minute throttle.
 Publish frontend changes without a new APK:
 
 ```bash

@@ -14,7 +14,13 @@ export function Screen({
       {scroll ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ padding: padded ? 20 : 0, paddingBottom: 36 }}
+          contentContainerStyle={{
+            width: "100%",
+            maxWidth: 720,
+            alignSelf: "center",
+            padding: padded ? 20 : 0,
+            paddingBottom: 36
+          }}
         >
           {children}
         </ScrollView>

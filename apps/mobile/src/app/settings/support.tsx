@@ -38,7 +38,7 @@ export default function SupportScreen() {
         </View>
         <Text className="mt-4 text-lg font-extrabold text-light-text dark:text-dark-text">Terima kasih sudah mampir</Text>
         <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">
-          DockKey tetap gratis untuk dipakai. Dukunganmu membantu biaya server, pengujian perangkat, dan pengembangan
+          DockKey tetap gratis untuk dipakai. Dukunganmu membantu biaya layanan, pengujian perangkat, dan pengembangan
           tool berikutnya.
         </Text>
         <View className="mt-6 w-full">

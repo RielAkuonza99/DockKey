@@ -1,10 +1,10 @@
 import { ActivityIndicator, Text, View } from "react-native";
-import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import {
   AlertTriangle,
   CheckCircle2,
   DownloadCloud,
+  History,
   Info,
   RefreshCw,
   Sparkles,
@@ -17,32 +17,25 @@ import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import { confirmDialog } from "../../components/feedback/dialog-store";
 import { useUpdateStatus, type UpdatePhase } from "../../features/updates/use-update-status";
 import { applyDownloadedUpdate, checkForUpdatePrompt, describeUpdateError } from "../../features/updates/update-service";
+import { useReleaseHistoryStore } from "../../features/updates/release-history-store";
+import { useRecentUpdateBadge } from "../../features/updates/use-recent-update-badge";
+import { UPDATE_BADGE_DAYS } from "../../features/updates/update-badge-store";
+import { formatAppVersion } from "../../lib/app-version";
 import { useThemeColors, withAlpha } from "../../theme/use-theme-colors";
 
-function formatDateTime(value?: Date | null) {
-  if (!value) return "—";
+function formatDateTime(value: number | null | undefined) {
+  if (!value || !Number.isFinite(value)) return "Waktu tidak tercatat";
   try {
     return new Intl.DateTimeFormat("id-ID", {
-      day: "2-digit",
+      day: "numeric",
       month: "short",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit"
-    }).format(value);
+    }).format(new Date(value));
   } catch {
-    return value.toISOString();
+    return "Waktu tidak tercatat";
   }
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View className="flex-row items-start justify-between py-2">
-      <Text className="mr-3 text-xs text-light-muted dark:text-dark-muted">{label}</Text>
-      <Text className="flex-1 text-right text-xs font-semibold leading-5 text-light-text dark:text-dark-text">
-        {value}
-      </Text>
-    </View>
-  );
 }
 
 function ProgressBar({ progress }: { progress: number | null }) {
@@ -51,7 +44,7 @@ function ProgressBar({ progress }: { progress: number | null }) {
     <View className="mt-4 w-full">
       <View className="h-1.5 overflow-hidden rounded-pill bg-light-elevated dark:bg-dark-elevated">
         <View
-          className="h-full rounded-pill bg-brand-accent"
+          className="h-full rounded-pill bg-brand-coral"
           style={{ width: `${Math.max(4, Math.min(100, pct ?? 8))}%` }}
         />
       </View>
@@ -82,21 +75,17 @@ function statusCopy(phase: UpdatePhase, progress: number | null, error: Error | 
   switch (phase) {
     case "disabled":
       return {
-        title: "OTA tidak tersedia",
-        message:
-          "Build ini berjalan di mode development atau Expo Go. Pembaruan OTA hanya aktif pada APK production atau preview."
+        title: "Pembaruan tidak tersedia",
+        message: "Pembaruan otomatis hanya aktif pada aplikasi yang dipasang dari APK resmi."
       };
     case "checking":
-      return { title: "Memeriksa pembaruan…", message: "Menghubungi server EAS Update." };
+      return { title: "Memeriksa pembaruan…", message: "Menghubungi server pembaruan DockKey." };
     case "available":
       return { title: "Pembaruan ditemukan", message: "Menyiapkan unduhan di latar belakang." };
     case "downloading":
       return {
         title: "Mengunduh pembaruan…",
-        message:
-          pct != null
-            ? `${pct}% selesai. Kamu bisa tetap memakai DockKey.`
-            : "Kamu bisa tetap memakai DockKey."
+        message: pct != null ? `${pct}% selesai. Kamu bisa tetap memakai DockKey.` : "Kamu bisa tetap memakai DockKey."
       };
     case "ready":
       return {
@@ -104,7 +93,7 @@ function statusCopy(phase: UpdatePhase, progress: number | null, error: Error | 
         message: "Terapkan sekarang untuk memakai versi terbaru. Aplikasi akan dimuat ulang."
       };
     case "upToDate":
-      return { title: "Sudah versi terbaru", message: "Tidak ada pembaruan yang tersedia untuk build ini." };
+      return { title: "Sudah versi terbaru", message: "Tidak ada pembaruan yang tersedia saat ini." };
     case "error":
       return { title: "Pembaruan gagal", message: describeUpdateError(error) };
     case "restarting":
@@ -120,7 +109,8 @@ function statusCopy(phase: UpdatePhase, progress: number | null, error: Error | 
 export default function UpdatesScreen() {
   const c = useThemeColors();
   const status = useUpdateStatus();
-  const version = Constants.expoConfig?.version ?? "2.0.0";
+  const history = useReleaseHistoryStore((state) => state.items);
+  const badge = useRecentUpdateBadge();
   const meta = phaseMeta[status.phase];
   const Icon = meta.icon;
   const tone =
@@ -150,7 +140,7 @@ export default function UpdatesScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Pembaruan" subtitle="OTA DockKey" />
+      <AppHeader title="Pembaruan" subtitle="Riwayat rilis DockKey" />
 
       <Card className="items-center py-7">
         <View
@@ -162,16 +152,9 @@ export default function UpdatesScreen() {
         <Text className="mt-4 text-center text-xl font-extrabold text-light-text dark:text-dark-text">
           {copy.title}
         </Text>
-        <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">
-          {copy.message}
-        </Text>
-        {Updates.isEnabled && !Updates.isEmbeddedLaunch ? (
-          <View className="mt-3 flex-row items-center rounded-pill bg-brand-accent/10 px-3 py-1">
-            <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-brand-accent" />
-            <Text className="text-[10px] font-extrabold uppercase tracking-[1.5px] text-brand-accentInk dark:text-brand-accent">
-              Berjalan dari OTA
-            </Text>
-          </View>
+        <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">{copy.message}</Text>
+        {badge ? (
+          <Text className="mt-3 text-[11px] font-bold text-brand-coral">Pembaruan baru: {badge.title}</Text>
         ) : null}
         {status.phase === "downloading" ? <ProgressBar progress={status.progress} /> : null}
         {status.phase === "ready" ? (
@@ -182,22 +165,11 @@ export default function UpdatesScreen() {
       </Card>
 
       <Card className="mt-4">
-        <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">Detail build</Text>
-        <View className="mt-2">
-          <DetailRow label="Versi aplikasi" value={version} />
-          <DetailRow label="Runtime" value={Updates.runtimeVersion ?? "—"} />
-          <DetailRow label="Channel" value={Updates.channel ?? "Tidak ada (dev)"} />
-          <DetailRow label="Update aktif" value={Updates.updateId ?? "Bundle bawaan APK"} />
-          <DetailRow label="Waktu publish" value={formatDateTime(Updates.createdAt)} />
-          <DetailRow
-            label="Jenis launch"
-            value={Updates.isEmbeddedLaunch ? "Bundle bawaan APK" : "Update OTA"}
-          />
-          <DetailRow
-            label="Cek terakhir"
-            value={formatDateTime(status.lastCheckForUpdateTimeSinceRestart)}
-          />
-        </View>
+        <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">Versi terpasang</Text>
+        <Text className="mt-2 text-2xl font-extrabold text-brand-coral">{formatAppVersion()}</Text>
+        <Text className="mt-1 text-xs leading-5 text-light-muted dark:text-dark-muted">
+          Versi dan build dibaca langsung dari metadata aplikasi.
+        </Text>
       </Card>
 
       <View className="mt-5">
@@ -210,22 +182,58 @@ export default function UpdatesScreen() {
         />
       </View>
 
-      <Card className="mt-4">
+      <View className="mt-7 flex-row items-center justify-between">
+        <Text className="text-lg font-extrabold text-light-text dark:text-dark-text">Riwayat rilis</Text>
+        <History color={c.muted} size={18} />
+      </View>
+      <Text className="mt-1 text-xs leading-5 text-light-muted dark:text-dark-muted">
+        Pemberitahuan tampil maksimal {UPDATE_BADGE_DAYS} hari sejak rilis. Catatan di bawah tetap tersimpan.
+      </Text>
+
+      {history.length === 0 ? (
+        <Card className="mt-4">
+          <Text className="text-sm leading-6 text-light-muted dark:text-dark-muted">
+            Belum ada catatan rilis yang tercatat. Pembaruan baru akan muncul di sini setelah terdeteksi.
+          </Text>
+        </Card>
+      ) : (
+        history.map((item) => (
+          <Card key={item.id} className="mt-4">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">{item.title}</Text>
+              <Text className="ml-3 text-[11px] font-bold text-brand-coral">{item.version}</Text>
+            </View>
+            <Text className="mt-1 text-[11px] text-light-muted dark:text-dark-muted">
+              {formatDateTime(item.publishedAt ?? item.recordedAt)}
+            </Text>
+            <View className="mt-3">
+              {item.notes.map((note) => (
+                <View key={note} className="mt-1.5 flex-row">
+                  <Text className="mr-2 text-brand-coral">•</Text>
+                  <Text className="flex-1 text-xs leading-5 text-light-muted dark:text-dark-muted">{note}</Text>
+                </View>
+              ))}
+            </View>
+          </Card>
+        ))
+      )}
+
+      <Card className="mt-5">
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-accent/10">
+          <View className="h-10 w-10 items-center justify-center rounded-2xl" style={{ backgroundColor: withAlpha(c.accent, "1F") }}>
             <Info color={c.accent} size={19} />
           </View>
-          <Text className="ml-3 text-sm font-extrabold text-light-text dark:text-dark-text">
-            Tentang pembaruan OTA
+          <Text className="ml-3 flex-1 text-sm font-extrabold text-light-text dark:text-dark-text">
+            Tentang pembaruan
           </Text>
         </View>
         <Text className="mt-3 text-xs leading-5 text-light-muted dark:text-dark-muted">
-          Pembaruan OTA hanya mengubah tampilan dan logika aplikasi. Perubahan native seperti modul baru, izin,
-          SDK, ikon, atau splash tetap memerlukan APK baru.
+          Pembaruan dapat mengubah tampilan dan logika aplikasi tanpa memasang APK baru. Perubahan yang menyangkut
+          sistem perangkat tetap memerlukan APK terbaru.
         </Text>
         <Text className="mt-2 text-xs leading-5 text-light-muted dark:text-dark-muted">
-          Pembaruan diunduh dari server EAS resmi dan hanya diterima jika runtime-nya cocok. Aplikasi tidak akan
-          dimuat ulang tanpa persetujuanmu.
+          Pembaruan diunduh dari server resmi dan hanya dipakai jika cocok dengan aplikasi yang terpasang. Aplikasi
+          tidak akan dimuat ulang tanpa persetujuanmu.
         </Text>
       </Card>
 
@@ -235,8 +243,8 @@ export default function UpdatesScreen() {
             Mode pemulihan
           </Text>
           <Text className="mt-2 text-xs leading-5 text-light-muted dark:text-dark-muted">
-            DockKey sempat gagal memuat update terakhir dan kembali ke bundle bawaan.{" "}
-            {Updates.emergencyLaunchReason ?? ""}
+            DockKey sempat kembali ke versi bawaan setelah pembaruan tidak dapat dipakai. Kamu bisa memeriksa
+            pembaruan lagi saat koneksi stabil.
           </Text>
         </Card>
       ) : null}

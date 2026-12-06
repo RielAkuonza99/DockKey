@@ -34,10 +34,23 @@ Katalog dan kode 2.5.0 sudah disiapkan. APK 2.5.0 belum dibangun/diuji pada pera
 - Home menampilkan tool baru dan versi dari `expo-constants`.
 - Health endpoint melaporkan status FastSaver, InterAPI, dan vectorizer tanpa membocorkan rahasia.
 - Rate limiter mendukung bucket terpisah per endpoint.
-- Cek update OTA diaktifkan (`checkAutomatically: ALWAYS`).
+- Cek update OTA diaktifkan (`checkAutomatically: ON_LOAD` + throttle 15 menit di kode aplikasi).
 - Frontend memanggil endpoint backend nyata (bukan stub) untuk resolve media dan vectorize.
 - Timeout request media dinaikkan menjadi 180 detik dan `maxDuration` Vercel 300 detik.
 - DockWeb memakai hash route agar tetap kompatibel dengan hosting statis.
+- Home menampilkan tool favorit berdasarkan jumlah pemakaian lokal; tanpa riwayat, rekomendasi berotasi harian.
+- Home tidak lagi menampilkan catatan kredensial, detail server, atau identitas pengembang di footer.
+- Grid Tools memiliki filter Semua/Aktif/Segera, kartu unggulan, serta perbedaan visual jelas untuk Aktif, Maintenance, dan Segera.
+- Navigasi, kartu, tombol, dan baris daftar memiliki micro-interaction berbasis transform/opacity dengan reduced-motion.
+- Konfirmasi keluar hanya muncul saat tombol Back Android ditekan di halaman akar; navigasi antarhalaman tidak terkena dialog.
+- Settings hanya berisi preferensi, riwayat, bantuan, dan pengaturan aplikasi; profil pengembang dipindah ke Tentang DockKey.
+- Halaman Tentang DockKey merapikan identitas pengembang, versi/build, lisensi MIT yang sesuai berkas LICENSE, dan tautan riwayat rilis.
+- Halaman Privasi & keamanan baru menjelaskan jenis data, tujuan, penyimpanan, pembagian, keamanan, dan hak pengguna tanpa detail implementasi internal.
+- Versi dan build dibaca dari metadata aplikasi di Home, Settings, Tentang, Feedback, dan Pembaruan.
+- Catatan rilis otomatis masuk ke Riwayat saat update terdeteksi; notifikasi hanya tampil maksimal 5 hari dan tersimpan terpisah.
+- Landing DockWeb didesain ulang menjadi komposisi editorial: lebih sedikit kartu, tanpa gradient dekoratif, hierarki dan tipografi lebih jelas.
+- Warna DockWeb diselaraskan kembali dengan identitas 2.0.0: Coral #F2705B, Cream #FFF8EC, Burgundy #4E0D16.
+- Status tool Vector ditandai Maintenance di aplikasi dan DockWeb.
 
 ### Fixed
 
@@ -45,6 +58,9 @@ Katalog dan kode 2.5.0 sudah disiapkan. APK 2.5.0 belum dibangun/diuji pada pera
 - Fallback versi di layar Settings diperbarui ke 2.5.0.
 - `safeFilename` worker membersihkan path traversal dan karakter tidak aman.
 - SVG dari Vectorizer.AI divalidasi agar bukan halaman HTML/galat.
+- Versi fallback 2.0.0 di Tentang, Feedback, dan Pembaruan disatukan dengan metadata aplikasi.
+- Teks lisensi di Tentang DockKey diperbaiki mengikuti berkas LICENSE (MIT), bukan pembatasan komersial.
+- Informasi internal (nama API, endpoint, worker, update ID, channel, alasan emergency) tidak lagi ditampilkan di halaman publik aplikasi maupun DockWeb.
 - URL media menolak HTTP, kredensial, port khusus, playlist, profil, dan host di luar allow-list.
 - CSP DockWeb diperbarui untuk thumbnail HTTPS, preview SVG `blob:`, dan API `*.vercel.app`.
 

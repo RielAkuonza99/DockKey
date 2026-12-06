@@ -326,7 +326,7 @@ export default function GeneratorScreen() {
           </View>
           <Text className="mt-4 text-xl font-extrabold text-light-text dark:text-dark-text">Semua selesai</Text>
           <Text className="mt-2 text-center text-sm leading-6 text-light-muted dark:text-dark-muted">
-            Magic link sudah diproses. DockKey tidak menyimpan atau menampilkan token sesi layanan.
+            Magic link sudah diproses. DockKey tidak menyimpan informasi sesi layanan.
           </Text>
           <View className="mt-5 w-full">
             <PrimaryButton title="Buat permintaan baru" onPress={reset} />

@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useColorScheme } from "nativewind";
+import { PressableScale } from "./PressableScale";
 import { palette } from "../../theme/tokens";
 
 export function AppHeader({
@@ -24,14 +25,14 @@ export function AppHeader({
   return (
     <View className="flex-row items-center pb-4 pt-2">
       {back ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={onBack ?? (() => router.back())}
           className="mr-3 h-10 w-10 items-center justify-center rounded-2xl border border-light-border bg-light-surface dark:border-dark-border dark:bg-dark-surface"
         >
           <ChevronLeft color={iconColor} size={20} />
-        </Pressable>
+        </PressableScale>
       ) : null}
       <View className="flex-1">
         <Text className="text-2xl font-extrabold text-light-text dark:text-dark-text">{title}</Text>

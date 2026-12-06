@@ -1,5 +1,6 @@
-import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Text, View } from "react-native";
 import { DownloadCloud, RefreshCw, Sparkles, X } from "lucide-react-native";
+import { PressableScale } from "../ui/PressableScale";
 import * as Updates from "expo-updates";
 import { palette } from "../../theme/tokens";
 import { useThemeColors } from "../../theme/use-theme-colors";
@@ -80,7 +81,7 @@ export function UpdatePrompt() {
           ) : null}
 
           <View className="mt-6 flex-row gap-3">
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               disabled={busy}
               onPress={dismiss}
@@ -88,8 +89,8 @@ export function UpdatePrompt() {
               style={{ opacity: busy ? 0.4 : 1 }}
             >
               <Text className="font-bold text-light-text dark:text-dark-text">{failed ? "Tutup" : "Nanti"}</Text>
-            </Pressable>
-            <Pressable
+            </PressableScale>
+            <PressableScale
               accessibilityRole="button"
               disabled={busy}
               onPress={() => void handleUpdate()}
@@ -106,11 +107,11 @@ export function UpdatePrompt() {
               <Text className="ml-2 font-extrabold" style={{ color: "#3A2020" }}>
                 {busy ? "Mengunduh" : ready ? "Terapkan" : failed ? "Coba lagi" : "Perbarui"}
               </Text>
-            </Pressable>
+            </PressableScale>
           </View>
 
           {!busy && !ready ? (
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Tutup notifikasi pembaruan"
               onPress={dismiss}
@@ -118,7 +119,7 @@ export function UpdatePrompt() {
             >
               <X color={c.muted} size={13} />
               <Text className="ml-1 text-[11px] text-light-muted dark:text-dark-muted">Jangan tampilkan lagi untuk versi ini</Text>
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
       </View>

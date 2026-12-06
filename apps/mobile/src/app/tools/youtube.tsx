@@ -35,7 +35,7 @@ export default function YouTubeToolScreen() {
         <View className="mt-3 flex-row items-center">
           <View className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: palette.green }} />
           <Text className="ml-2 text-[10px] font-semibold text-light-muted dark:text-dark-muted">
-            Berkas sementara di worker dihapus setelah dikirim.
+            Berkas sementara dihapus setelah dikirim ke perangkatmu.
           </Text>
         </View>
       </View>

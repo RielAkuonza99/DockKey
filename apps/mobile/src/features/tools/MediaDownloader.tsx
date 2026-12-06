@@ -357,7 +357,7 @@ export function MediaDownloader({ platform }: { platform: "youtube" | "tiktok" }
         <View className="mt-4 flex-row items-start rounded-card bg-brand-greenSoft p-4">
           <ShieldCheck color={palette.green} size={18} />
           <Text className="ml-2.5 flex-1 text-[11px] leading-5 text-[#1F6B5C]">
-            Unduhan selesai. Berkas sementara di server sudah dihapus. Kamu bisa mengulang dengan tautan lain.
+            Unduhan selesai. Berkas sementara sudah dibersihkan. Kamu bisa mengulang dengan tautan lain.
           </Text>
         </View>
       ) : null}

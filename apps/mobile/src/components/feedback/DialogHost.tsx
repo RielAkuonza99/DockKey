@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Text, View } from "react-native";
 import { AlertTriangle, CheckCircle2, HelpCircle, Info, XCircle } from "lucide-react-native";
+import { PressableScale } from "../ui/PressableScale";
 import { useDialogStore, type DialogKind } from "./dialog-store";
 import { palette } from "../../theme/tokens";
 
@@ -68,16 +69,16 @@ export function DialogHost() {
 
           <View className="mt-6 flex-row gap-3">
             {isConfirm ? (
-              <Pressable
+              <PressableScale
                 accessibilityRole="button"
                 disabled={busy}
                 onPress={handleCancel}
                 className="h-12 flex-1 items-center justify-center rounded-control border border-light-border dark:border-dark-border"
               >
                 <Text className="font-bold text-light-text dark:text-dark-text">{current?.cancelLabel ?? "Batal"}</Text>
-              </Pressable>
+              </PressableScale>
             ) : null}
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               disabled={busy}
               onPress={() => void handleConfirm()}
@@ -91,7 +92,7 @@ export function DialogHost() {
                   {current?.confirmLabel ?? (isConfirm ? "Lanjutkan" : "OK")}
                 </Text>
               )}
-            </Pressable>
+            </PressableScale>
           </View>
         </View>
       </View>

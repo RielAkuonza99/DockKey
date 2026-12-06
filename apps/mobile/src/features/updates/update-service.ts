@@ -1,6 +1,10 @@
 import * as Updates from "expo-updates";
 import type { UpdateCheckResultAvailable } from "expo-updates";
 import { notifyError, notifyInfo } from "../../components/feedback/dialog-store";
+import { getAppVersion } from "../../lib/app-version";
+import { notesForVersion } from "./release-notes";
+import { useReleaseHistoryStore } from "./release-history-store";
+import { useUpdateBadgeStore } from "./update-badge-store";
 import { canShowUpdatePrompt, useUpdatePromptStore } from "./update-prompt-store";
 
 let checkInFlight = false;
@@ -21,6 +25,41 @@ function updateIdFor(result: UpdateCheckResultAvailable | { isRollBackToEmbedded
   return "rollback-to-embedded";
 }
 
+function publishedAtFor(result: UpdateCheckResultAvailable | { isRollBackToEmbedded: true }): number | null {
+  if (!("manifest" in result) || !result.manifest) return null;
+  const raw = (result.manifest as { createdAt?: unknown }).createdAt;
+  if (typeof raw === "string") {
+    const parsed = Date.parse(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  if (raw instanceof Date) return raw.getTime();
+  return null;
+}
+
+/**
+ * Catatan rilis yang terdeteksi langsung masuk ke Riwayat. Penyimpanan ini
+ * terpisah dari notifikasi 5 hari, sehingga tidak ikut hilang saat badge
+ * kedaluwarsa.
+ */
+function registerAvailableUpdate(result: UpdateCheckResultAvailable | { isRollBackToEmbedded: true }) {
+  const id = updateIdFor(result);
+  const version = getAppVersion().version;
+  const note = notesForVersion(version);
+  const title = "isRollBackToEmbedded" in result ? "Kembali ke versi bawaan" : note.title;
+  const publishedAt = publishedAtFor(result);
+  const recordedAt = Date.now();
+
+  useReleaseHistoryStore.getState().record({
+    id,
+    version,
+    title,
+    notes: "isRollBackToEmbedded" in result ? ["Pembaruan dibatalkan demi versi stabil."] : note.notes,
+    publishedAt,
+    recordedAt
+  });
+  useUpdateBadgeStore.getState().setBadge({ id, version, title, publishedAt, recordedAt });
+}
+
 /**
  * Cek update. Jika tersedia, tampilkan popup tengah — jangan langsung unduh.
  * Anti-spam dijaga oleh `canShowUpdatePrompt` di store.
@@ -35,6 +74,7 @@ export async function checkForUpdatePrompt(): Promise<void> {
     if (!result.isAvailable && !result.isRollBackToEmbedded) return;
 
     const id = updateIdFor(result);
+    registerAvailableUpdate(result);
     if (!(await canShowUpdatePrompt(id))) return;
 
     useUpdatePromptStore.getState().show(id);
@@ -54,6 +94,7 @@ export async function downloadAndApplyUpdate(): Promise<void> {
   try {
     if (store.phase !== "ready") await Updates.fetchUpdateAsync();
     useUpdatePromptStore.getState().ready();
+    useUpdateBadgeStore.getState().clearBadge(store.currentId ?? undefined);
     await Updates.reloadAsync();
   } catch (error) {
     useUpdatePromptStore.getState().fail(describeUpdateError(error));
@@ -76,6 +117,7 @@ export async function checkAndDownloadUpdate({ silent = false }: { silent?: bool
   try {
     const result = await Updates.checkForUpdateAsync();
     if (!result.isAvailable && !result.isRollBackToEmbedded) return;
+    registerAvailableUpdate(result);
     await Updates.fetchUpdateAsync();
   } catch (error) {
     if (!silent) notifyError("Gagal memeriksa pembaruan", describeUpdateError(error));
@@ -87,6 +129,7 @@ export async function checkAndDownloadUpdate({ silent = false }: { silent?: bool
 /** Muat ulang aplikasi memakai update yang sudah diunduh. */
 export async function applyDownloadedUpdate() {
   try {
+    useUpdateBadgeStore.getState().clearBadge();
     await Updates.reloadAsync();
   } catch (error) {
     notifyError("Gagal menerapkan pembaruan", describeUpdateError(error));

@@ -104,7 +104,7 @@ export default function VectorizeToolScreen() {
       const approved = await new Promise<boolean>((resolve) => {
         confirmDialog({
           title: "Gunakan 1 kredit?",
-          message: "Mode kualitas penuh memakai 1 kredit Vectorizer.AI. Pilih Pratinjau (0,2 kredit) kalau hanya ingin mencoba.",
+          message: "Mode kualitas penuh memakai lebih banyak kuota layanan. Pilih Pratinjau kalau hanya ingin mencoba.",
           confirmLabel: "Ya, vektorkan",
           cancelLabel: "Batal",
           onConfirm: () => resolve(true),
@@ -253,7 +253,7 @@ export default function VectorizeToolScreen() {
           />
         </View>
         <Text className="mt-2 text-center text-[10px] leading-4 text-light-muted dark:text-dark-muted">
-          Diproses oleh Vectorizer.AI lewat server DockKey. Kunci API tidak pernah dikirim ke aplikasi.
+          Diproses lewat layanan DockKey. Kamu tidak perlu memasukkan kunci atau data akses apa pun.
         </Text>
       </Card>
 

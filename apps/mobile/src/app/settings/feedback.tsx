@@ -1,6 +1,7 @@
 import { Linking, Pressable, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { Bug, Mail, MessageSquare, Send } from "lucide-react-native";
+import { formatAppVersion } from "../../lib/app-version";
 import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
@@ -8,7 +9,6 @@ import { notifyError } from "../../components/feedback/dialog-store";
 import { palette } from "../../theme/tokens";
 
 const DEVELOPER_EMAIL = "rielakuonza3@gmail.com";
-const version = Constants.expoConfig?.version ?? "2.0.0";
 
 async function openMail(subject: string, body: string) {
   const url = `mailto:${DEVELOPER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -25,6 +25,7 @@ async function openMail(subject: string, body: string) {
 }
 
 export default function FeedbackScreen() {
+  const version = formatAppVersion();
   const signature = `\n\n---\nDockKey ${version}\nPerangkat: ${Constants.platform?.android?.version ?? "Android"}`;
 
   return (
@@ -94,7 +95,7 @@ export default function FeedbackScreen() {
       </Pressable>
 
       <Text className="mt-6 text-center text-[11px] leading-5 text-light-muted dark:text-dark-muted">
-        Jangan sertakan magic link, API key, atau data sensitif lain dalam pesan. Email: {DEVELOPER_EMAIL}
+        Jangan sertakan tautan verifikasi, kata sandi, atau data sensitif lain dalam pesan. Email: {DEVELOPER_EMAIL}
       </Text>
     </Screen>
   );

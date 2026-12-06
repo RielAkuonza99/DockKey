@@ -8,10 +8,10 @@ Hash routing is used so static hosting needs no rewrite rules.
 
 | Route | Content |
 |---|---|
-| `/` | Landing page, catalog, download, info, versions, security, FAQ |
+| `/` | Landing page: hero, catalog, download, privacy, FAQ, support |
 | `#/tools/youtube` | YouTube MP4/MP3 tool |
 | `#/tools/tiktok` | TikTok video/MP3 tool |
-| `#/tools/vectorize` | Image → SVG tool |
+| `#/tools/vectorize` | Maintenance notice while Vector is paused |
 | `#/tools/instagram` | Not exposed; Instagram remains Coming Soon |
 
 ## Configuration
@@ -26,7 +26,7 @@ DockWeb calls:
 - `POST /api/v1/media/resolve` for YouTube/TikTok metadata and signed download URLs.
 - `POST /api/v1/vectorize` for SVG generation.
 
-Media bytes are downloaded directly from the media worker using the signed URL. The browser never receives the worker token.
+Media bytes are downloaded directly from the signed provider URL. The browser never receives provider credentials.
 
 ## CSP
 

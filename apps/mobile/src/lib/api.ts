@@ -6,7 +6,7 @@ export type VerificationStatus = "accepted" | "pending" | "completed";
 export type GeneratorResult = { success: boolean; status: VerificationStatus; email: string; message: string };
 
 const REQUEST_TIMEOUT_MS = 25000;
-const MEDIA_TIMEOUT_MS = 180000; // Apify job needs longer than the standard request.
+const MEDIA_TIMEOUT_MS = 180000; // Media resolution can take longer than a standard request.
 
 export class ApiError extends Error {
   constructor(message: string, public code?: string, public status?: number) {
@@ -25,8 +25,8 @@ function isAllowedBaseUrl(url: string) {
 }
 
 async function request<T>(path: string, options: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
-  if (!API_BASE_URL) throw new ApiError("Alamat backend belum dikonfigurasi. Atur EXPO_PUBLIC_API_BASE_URL saat build.", "NOT_CONFIGURED");
-  if (!isAllowedBaseUrl(API_BASE_URL)) throw new ApiError("Alamat backend harus menggunakan HTTPS.", "INSECURE_BASE_URL");
+  if (!API_BASE_URL) throw new ApiError("Layanan DockKey belum tersedia. Coba lagi sebentar.", "NOT_CONFIGURED");
+  if (!isAllowedBaseUrl(API_BASE_URL)) throw new ApiError("Koneksi tidak aman. Coba lagi sebentar.", "INSECURE_BASE_URL");
   const { timeoutMs = REQUEST_TIMEOUT_MS, ...init } = options;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -41,12 +41,12 @@ async function request<T>(path: string, options: RequestInit & { timeoutMs?: num
       const fallback = response.status === 429 ? "Terlalu banyak permintaan. Coba lagi sebentar." : `Permintaan gagal (${response.status}).`;
       throw new ApiError(body.error?.message ?? fallback, body.error?.code, response.status);
     }
-    if (body.data === undefined) throw new ApiError("Respons server tidak valid.", "INVALID_RESPONSE", response.status);
+    if (body.data === undefined) throw new ApiError("Respons layanan tidak valid.", "INVALID_RESPONSE", response.status);
     return body.data;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === "AbortError") throw new ApiError("Koneksi timeout. Periksa internet lalu coba lagi.", "TIMEOUT");
-    throw new ApiError("Tidak dapat terhubung ke server. Periksa koneksi internet.", "NETWORK");
+    throw new ApiError("Tidak dapat terhubung ke layanan DockKey. Periksa koneksi internet.", "NETWORK");
   } finally {
     clearTimeout(timeout);
   }
@@ -68,13 +68,13 @@ export async function checkApiHealth() {
   return request<{ status: string; service: string; version: string; mode: string }>("/api/v1/health", { method: "GET" });
 }
 
-/** Vectorizer.AI mode values. */
+/** Image conversion modes. */
 export type VectorizeMode = "production" | "preview" | "test";
 
 /** Result of vectorize operation. */
 export type VectorizeResult = { svg: string; bytes: number; mode: VectorizeMode; format: string };
 
-/** Media info returned from backend. */
+/** Media info returned by the DockKey service. */
 export type MediaInfo = {
   platform: "youtube" | "tiktok";
   title: string;
@@ -94,7 +94,7 @@ export type MediaFormat = {
   url: string;
 };
 
-/** Resolve a YouTube/TikTok URL through the backend Apify/worker provider. */
+/** Resolve a YouTube/TikTok URL through the DockKey service. */
 export function resolveMedia(url: string): Promise<MediaInfo> {
   return request<MediaInfo>("/api/v1/media/resolve", {
     method: "POST",
@@ -103,7 +103,7 @@ export function resolveMedia(url: string): Promise<MediaInfo> {
   });
 }
 
-/** Convert an image to SVG through the backend Vectorizer.AI integration. */
+/** Convert an image to SVG through the DockKey service. */
 export function vectorizeImage(input: { image: string; filename?: string; mode?: VectorizeMode }): Promise<VectorizeResult> {
   return request<VectorizeResult>("/api/v1/vectorize", {
     method: "POST",

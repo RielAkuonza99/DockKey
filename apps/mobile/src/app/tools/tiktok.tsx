@@ -34,7 +34,7 @@ export default function TikTokToolScreen() {
         <View className="mt-3 flex-row items-center">
           <View className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: palette.green }} />
           <Text className="ml-2 text-[10px] font-semibold text-light-muted dark:text-dark-muted">
-            Tidak ada cookie login yang dikirim ke worker.
+            DockKey tidak memakai login atau cookie pribadimu.
           </Text>
         </View>
       </View>

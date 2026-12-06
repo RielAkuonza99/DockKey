@@ -1,15 +1,20 @@
 import "../../global.css";
-import { Stack } from "expo-router";
+import { Stack, useNavigationContainerRef, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "nativewind";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Image, Text, View } from "react-native";
+import { Animated, BackHandler, Image, Platform, Text, View } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { useColorScheme as useSystemColorScheme } from "react-native";
 import { useThemeStore, resolveTheme } from "../theme/theme-store";
 import { DialogHost } from "../components/feedback/DialogHost";
+import { ExitConfirmation } from "../components/feedback/ExitConfirmation";
 import { UpdatePrompt } from "../components/feedback/UpdatePrompt";
+import { useDialogStore } from "../components/feedback/dialog-store";
+import { useExitConfirmStore } from "../components/feedback/exit-confirm-store";
+import { useUpdatePromptStore } from "../features/updates/update-prompt-store";
 import { useUpdateChecker } from "../features/updates/use-update-checker";
+import { useReducedMotion } from "../hooks/use-press-scale";
 import { palette } from "../theme/tokens";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -22,8 +27,24 @@ export default function RootLayout() {
   const system = useSystemColorScheme();
   const { setColorScheme } = useColorScheme();
   const resolved = resolveTheme(mode, system);
+  const reducedMotion = useReducedMotion();
+  const navigationRef = useNavigationContainerRef();
+  const pathname = usePathname();
 
   useUpdateChecker(hydrated);
+
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const onBack = () => {
+      if (useExitConfirmStore.getState().visible) return true;
+      if (useDialogStore.getState().current || useUpdatePromptStore.getState().phase !== "hidden") return true;
+      if (navigationRef.current?.canGoBack()) return false;
+      useExitConfirmStore.getState().show();
+      return true;
+    };
+    const subscription = BackHandler.addEventListener("hardwareBackPress", onBack);
+    return () => subscription.remove();
+  }, [navigationRef, pathname]);
 
   const [showSplash, setShowSplash] = useState(true);
   const opacity = useRef(new Animated.Value(1)).current;
@@ -41,17 +62,20 @@ export default function RootLayout() {
     if (!hydrated) return;
     void SplashScreen.hideAsync().catch(() => undefined);
 
+    const finish = () => setShowSplash(false);
     const timer = setTimeout(() => {
+      if (reducedMotion) {
+        finish();
+        return;
+      }
       Animated.parallel([
-        Animated.timing(opacity, { toValue: 0, duration: 320, useNativeDriver: true }),
-        Animated.timing(translateY, { toValue: -20, duration: 320, useNativeDriver: true })
-      ]).start(({ finished }) => {
-        if (finished) setShowSplash(false);
-      });
-    }, 700);
+        Animated.timing(opacity, { toValue: 0, duration: 240, useNativeDriver: true }),
+        Animated.timing(translateY, { toValue: -16, duration: 240, useNativeDriver: true })
+      ]).start(finish);
+    }, 620);
 
     return () => clearTimeout(timer);
-  }, [hydrated, opacity, translateY]);
+  }, [hydrated, opacity, translateY, reducedMotion]);
 
   return (
     <View className="flex-1 bg-light-background dark:bg-dark-background">
@@ -59,15 +83,18 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
+          animation: reducedMotion ? "none" : "slide_from_right",
+          animationDuration: reducedMotion ? 0 : 260,
           contentStyle: { backgroundColor: resolved === "dark" ? palette.dark.background : palette.light.background }
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ animation: "none" }} />
-        <Stack.Screen name="generator/[slug]" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="history" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="settings/updates" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ animation: reducedMotion ? "none" : "fade", animationDuration: reducedMotion ? 0 : 200 }}
+        />
       </Stack>
       <DialogHost />
+      <ExitConfirmation />
       <UpdatePrompt />
 
       {showSplash ? (

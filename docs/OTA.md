@@ -17,8 +17,8 @@ Dokumen ini menjelaskan cara mengirim pembaruan frontend DockKey tanpa membuat A
 | EAS project ID | `88f3bef4-be16-4125-8ee7-f8268730688a` |
 | Updates URL | `https://u.expo.dev/88f3bef4-be16-4125-8ee7-f8268730688a` |
 | Runtime policy | `appVersion` |
-| Runtime saat ini | `2.0.0` (mengikuti `expo.version`) |
-| Cek otomatis native | `NEVER` (dicek oleh kode aplikasi) |
+| Runtime saat ini | `2.5.0` (mengikuti `expo.version`) |
+| Cek otomatis native | `ON_LOAD` + pengecekan di kode aplikasi dengan throttle 15 menit |
 | Fallback timeout | `0` (launch tidak menunggu download) |
 
 ### Channel dan identitas build
@@ -35,10 +35,10 @@ Preview memakai package terpisah supaya bisa terpasang berdampingan dengan produ
 
 1. Setelah splash dan hydrate selesai, aplikasi memanggil `checkForUpdateAsync()` di latar belakang.
 2. Jika ada update yang cocok, `fetchUpdateAsync()` mengunduh di latar belakang.
-3. Banner non-modal muncul saat mengunduh dan saat update siap.
-4. Tombol **Terapkan** menampilkan konfirmasi bahwa aplikasi akan dimuat ulang.
-5. `reloadAsync()` hanya dipanggil setelah pengguna menyetujui.
-6. Update juga bisa ditunda; pengguna dapat menerapkannya nanti dari **Pengaturan → Pembaruan**.
+3. Popup tengah muncul saat update terdeteksi, lalu mengunduh setelah pengguna menekan **Perbarui**.
+4. `reloadAsync()` dipanggil setelah unduhan selesai dan dengan persetujuan pengguna.
+5. Update juga bisa ditunda; pengguna dapat menerapkannya nanti dari **Settings → Pembaruan**.
+6. Catatan rilis tercatat di Riwayat; pemberitahuan otomatis hilang setelah maksimal 5 hari.
 7. Saat aplikasi kembali ke foreground, pengecekan diulang dengan jeda minimal 15 menit.
 
 Kegagalan jaringan tidak memblokir aplikasi. Pengecekan otomatis yang gagal bersifat senyap; pengecekan manual menampilkan pesan yang jelas.

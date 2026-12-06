@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
+import { PressableScale } from "./PressableScale";
 import { palette } from "../../theme/tokens";
 
 type Variant = "primary" | "secondary" | "ghost";
@@ -25,7 +26,7 @@ export function PrimaryButton({
   const label = variant === "primary" ? "#3A2020" : variant === "secondary" ? palette.cream : palette.coral;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       disabled={inactive}
       onPress={onPress}
@@ -44,6 +45,6 @@ export function PrimaryButton({
           </Text>
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
