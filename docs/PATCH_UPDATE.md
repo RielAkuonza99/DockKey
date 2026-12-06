@@ -4,6 +4,20 @@ Dokumen ini menjelaskan SOP (Standard Operating Procedure) dan instruksi khusus 
 
 ---
 
+## 0. Peran & Fungsi Utama DockWeb
+
+> **PENTING (Prinsip Arsitektur DockWeb):**
+> **DockWeb BUKAN tempat/ranah fitur eksekusi (seperti web downloader, konverter, atau runner generator).**
+> 
+> DockWeb murni difungsikan sebagai:
+> 1. **Pusat Akses Download Aplikasi:** Informasi rilis versi terbaru APK Android DockKey dan tautan unduhan langsung.
+> 2. **Pusat Dokumentasi Lengkap:** Penjelasan fitur, panduan penggunaan, arsitektur, dan FAQ aplikasi DockKey.
+> 3. **Pernyataan Hak Cipta & Lisensi Pemilik:** Informasi lisensi (MIT/RillKU), syarat penggunaan, kebijakan privasi, serta perlindungan hak cipta pencipta konten.
+>
+> **Seluruh fitur interaktif eksekusi (downloader media, generator, dll.) berjalan di aplikasi mobile Android DockKey.**
+
+---
+
 ## 1. Definisi & Aturan Patch Update
 
 Ketika pengguna atau pengembang memberikan instruksi dengan kata kunci **"Update Patch"** atau merilis versi terbaru (contoh: `1.0.0` → `2.0.0` → `2.5.0` → `2.6.0` dan seterusnya), AI Agent **WAJIB** menjalankan prosedur berikut secara berurutan:
@@ -13,9 +27,10 @@ Ketika pengguna atau pengembang memberikan instruksi dengan kata kunci **"Update
    - Ubah versi di `apps/mobile/src/lib/app-version.ts` jika ada fallback lokal.
    - Tambahkan catatan rilis baru di `apps/mobile/src/features/updates/release-notes.ts`.
 
-2. **Perbaruan Versi & Landing Page di DockWeb:**
+2. **Pembaruan Informasi Rilis & Dokumentasi di DockWeb:**
    - Update `SITE.version`, `SITE.apkVersion`, dan `SITE.apkBuild` di `DockWeb/src/utils/constants.js`.
-   - Pastikan landing page DockWeb merefleksikan fitur/perubahan versi terbaru.
+   - Pastikan informasi rilis, changelog, dan dokumentasi di DockWeb merefleksikan perubahan versi terbaru.
+   - Jangan menambahkan fitur eksekusi downloader di web.
 
 3. **Sinkronisasi APK di DockWeb:**
    - Apabila build APK Android baru telah dihasilkan (atau di-build via EAS), gantikan file APK lama di DockWeb (`public/downloads/` atau asset rilis DockWeb) dengan APK versi terbaru.
@@ -46,9 +61,8 @@ Berikut adalah riwayat patch versi utama dari aplikasi DockKey dan DockWeb:
   - **Settings & Privacy:** Restrukturisasi menu (Preferensi, Riwayat, Bantuan, Tentang) dan penambahan Halaman Kebijakan Privasi (`/settings/privacy`).
   - **Media Engine:** Integrasi FastSaver + InterAPI auto-failover untuk YouTube & TikTok.
 - **DockWeb:**
-  - Redesain editorial dengan skema warna Coral (`#F2705B`), Cream (`#FFF8EC`), dan Burgundy (`#4E0D16`).
-  - Katalog tool disesuaikan dengan versi 2.5.0; status Vectorize disesuaikan menjadi *Maintenance / Soon*.
-  - Link unduhan APK otomatis mengarah ke rilis APK 2.5.0 terbaru.
+  - Redesain editorial landing page & dokumentasi dengan skema warna Coral (`#F2705B`), Cream (`#FFF8EC`), dan Burgundy (`#4E0D16`).
+  - Menampilkan katalog fitur mobile, dokumentasi lisensi RillKU, serta tautan unduhan APK 2.5.0.
 
 ### Versi 2.0.0 (Migration Build & EAS Update Setup)
 - Integrasi SDK `expo-updates` untuk mendukung OTA (Over-The-Air Update).
@@ -57,7 +71,7 @@ Berikut adalah riwayat patch versi utama dari aplikasi DockKey dan DockWeb:
 
 ### Versi 1.0.0 (Initial Release)
 - Rilis perdana aplikasi mobile DockKey dengan fitur dasar generator dan downloader media.
-- Landing page dasar DockWeb.
+- Landing page & dokumentasi dasar DockWeb.
 
 ---
 
@@ -70,5 +84,5 @@ Agent harus langsung menjalankan tindakan berikut tanpa menunda:
 
 1. **Bump Version:** Update seluruh file konfigurasi versi (`app.json`, `package.json`, `release-notes.ts`, `constants.js`).
 2. **Build / OTA:** Jalankan `eas update` untuk patch JS atau `eas build` jika ada perubahan native.
-3. **Update DockWeb:** Gantikan data versi & tautan APK lama di DockWeb dengan versi baru `vX.Y.Z`.
+3. **Update DockWeb:** Gantikan data versi, dokumentasi, & tautan APK lama di DockWeb dengan versi baru `vX.Y.Z` (tanpa membuat fitur downloader interaktif di web).
 4. **Git Push:** Push kedua repo (`DockKey` dan `DockWeb`) dan laporkan statusnya secara ringkas dan lugas dalam Bahasa Indonesia.

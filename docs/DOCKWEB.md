@@ -1,6 +1,16 @@
 # DockWeb integration
 
-DockWeb is the public React/Vite site in the separate DockWeb repository. It mirrors the DockKey catalog and provides browser versions of the media and vector tools.
+DockWeb is the public React/Vite landing site in the separate DockWeb repository.
+
+## Purpose & Scope (Penting)
+
+**DockWeb IS NOT a web downloader or tool execution engine.**
+DockWeb exists solely as:
+1. **Application Download Hub:** Download center for the official DockKey Android APK.
+2. **Complete Documentation Hub:** Overview of tools, features, architecture, and user guidelines.
+3. **Copyright & Ownership Portal:** License terms (MIT/RillKU), copyright policies, and terms of service.
+
+All interactive tool executions (media resolution, vectorization, etc.) belong exclusively inside the **DockKey Android Mobile App**.
 
 ## Routes
 
@@ -8,11 +18,8 @@ Hash routing is used so static hosting needs no rewrite rules.
 
 | Route | Content |
 |---|---|
-| `/` | Landing page: hero, catalog, download, privacy, FAQ, support |
-| `#/tools/youtube` | YouTube MP4/MP3 tool |
-| `#/tools/tiktok` | TikTok video/MP3 tool |
-| `#/tools/vectorize` | Maintenance notice while Vector is paused |
-| `#/tools/instagram` | Not exposed; Instagram remains Coming Soon |
+| `/` | Landing page: hero, catalog showcase, download, privacy, FAQ, support, copyright |
+| `#/tools/*` | Feature detail documentation and APK download link |
 
 ## Configuration
 
