@@ -1,0 +1,114 @@
+name: Release APK to DockWeb
+
+# Manual release pipeline: EAS production build -> validate APK -> sync the
+# artifact and release metadata into the DockWeb repository.
+#
+# Required repository configuration:
+#   secrets.EXPO_TOKEN     Expo/EAS access token
+#   secrets.DOCKWEB_TOKEN  GitHub token with write access to RielAkuonza99/DockWeb
+#   vars.API_BASE_URL      HTTPS origin of the DockKey API (health gate)
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: Release notes shown on DockWeb
+        required: true
+        default: Pembaruan DockKey.
+      profile:
+        description: EAS build profile
+        type: choice
+        options: [production]
+        default: production
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Validate prerequisites
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          DOCKWEB_TOKEN: ${{ secrets.DOCKWEB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -f package-lock.json || { echo "::error::package-lock.json missing"; exit 1; }
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::EXPO_TOKEN secret is not set"; exit 1; }
+          [ -n "$DOCKWEB_TOKEN" ] || { echo "::error::DOCKWEB_TOKEN secret is not set"; exit 1; }
+          [ -n "$API_BASE_URL" ] || { echo "::error::API_BASE_URL repository variable is not set"; exit 1; }
+          case "$API_BASE_URL" in https://*) ;; *) echo "::error::API_BASE_URL must be https"; exit 1;; esac
+
+      - name: Backend must be healthy
+        run: |
+          set -euo pipefail
+          body=$(curl --fail --silent --show-error --max-time 20 "${API_BASE_URL%/}/api/v1/health")
+          echo "$body" | node -e "
+            const d=JSON.parse(require('fs').readFileSync(0,'utf8')).data;
+            if(d?.status!=='ok'||!d.configured?.provider||!d.configured?.rateLimit){console.error('Backend not ready:',JSON.stringify(d));process.exit(1)}
+            console.log('Backend healthy, mode:',d.mode)"
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: EAS production build
+        id: eas
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          eas build --platform android --profile "${{ inputs.profile }}" --non-interactive --json > "$RUNNER_TEMP/build.json"
+          node -e "
+            const fs=require('fs');
+            const raw=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/build.json','utf8'));
+            const b=Array.isArray(raw)?raw[0]:raw;
+            const url=b?.artifacts?.buildUrl;
+            const buildNumber=b?.appBuildVersion ?? b?.metadata?.appBuildVersion ?? b?.versionCode ?? '';
+            if(b?.status!=='FINISHED'||!url){console.error('Build failed or missing artifact. status=',b?.status);process.exit(1)}
+            fs.writeFileSync(process.env.RUNNER_TEMP/build-url.txt,url);
+            fs.writeFileSync(process.env.RUNNER_TEMP/build-number.txt,String(buildNumber));
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### APK URL\n'+url+'\n');"
+
+      - name: Download APK
+        run: |
+          set -euo pipefail
+          url=$(cat "$RUNNER_TEMP/build-url.txt")
+          curl --fail --silent --show-error --location --max-time 600 "$url" -o "$RUNNER_TEMP/dockkey.apk"
+          ls -la "$RUNNER_TEMP/dockkey.apk"
+
+      - name: Clone DockWeb
+        env:
+          DOCKWEB_TOKEN: ${{ secrets.DOCKWEB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${DOCKWEB_TOKEN}@github.com/RielAkuonza99/DockWeb.git" "$RUNNER_TEMP/DockWeb"
+
+      - name: Sync APK and release metadata
+        run: |
+          set -euo pipefail
+          version=$(node -e "console.log(require('./apps/mobile/app.json').expo.version)")
+          build=$(cat "$RUNNER_TEMP/build-number.txt")
+          git -C "$RUNNER_TEMP/DockWeb" config user.name "github-actions[bot]"
+          git -C "$RUNNER_TEMP/DockWeb" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/release.mjs \
+            --apk "$RUNNER_TEMP/dockkey.apk" \
+            --version "$version" \
+            --apk-version "$version" \
+            --build "$build" \
+            --notes "${{ inputs.notes }}" \
+            --dockweb "$RUNNER_TEMP/DockWeb" \
+            --push
