@@ -81,6 +81,21 @@ Update production dipublikasikan dari Termux dengan `--no-bytecode` karena `herm
 
 Perbaikan tema terang juga sudah tertanam permanen di APK build 18 (lihat APK migration), jadi tidak bergantung pada persetujuan popup OTA.
 
+## Update UI final 2.5.0 (runtime 2.5.0)
+
+| Item | Nilai |
+|------|-------|
+| Group production | `b6dcf9b0-864c-4d8b-b496-53b16c58d80a` |
+| Update Android production | `01a25eab-54f0-7ff9-acd9-b151735f3867` |
+| Group preview | `776e5344-6250-4114-9b6d-83a126b8202d` |
+| Update Android preview | `01a25eac-e8f8-7b31-b53b-e6189413fd65` |
+| Branch | `production` / `preview` |
+| Runtime | `2.5.0` |
+| Commit | `fe12914` |
+| Pesan | `Update Patch 2.5.0: UI final (bottom nav, logo header, consent, tema sinkron) + Instagram (segera)` |
+
+Dipublikasikan dari Termux dengan `expo export --no-bytecode` lalu `eas update --input-dir … --skip-bundler`. Manifest runtime `2.5.0` untuk kedua channel mengembalikan update ID di atas (HTTP 200).
+
 ## Status validasi
 
 - [x] APK berisi `expo/modules/updates/UpdatesPackage`.
@@ -92,6 +107,9 @@ Perbaikan tema terang juga sudah tertanam permanen di APK build 18 (lihat APK mi
 - [x] Hash SHA-256 bundle Android lokal sama dengan `launchAsset.hash` manifest (`ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0`).
 - [x] Bundle Android lolos `node --check` dan memuat string UI pembaruan.
 - [x] OTA production dipublikasikan (group `f208f7c5-10b5-49e5-a5d1-5b62fee7e757`).
+- [x] OTA UI final 2.5.0 production dipublikasikan (group `b6dcf9b0-864c-4d8b-b496-53b16c58d80a`).
+- [x] OTA UI final 2.5.0 preview dipublikasikan (group `776e5344-6250-4114-9b6d-83a126b8202d`).
+- [x] Manifest runtime `2.5.0` production & preview mengembalikan update ID baru (HTTP 200).
 - [ ] Instalasi APK preview di perangkat.
 - [ ] Alur cek → unduh → banner → Terapkan → reload.
 - [ ] Mode pesawat, error jaringan, dan rollback.
