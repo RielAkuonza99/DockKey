@@ -10,8 +10,13 @@ export function useToolLaunch() {
 
   return useCallback(
     (tool: Tool) => {
-      if (tool.status === "active" && tool.href) {
+      if (tool.href && tool.status === "active") {
         record(tool.slug);
+        router.push(tool.href as never);
+        return;
+      }
+      if (tool.href) {
+        // Tool dengan halaman sendiri tetapi belum aktif (mis. Instagram "Segera").
         router.push(tool.href as never);
         return;
       }

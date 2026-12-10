@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BackHandler, Pressable, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowRight, Check, CheckCircle2, Mail, ShieldCheck, Sparkles } from "lucide-react-native";
+import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react-native";
 import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
@@ -10,24 +10,14 @@ import { confirmDialog, notifyError, notifyInfo, notifySuccess, notifyWarning } 
 import { sendVerificationEmail, verifyEmail } from "../../lib/api";
 import { useHistoryStore } from "../../features/history/history-store";
 import { palette } from "../../theme/tokens";
+import { useThemeColors } from "../../theme/use-theme-colors";
 
 type Step = "email" | "sent" | "pending" | "done";
-
-const steps: { id: Step; label: string }[] = [
-  { id: "email", label: "Email" },
-  { id: "sent", label: "Magic link" },
-  { id: "done", label: "Selesai" }
-];
-
-function stepIndex(step: Step) {
-  if (step === "email") return 0;
-  if (step === "sent" || step === "pending") return 1;
-  return 2;
-}
 
 export default function GeneratorScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  const c = useThemeColors();
   const [email, setEmail] = useState("");
   const [magicLink, setMagicLink] = useState("");
   const [step, setStep] = useState<Step>("email");
@@ -36,11 +26,7 @@ export default function GeneratorScreen() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const addItem = useHistoryStore((state) => state.addItem);
 
-  const title = useMemo(
-    () => (slug === "am-generator" ? "Alight Motion Generator" : "Generator"),
-    [slug]
-  );
-  const activeStep = stepIndex(step);
+  const title = useMemo(() => (slug === "am-generator" ? "Alight Motion Generator" : "Generator"), [slug]);
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   function goBack() {
@@ -155,84 +141,15 @@ export default function GeneratorScreen() {
     setStep("email");
   }
 
-  const headline =
-    step === "done"
-      ? "Verifikasi selesai"
-      : step === "pending"
-        ? "Verifikasi belum tuntas"
-        : step === "sent"
-          ? "Periksa emailmu"
-          : "Aktivasi lewat email";
-
-  const description =
-    step === "email"
-      ? "Masukkan email yang akan menerima tautan verifikasi Alight Motion."
-      : step === "sent"
-        ? `Email verifikasi dikirim ke ${email}. Periksa inbox dan folder spam.`
-        : step === "pending"
-          ? "Tempel magic link dari email Alight Motion untuk menyelesaikan verifikasi."
-          : "Magic link sudah diproses. Kamu bisa kembali ke aplikasi Alight Motion.";
-
   return (
     <Screen>
-      <AppHeader title={title} subtitle="Aktivasi Alight Motion" onBack={goBack} />
+      <AppHeader title={title} subtitle="Aktivasi lewat email & magic link" onBack={goBack} />
 
-      <View className="mb-5 flex-row items-center">
-        {steps.map((item, index) => {
-          const done = index < activeStep;
-          const current = index === activeStep;
-          return (
-            <View key={item.id} className="flex-1 flex-row items-center">
-              <View
-                className="h-7 w-7 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: done ? palette.green : current ? palette.coral : palette.light.border
-                }}
-              >
-                {done ? (
-                  <Check color={palette.cream} size={14} />
-                ) : (
-                  <Text
-                    className="text-[11px] font-extrabold"
-                    style={{ color: current ? "#3A2020" : palette.light.muted }}
-                  >
-                    {index + 1}
-                  </Text>
-                )}
-              </View>
-              <Text
-                className="ml-2 text-[11px] font-bold"
-                style={{ color: current || done ? palette.ink : palette.light.muted }}
-              >
-                {item.label}
-              </Text>
-              {index < steps.length - 1 ? (
-                <View
-                  className="mx-2 h-[2px] flex-1 rounded-pill"
-                  style={{ backgroundColor: index < activeStep ? palette.green : palette.light.border }}
-                />
-              ) : null}
-            </View>
-          );
-        })}
-      </View>
-
-      <View className="mb-5">
-        <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-brand-coral">DockKey × Alight Motion</Text>
-        <Text className="mt-2 text-3xl font-extrabold leading-9 text-light-text dark:text-dark-text">{headline}</Text>
-        <Text className="mt-2 text-sm leading-6 text-light-muted dark:text-dark-muted">{description}</Text>
-      </View>
-
-      <Card className="mb-4">
-        <View className="mb-4 flex-row items-center">
-          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft">
-            <Mail color={palette.coral} size={21} />
-          </View>
-          <View className="ml-3 flex-1">
-            <Text className="text-base font-extrabold text-light-text dark:text-dark-text">Email verifikasi</Text>
-            <Text className="text-xs text-light-muted dark:text-dark-muted">Pastikan alamat email benar</Text>
-          </View>
-        </View>
+      <Card>
+        <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">Alamat email</Text>
+        <Text className="mt-1 text-[11px] leading-5 text-light-muted dark:text-dark-muted">
+          Masukkan email yang akan menerima tautan verifikasi Alight Motion.
+        </Text>
         <TextInput
           value={email}
           onChangeText={(value) => {
@@ -244,11 +161,11 @@ export default function GeneratorScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="nama@email.com"
-          placeholderTextColor="#A9A0A5"
-          className="h-14 rounded-control border bg-light-background px-4 text-base text-light-text dark:bg-dark-elevated dark:text-dark-text"
-          style={{ borderColor: emailError ? palette.coral : palette.light.border }}
+          placeholderTextColor={c.faint}
+          className="mt-3 rounded-control border bg-light-background px-4 text-base text-light-text dark:bg-dark-elevated dark:text-dark-text"
+          style={{ height: 52, borderColor: emailError ? palette.coral : c.border }}
         />
-        {emailError ? <Text className="mt-2 text-xs font-semibold text-brand-coral">{emailError}</Text> : null}
+        {emailError ? <Text className="mt-2 text-[12px] font-semibold text-brand-coral">{emailError}</Text> : null}
         {step === "email" ? (
           <View className="mt-4">
             <PrimaryButton
@@ -259,26 +176,26 @@ export default function GeneratorScreen() {
             />
           </View>
         ) : (
-          <View className="mt-4 flex-row items-center">
+          <View className="mt-3 flex-row items-center">
             <CheckCircle2 color={palette.green} size={16} />
-            <Text className="ml-2 flex-1 text-xs text-light-muted dark:text-dark-muted">
-              Email terkirim. Lanjutkan dengan magic link di bawah.
+            <Text className="ml-2 flex-1 text-[12px] text-light-muted dark:text-dark-muted">
+              Email terkirim ke {email}. Lanjutkan dengan magic link di bawah.
             </Text>
           </View>
         )}
       </Card>
 
       {step === "sent" || step === "pending" ? (
-        <Card className="mb-4">
+        <Card className="mt-4">
           <View className="flex-row items-center">
-            <ShieldCheck color={palette.green} size={23} />
-            <Text className="ml-2 flex-1 text-base font-extrabold text-light-text dark:text-dark-text">
-              Sudah memeriksa email?
+            <ShieldCheck color={palette.green} size={20} />
+            <Text className="ml-2 flex-1 text-[15px] font-extrabold text-light-text dark:text-dark-text">
+              Magic link
             </Text>
           </View>
-          <Text className="my-3 text-sm leading-6 text-light-muted dark:text-dark-muted">
-            Buka email dari Alight Motion, salin seluruh tautan magic link, lalu tempel di kolom berikut. DockKey
-            mengirim tautan itu ke layanan pemroses untuk diverifikasi.
+          <Text className="my-2 text-[12px] leading-5 text-light-muted dark:text-dark-muted">
+            Buka email dari Alight Motion, salin seluruh tautan, lalu tempel di sini. DockKey mengirim tautan itu ke
+            layanan pemroses untuk diverifikasi.
           </Text>
           <TextInput
             value={magicLink}
@@ -291,11 +208,11 @@ export default function GeneratorScreen() {
             autoCorrect={false}
             keyboardType="url"
             placeholder="https://..."
-            placeholderTextColor="#A9A0A5"
-            className="h-14 rounded-control border bg-light-background px-4 text-sm text-light-text dark:bg-dark-elevated dark:text-dark-text"
-            style={{ borderColor: linkError ? palette.coral : palette.light.border }}
+            placeholderTextColor={c.faint}
+            className="rounded-control border bg-light-background px-4 text-sm text-light-text dark:bg-dark-elevated dark:text-dark-text"
+            style={{ height: 52, borderColor: linkError ? palette.coral : c.border }}
           />
-          {linkError ? <Text className="mt-2 text-xs font-semibold text-brand-coral">{linkError}</Text> : null}
+          {linkError ? <Text className="mt-2 text-[12px] font-semibold text-brand-coral">{linkError}</Text> : null}
           <View className="mt-4">
             <PrimaryButton
               title="Verifikasi magic link"
@@ -314,13 +231,13 @@ export default function GeneratorScreen() {
             }}
             className="mt-3 items-center py-2"
           >
-            <Text className="text-sm font-bold text-brand-green">Gunakan email lain</Text>
+            <Text className="text-sm font-bold text-brand-coral">Gunakan email lain</Text>
           </Pressable>
         </Card>
       ) : null}
 
       {step === "done" ? (
-        <Card className="mb-4 items-center py-8">
+        <Card className="mt-4 items-center py-8">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-greenSoft">
             <CheckCircle2 color={palette.green} size={34} />
           </View>
@@ -334,9 +251,9 @@ export default function GeneratorScreen() {
         </Card>
       ) : null}
 
-      <View className="mt-2 flex-row items-start">
-        <Sparkles color={palette.light.muted} size={14} style={{ marginTop: 2 }} />
-        <Text className="ml-2 flex-1 text-xs leading-5 text-light-muted dark:text-dark-muted">
+      <View className="mt-4 flex-row items-start">
+        <Sparkles color={c.faint} size={14} style={{ marginTop: 2 }} />
+        <Text className="ml-2 flex-1 text-[11px] leading-5 text-light-muted dark:text-dark-muted">
           DockKey tidak meminta password email. Magic link bersifat pribadi; jangan bagikan kepada siapa pun.
         </Text>
       </View>

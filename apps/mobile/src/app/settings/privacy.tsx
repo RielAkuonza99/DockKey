@@ -4,25 +4,12 @@ import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { palette } from "../../theme/tokens";
-import { useRouter } from "expo-router";
 
-function Block({
-  icon,
-  color,
-  title,
-  paragraphs
-}: {
-  icon: React.ReactNode;
-  color: string;
-  title: string;
-  paragraphs: string[];
-}) {
+function Block({ icon, title, paragraphs }: { icon: React.ReactNode; title: string; paragraphs: string[] }) {
   return (
     <Card className="mt-4">
       <View className="flex-row items-center">
-        <View className="h-10 w-10 items-center justify-center rounded-2xl" style={{ backgroundColor: color }}>
-          {icon}
-        </View>
+        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft">{icon}</View>
         <Text className="ml-3 flex-1 text-sm font-extrabold text-light-text dark:text-dark-text">{title}</Text>
       </View>
       {paragraphs.map((text) => (
@@ -35,8 +22,6 @@ function Block({
 }
 
 export default function PrivacyScreen() {
-  const router = useRouter();
-
   return (
     <Screen>
       <AppHeader title="Privasi & keamanan" subtitle="Kebijakan yang berlaku" />
@@ -50,17 +35,15 @@ export default function PrivacyScreen() {
 
       <Block
         icon={<Database color={palette.coral} size={19} />}
-        color={palette.coralSoft}
         title="Data yang dikumpulkan"
         paragraphs={[
-          "Di perangkat: riwayat aktivitas, preferensi tampilan, jumlah pemakaian tool, dan status pemberitahuan pembaruan. Data ini hanya untuk membuat aplikasi lebih nyaman dipakai.",
+          "Di perangkat: riwayat aktivitas, preferensi tampilan, status persetujuan, dan jumlah pemakaian tool. Data ini hanya untuk membuat aplikasi lebih nyaman dipakai.",
           "Saat kamu memakai fitur tertentu, DockKey mengirimkan input yang kamu berikan — seperti alamat email, tautan, atau gambar — agar hasilnya bisa dibuat. DockKey tidak meminta data yang tidak diperlukan untuk fitur tersebut."
         ]}
       />
 
       <Block
-        icon={<Eye color={palette.blue} size={19} />}
-        color={palette.blueSoft}
+        icon={<Eye color={palette.coral} size={19} />}
         title="Tujuan pemrosesan"
         paragraphs={[
           "Data dipakai untuk menjalankan perintahmu, menampilkan hasil, menyimpan riwayat di perangkat, dan menyesuaikan rekomendasi tool berdasarkan pemakaian lokal.",
@@ -69,8 +52,7 @@ export default function PrivacyScreen() {
       />
 
       <Block
-        icon={<LockKeyhole color={palette.green} size={19} />}
-        color={palette.greenSoft}
+        icon={<LockKeyhole color={palette.coral} size={19} />}
         title="Penyimpanan dan keamanan"
         paragraphs={[
           "Riwayat dan preferensi disimpan di perangkatmu, bukan di akun cloud. Koneksi ke layanan DockKey memakai HTTPS.",
@@ -79,8 +61,7 @@ export default function PrivacyScreen() {
       />
 
       <Block
-        icon={<UserRound color={palette.lavender} size={19} />}
-        color={palette.lavenderSoft}
+        icon={<UserRound color={palette.coral} size={19} />}
         title="Pembagian data"
         paragraphs={[
           "DockKey hanya meneruskan input yang diperlukan ke penyedia layanan yang menjalankan fitur yang kamu pilih. DockKey tidak menjual data dan tidak membagikannya untuk iklan."
@@ -88,8 +69,7 @@ export default function PrivacyScreen() {
       />
 
       <Block
-        icon={<Trash2 color={palette.burgundy} size={19} />}
-        color={palette.burgundySoft}
+        icon={<Trash2 color={palette.coral} size={19} />}
         title="Hak kamu"
         paragraphs={[
           "Kamu bisa melihat dan menghapus riwayat aktivitas kapan saja lewat Settings → Riwayat. Menghapus aplikasi dari perangkat juga menghapus data lokalnya.",
@@ -98,8 +78,7 @@ export default function PrivacyScreen() {
       />
 
       <Block
-        icon={<ShieldCheck color="#9A6A18" size={19} />}
-        color={palette.amberSoft}
+        icon={<ShieldCheck color={palette.coral} size={19} />}
         title="Perubahan kebijakan"
         paragraphs={[
           "Jika kebijakan ini berubah, pembaruan akan disampaikan lewat aplikasi atau halaman resmi DockKey. Tanggal berlaku mengikuti versi aplikasi yang kamu pakai."

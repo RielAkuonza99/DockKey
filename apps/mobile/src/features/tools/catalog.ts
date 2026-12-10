@@ -5,7 +5,6 @@ import {
   FileImage,
   Image as ImageIcon,
   Instagram,
-  Music2,
   Sparkles,
   Youtube,
   type LucideIcon
@@ -35,20 +34,20 @@ export const categoryMeta: Record<CategoryKey, { title: string; description: str
     description: "Tool yang sudah bisa dipakai sekarang."
   },
   media: {
-    title: "Media Downloader",
-    description: "Unduh video dan audio dari platform populer."
+    title: "Downloader",
+    description: "Unduh video atau audio dari platform populer."
   },
   convert: {
-    title: "Konversi",
-    description: "Ubah format gambar menjadi berkas yang siap dipakai."
+    title: "Vector Tools",
+    description: "Ubah gambar menjadi berkas vektor yang siap dipakai."
   },
   preset: {
-    title: "Preset",
+    title: "Compress",
     description: "Buat preset editing langsung dari sebuah tautan."
   },
   document: {
-    title: "Dokumen",
-    description: "Perkecil ukuran berkas tanpa kehilangan kualitas penting."
+    title: "Compress",
+    description: "Perkecil ukuran dokumen tanpa kehilangan kualitas penting."
   }
 };
 
@@ -65,50 +64,34 @@ export const tools: Tool[] = [
     href: "/generator/am-generator"
   },
   {
-    slug: "tiktok-video",
-    title: "TikTok Video",
-    subtitle: "Video publik tanpa watermark",
+    slug: "tiktok",
+    title: "TikTok",
+    subtitle: "Video & MP3 dari tautan publik",
     category: "media",
     icon: Download,
     status: "active",
     href: "/tools/tiktok"
   },
   {
-    slug: "tiktok-audio",
-    title: "TikTok Audio",
-    subtitle: "Audio video menjadi MP3",
-    category: "media",
-    icon: Music2,
-    status: "active",
-    href: "/tools/tiktok"
-  },
-  {
-    slug: "youtube-video",
-    title: "YouTube Video",
-    subtitle: "MP4 hingga 1080p",
+    slug: "youtube",
+    title: "YouTube",
+    subtitle: "MP4 & MP3 dari tautan publik",
     category: "media",
     icon: Youtube,
     status: "active",
     href: "/tools/youtube"
   },
   {
-    slug: "youtube-audio",
-    title: "YouTube Audio",
-    subtitle: "Audio video menjadi MP3",
-    category: "media",
-    icon: Music2,
-    status: "active",
-    href: "/tools/youtube"
-  },
-  {
-    slug: "instagram-media",
+    slug: "instagram",
     title: "Instagram",
-    subtitle: "Foto & video publik",
+    subtitle: "Foto, video & audio publik",
     category: "media",
     icon: Instagram,
     status: "soon",
-    description: "Menyimpan foto atau video dari tautan Instagram publik. Belum tersedia karena belum ada jalur resmi tanpa bypass proteksi.",
-    planned: ["Tempel tautan postingan publik", "Pilih media yang ingin disimpan", "Simpan ke galeri"]
+    href: "/tools/instagram",
+    description:
+      "Menyimpan foto, video, atau audio dari tautan Instagram publik. Sama seperti TikTok dan YouTube, akan tersedia pilihan video dan lagu, lengkap dengan opsi resolusi video serta kualitas suara. Belum tersedia karena belum ada jalur resmi tanpa bypass proteksi.",
+    planned: ["Tempel tautan postingan publik", "Pilih video atau lagu", "Atur resolusi atau kualitas suara", "Simpan ke galeri"]
   },
   {
     slug: "img-to-svg",

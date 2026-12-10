@@ -4,6 +4,7 @@ import { PressableScale } from "./PressableScale";
 import { palette } from "../../theme/tokens";
 import { useThemeColors } from "../../theme/use-theme-colors";
 
+/** Baris navigasi bergaya editorial: ikon garis polos, judul, subjudul, chevron. */
 export function ListRow({
   icon: Icon,
   title,
@@ -27,22 +28,18 @@ export function ListRow({
       accessibilityRole="button"
       onPress={onPress}
       disabled={!onPress}
-      className="flex-row items-center px-4 py-3.5"
+      className="flex-row items-center px-4 py-4"
     >
-      {Icon ? (
-        <View
-          className="mr-3 h-10 w-10 items-center justify-center rounded-2xl"
-          style={{ backgroundColor: danger ? palette.coralSoft : palette.burgundySoft }}
+      {Icon ? <Icon color={danger ? "#C0432F" : palette.burgundy} size={22} /> : null}
+      <View className={`flex-1 ${Icon ? "ml-3.5" : ""}`}>
+        <Text
+          className={`text-[15px] font-bold ${danger ? "" : "text-light-text dark:text-dark-text"}`}
+          style={danger ? { color: "#C0432F" } : undefined}
         >
-          <Icon color={danger ? "#C0432F" : palette.burgundy} size={19} />
-        </View>
-      ) : null}
-      <View className="flex-1">
-        <Text className="text-sm font-bold" style={{ color: danger ? "#C0432F" : undefined }}>
-          <Text className={danger ? "" : "text-light-text dark:text-dark-text"}>{title}</Text>
+          {title}
         </Text>
         {subtitle ? (
-          <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">{subtitle}</Text>
+          <Text className="mt-0.5 text-[12px] leading-4 text-light-muted dark:text-dark-muted">{subtitle}</Text>
         ) : null}
       </View>
       {right ?? null}

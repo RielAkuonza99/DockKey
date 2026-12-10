@@ -7,27 +7,30 @@ Catatan artefak untuk migrasi OTA. Jangan menaruh token atau kredensial di file 
 | Item | Nilai |
 |------|-------|
 | Runtime policy | `appVersion` |
-| Runtime | `2.0.0` |
+| Runtime | `2.5.0` |
 | EAS project | `88f3bef4-be16-4125-8ee7-f8268730688a` |
 | Signing certificate SHA-256 | `C7:51:AC:BA:55:16:A0:61:6C:6A:2B:40:D3:13:33:2F:2A:DB:7C:00:68:45:4B:5B:28:92:E2:94:A2:A1:2A:C9` |
 
-Sertifikat production baru identik dengan APK lama, sehingga APK `versionCode 6` dapat dipasang di atas versi 5 tanpa uninstall.
+Sertifikat production sama untuk semua build, sehingga APK baru dapat dipasang di atas versi lama tanpa uninstall (versionCode naik).
 
 ## APK migration
 
 | Varian | Build ID | Version code | Package | Channel | Ukuran | SHA-256 |
 |--------|----------|-------------|---------|---------|--------|---------|
+| Production (perbaikan tema) | `d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851` | 18 | `com.dockkey.app` | `production` | 51.700.477 byte | `f6433847dbc37627a3a8b134aaa4b128bc119f07c1c44e5dda3125a0d6e31c79` |
 | Production | `fb7b517c-8d94-4778-a431-7a5606f6afb1` | 6 | `com.dockkey.app` | `production` | 36.516.574 byte | `ed8bae8cd4b9abb87d968670f6acbda1af5a3f5305751f8fab4fba47b61dc84a` |
 | Preview | `07195250-dbe4-4139-ba28-62f1df53a909` | 2 | `com.dockkey.app.preview` | `preview` | 36.516.538 byte | `9885ddece53c9c01c2b6e9ce3c8433e993a19cb319eef4eee8f1b745c37c1c5d` |
 
 Tautan:
 
+- Production build (tema): https://expo.dev/accounts/rillku/projects/dockkey/builds/d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851
+- Production APK (tema): https://expo.dev/artifacts/eas/YEuquGpLYitc1Aj38MKMUFhMuu1gRoTHb6h1Dl_8SzY.apk
 - Production build: https://expo.dev/accounts/rillku/projects/dockkey/builds/fb7b517c-8d94-4778-a431-7a5606f6afb1
 - Production APK: https://expo.dev/artifacts/eas/rd5lBlsj4154EceKORmYuYlPfyAXD9vAxq7wBwjbX8U.apk
 - Preview build: https://expo.dev/accounts/rillku/projects/dockkey/builds/07195250-dbe4-4139-ba28-62f1df53a909
 - Preview APK: https://expo.dev/artifacts/eas/tlEeBlgiselgZdBP8Ae9oiYSLT-HeXYy2Qt4pCoUn_0.apk
 
-Keduanya membawa `expo-updates`, URL `https://u.expo.dev/88f3bef4-be16-4125-8ee7-f8268730688a`, dan runtime `2.0.0`.
+Build 18 membawa `expo-updates`, URL `https://u.expo.dev/88f3bef4-be16-4125-8ee7-f8268730688a`, dan runtime `2.5.0`. UI baru (LogoHeader) sudah tertanam di dalamnya, jadi tidak bergantung pada popup OTA.
 
 ## Update uji preview
 
@@ -66,6 +69,18 @@ Keduanya membawa `expo-updates`, URL `https://u.expo.dev/88f3bef4-be16-4125-8ee7
 
 Update production dipublikasikan dari Termux dengan `--no-bytecode` karena `hermesc` x86_64 crash (`SIGILL`). Bundle tetap berisi kode final (hash sama dengan hasil export lokal). Untuk rilis production berikutnya, publish dari CI/mesin x86_64 agar memakai Hermes bytecode.
 
+## Update tema 2.5.0 (runtime baru)
+
+| Item | Nilai |
+|------|-------|
+| Group production | `f0702262-84f1-4976-acd1-0dc5bba62d3e` |
+| Group preview | `58a83154-b149-40d9-8639-8d497f336205` |
+| Branch | `production` / `preview` |
+| Runtime | `2.5.0` |
+| Pesan | `Fix tema: sumber NativeWind tunggal, system tidak terkunci, inline + logo sinkron` |
+
+Perbaikan tema terang juga sudah tertanam permanen di APK build 18 (lihat APK migration), jadi tidak bergantung pada persetujuan popup OTA.
+
 ## Status validasi
 
 - [x] APK berisi `expo/modules/updates/UpdatesPackage`.
@@ -90,6 +105,7 @@ eas channel:list
 eas update:list --branch preview --platform android --limit 5
 
 # Build
+eas build:view d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851
 eas build:view fb7b517c-8d94-4778-a431-7a5606f6afb1
 eas build:view 07195250-dbe4-4139-ba28-62f1df53a909
 

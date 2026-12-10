@@ -40,9 +40,9 @@ export default function ThemeScreen() {
                 >
                   <Icon color={active ? palette.coral : palette.burgundy} size={20} />
                 </View>
-                <View className="ml-3 flex-1">
-                  <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">{title}</Text>
-                  <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">{description}</Text>
+                <View className="ml-3.5 flex-1">
+                  <Text className="text-[15px] font-bold text-light-text dark:text-dark-text">{title}</Text>
+                  <Text className="mt-0.5 text-[12px] text-light-muted dark:text-dark-muted">{description}</Text>
                 </View>
                 {active ? (
                   <View className="h-6 w-6 items-center justify-center rounded-full bg-brand-coral">

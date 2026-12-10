@@ -43,7 +43,7 @@ export default function HistoryScreen() {
       />
 
       {items.length === 0 ? (
-        <Card className="mt-4 items-center py-10">
+        <Card className="mt-2 items-center py-10">
           <View className="mb-4 h-16 w-16 items-center justify-center rounded-3xl bg-brand-coralSoft">
             <Clock3 color={palette.coral} size={28} />
           </View>
@@ -53,7 +53,7 @@ export default function HistoryScreen() {
           </Text>
         </Card>
       ) : (
-        <View className="mt-4 gap-3">
+        <View className="mt-2 gap-3">
           {items.map((item) => (
             <Card key={item.id}>
               <View className="flex-row items-center">

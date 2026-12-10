@@ -34,10 +34,8 @@ export default function FeedbackScreen() {
 
       <Card>
         <View className="flex-row items-center">
-          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft">
-            <MessageSquare color={palette.coral} size={19} />
-          </View>
-          <Text className="ml-3 flex-1 text-sm font-extrabold text-light-text dark:text-dark-text">
+          <MessageSquare color={palette.coral} size={20} />
+          <Text className="ml-3 flex-1 text-[15px] font-extrabold text-light-text dark:text-dark-text">
             Suaramu membantu DockKey
           </Text>
         </View>
@@ -61,19 +59,18 @@ export default function FeedbackScreen() {
         }
       >
         <Card className="flex-row items-center">
-          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-blueSoft">
-            <Mail color={palette.blue} size={20} />
+          <Mail color={palette.coral} size={22} />
+          <View className="ml-3.5 flex-1">
+            <Text className="text-[15px] font-bold text-light-text dark:text-dark-text">Kirim masukan</Text>
+            <Text className="mt-0.5 text-[12px] text-light-muted dark:text-dark-muted">Ide fitur, saran, atau pujian</Text>
           </View>
-          <View className="ml-3 flex-1">
-            <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">Kirim masukan</Text>
-            <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">Ide fitur, saran, atau pujian</Text>
-          </View>
-          <Send color={palette.light.muted} size={17} />
+          <Send color={palette.coral} size={17} />
         </Card>
       </Pressable>
 
       <Pressable
         accessibilityRole="button"
+        className="mt-3"
         onPress={() =>
           void openMail(
             `Laporan bug DockKey ${version}`,
@@ -82,15 +79,13 @@ export default function FeedbackScreen() {
           )
         }
       >
-        <Card className="mt-3 flex-row items-center">
-          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft">
-            <Bug color={palette.coral} size={20} />
+        <Card className="flex-row items-center">
+          <Bug color={palette.coral} size={22} />
+          <View className="ml-3.5 flex-1">
+            <Text className="text-[15px] font-bold text-light-text dark:text-dark-text">Laporkan bug</Text>
+            <Text className="mt-0.5 text-[12px] text-light-muted dark:text-dark-muted">Bantu kami memperbaiki masalah</Text>
           </View>
-          <View className="ml-3 flex-1">
-            <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">Laporkan bug</Text>
-            <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">Bantu kami memperbaiki masalah</Text>
-          </View>
-          <Send color={palette.light.muted} size={17} />
+          <Send color={palette.coral} size={17} />
         </Card>
       </Pressable>
 

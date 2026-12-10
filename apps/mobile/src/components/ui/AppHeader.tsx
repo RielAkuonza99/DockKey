@@ -1,10 +1,10 @@
 import { Text, View } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useRouter } from "expo-router";
-import { useColorScheme } from "nativewind";
 import { PressableScale } from "./PressableScale";
-import { palette } from "../../theme/tokens";
+import { useThemeColors } from "../../theme/use-theme-colors";
 
+/** Judul halaman dengan tombol kembali polos, mengikuti desain Figma. */
 export function AppHeader({
   title,
   subtitle,
@@ -19,24 +19,23 @@ export function AppHeader({
   right?: React.ReactNode;
 }) {
   const router = useRouter();
-  const { colorScheme } = useColorScheme();
-  const iconColor = colorScheme === "dark" ? palette.dark.text : palette.ink;
+  const c = useThemeColors();
 
   return (
-    <View className="flex-row items-center pb-4 pt-2">
+    <View className="flex-row items-center pb-4 pt-1">
       {back ? (
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Kembali"
           onPress={onBack ?? (() => router.back())}
-          className="mr-3 h-10 w-10 items-center justify-center rounded-2xl border border-light-border bg-light-surface dark:border-dark-border dark:bg-dark-surface"
+          className="mr-1 h-9 w-9 items-center justify-center"
         >
-          <ChevronLeft color={iconColor} size={20} />
+          <ChevronLeft color={c.text} size={26} />
         </PressableScale>
       ) : null}
       <View className="flex-1">
-        <Text className="text-2xl font-extrabold text-light-text dark:text-dark-text">{title}</Text>
-        {subtitle ? <Text className="mt-1 text-xs text-light-muted dark:text-dark-muted">{subtitle}</Text> : null}
+        <Text className="text-[22px] font-extrabold leading-7 text-light-text dark:text-dark-text">{title}</Text>
+        {subtitle ? <Text className="mt-0.5 text-[12px] text-light-muted dark:text-dark-muted">{subtitle}</Text> : null}
       </View>
       {right ?? null}
     </View>

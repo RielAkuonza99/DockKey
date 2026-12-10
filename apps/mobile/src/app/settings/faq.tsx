@@ -64,9 +64,9 @@ function FaqItem({ item, expanded, onPress }: { item: (typeof faqs)[number]; exp
         className="flex-row items-center px-4 py-4"
       >
         <Text className="flex-1 pr-3 text-sm font-extrabold text-light-text dark:text-dark-text">{item.q}</Text>
-        <View className="h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: palette.burgundySoft }}>
+        <View className="h-8 w-8 items-center justify-center rounded-full bg-brand-coralSoft">
           <Animated.View style={{ transform: [{ rotate: rotation.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] }) }] }}>
-            <ChevronDown color={palette.burgundy} size={16} />
+            <ChevronDown color={palette.coral} size={16} />
           </Animated.View>
         </View>
       </PressableScale>

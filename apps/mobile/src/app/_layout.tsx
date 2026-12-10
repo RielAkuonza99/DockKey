@@ -1,43 +1,46 @@
 import "../../global.css";
 import { Stack, useNavigationContainerRef, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useColorScheme } from "nativewind";
 import { useEffect, useRef, useState } from "react";
-import { Animated, BackHandler, Image, Platform, Text, View } from "react-native";
+import { Animated, Appearance, BackHandler, Platform, Text, View } from "react-native";
+import { useColorScheme as useNativeWindColorScheme } from "nativewind";
 import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme as useSystemColorScheme } from "react-native";
-import { useThemeStore, resolveTheme } from "../theme/theme-store";
+import Constants from "expo-constants";
+import { useThemeStore } from "../theme/theme-store";
 import { DialogHost } from "../components/feedback/DialogHost";
 import { ExitConfirmation } from "../components/feedback/ExitConfirmation";
-import { UpdatePrompt } from "../components/feedback/UpdatePrompt";
+import { ConsentGate } from "../components/consent/ConsentGate";
 import { useDialogStore } from "../components/feedback/dialog-store";
 import { useExitConfirmStore } from "../components/feedback/exit-confirm-store";
-import { useUpdatePromptStore } from "../features/updates/update-prompt-store";
-import { useUpdateChecker } from "../features/updates/use-update-checker";
+import { useConsentStore } from "../features/consent/consent-store";
 import { useReducedMotion } from "../hooks/use-press-scale";
+import { DockKeyMark, RillkuBadge } from "../components/branding/Logo";
 import { palette } from "../theme/tokens";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
-SplashScreen.setOptions({ duration: 300, fade: true });
+// `setOptions` tidak didukung di Expo Go; hanya dipakai pada build asli.
+if (Constants.appOwnership !== "expo") {
+  SplashScreen.setOptions({ duration: 300, fade: true });
+}
 
 export default function RootLayout() {
   const hydrate = useThemeStore((state) => state.hydrate);
   const hydrated = useThemeStore((state) => state.hydrated);
+  const hydrateConsent = useConsentStore((state) => state.hydrate);
   const mode = useThemeStore((state) => state.mode);
-  const system = useSystemColorScheme();
-  const { setColorScheme } = useColorScheme();
-  const resolved = resolveTheme(mode, system);
+  const { colorScheme, setColorScheme } = useNativeWindColorScheme();
+  // Sumber tunggal untuk kelas `dark:` dan style inline. NativeWind sudah
+  // mengembalikan skema sistem bila pengguna memilih "Ikuti sistem".
+  const resolved = colorScheme === "dark" ? "dark" : "light";
   const reducedMotion = useReducedMotion();
   const navigationRef = useNavigationContainerRef();
   const pathname = usePathname();
-
-  useUpdateChecker(hydrated);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
     const onBack = () => {
       if (useExitConfirmStore.getState().visible) return true;
-      if (useDialogStore.getState().current || useUpdatePromptStore.getState().phase !== "hidden") return true;
+      if (useDialogStore.getState().current) return true;
       if (navigationRef.current?.canGoBack()) return false;
       useExitConfirmStore.getState().show();
       return true;
@@ -52,11 +55,24 @@ export default function RootLayout() {
 
   useEffect(() => {
     void hydrate();
-  }, [hydrate]);
+    void hydrateConsent();
+  }, [hydrate, hydrateConsent]);
 
   useEffect(() => {
-    setColorScheme(resolved);
-  }, [resolved, setColorScheme]);
+    if (!hydrated) return;
+    // Kirim mode mentah ("system" tetap system), bukan hasil resolve. Jika
+    // mengirim hasil resolve, pilihan "Ikuti sistem" akan terkunci dan tidak
+    // mengikuti perubahan tema Android setelah aplikasi dibuka.
+    try {
+      setColorScheme(mode);
+    } catch {
+      // Fallback untuk bundle lama yang masih mengompilasi `dark:` sebagai
+      // media query. Tetap satu sumber dengan React Native (Appearance).
+      Appearance.setColorScheme(
+        mode === "system" ? ("unspecified" as Parameters<typeof Appearance.setColorScheme>[0]) : mode
+      );
+    }
+  }, [hydrated, mode, setColorScheme]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -95,7 +111,7 @@ export default function RootLayout() {
       </Stack>
       <DialogHost />
       <ExitConfirmation />
-      <UpdatePrompt />
+      <ConsentGate />
 
       {showSplash ? (
         <Animated.View
@@ -112,25 +128,12 @@ export default function RootLayout() {
             backgroundColor: resolved === "dark" ? palette.dark.background : palette.light.background
           }}
         >
-          <Image
-            source={require("../../assets/mascot.png")}
-            style={{ width: 132, height: 132 }}
-            resizeMode="contain"
-            accessibilityLabel="Maskot DockKey"
-          />
-          <Text className="mt-3 text-3xl font-extrabold text-light-text dark:text-dark-text">DockKey</Text>
-          <Image
-            source={require("../../assets/rillku-logo.png")}
-            style={{
-              width: 96,
-              height: 30,
-              marginTop: 14,
-              tintColor: resolved === "dark" ? palette.cream : palette.burgundy
-            }}
-            resizeMode="contain"
-            accessibilityLabel="RillKU"
-          />
-          <Text className="mt-2 text-[10px] font-extrabold uppercase tracking-[3px] text-light-muted dark:text-dark-muted">
+          <DockKeyMark size={124} radius={34} />
+          <Text className="mt-5 text-[30px] font-extrabold text-brand-burgundy dark:text-dark-text">DockKey</Text>
+          <View className="mt-4">
+            <RillkuBadge width={58} />
+          </View>
+          <Text className="mt-3 text-[10px] font-extrabold uppercase tracking-[3px] text-light-muted dark:text-dark-muted">
             Tools by RillKU
           </Text>
         </Animated.View>

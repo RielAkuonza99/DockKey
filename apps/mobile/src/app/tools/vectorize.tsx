@@ -4,7 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { File } from "expo-file-system";
 import { SvgXml } from "react-native-svg";
-import { Check, FileImage, ImagePlus, RefreshCw, Share2, Sparkles, Wand2, X } from "lucide-react-native";
+import { Check, FileImage, ImagePlus, RefreshCw, Share2, Sparkles, X } from "lucide-react-native";
 import { Screen } from "../../components/ui/Screen";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { Card } from "../../components/ui/Card";
@@ -154,21 +154,9 @@ export default function VectorizeToolScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Vector IMG → SVG" subtitle="Gambar raster menjadi vektor tajam" />
+      <AppHeader title="Vector IMG → SVG" subtitle="Ubah gambar menjadi vektor tajam" />
 
-      <View className="flex-row items-start rounded-hero bg-brand-lavenderSoft p-4">
-        <View className="h-11 w-11 items-center justify-center rounded-2xl bg-white/70">
-          <Wand2 color="#5A4BA8" size={22} />
-        </View>
-        <View className="ml-3 flex-1">
-          <Text className="text-[15px] font-extrabold text-brand-burgundy">Diperbesar tanpa pecah</Text>
-          <Text className="mt-1 text-[11px] leading-5 text-[#5A4A6E]">
-            Cocok untuk logo, ikon, dan ilustrasi. Hasil berupa SVG yang bisa dipakai di desain, web, atau cetak.
-          </Text>
-        </View>
-      </View>
-
-      <Card className="mt-4">
+      <Card>
         {picked ? (
           <View className="flex-row">
             <Image source={{ uri: picked.uri }} style={{ width: 96, height: 96, borderRadius: 18 }} resizeMode="cover" />
@@ -190,8 +178,8 @@ export default function VectorizeToolScreen() {
           </View>
         ) : (
           <Pressable accessibilityRole="button" onPress={() => void pick()} className="items-center py-8">
-            <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-lavenderSoft">
-              <ImagePlus color="#5A4BA8" size={28} />
+            <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-coralSoft">
+              <ImagePlus color={palette.coral} size={28} />
             </View>
             <Text className="mt-3 text-sm font-extrabold text-light-text dark:text-dark-text">Pilih gambar dari galeri</Text>
             <Text className="mt-1 text-center text-[11px] leading-5 text-light-muted dark:text-dark-muted">
@@ -215,20 +203,20 @@ export default function VectorizeToolScreen() {
                 disabled={busy}
                 className="flex-1 rounded-control border p-3"
                 style={{
-                  borderColor: active ? palette.lavender : c.border,
-                  backgroundColor: active ? palette.lavenderSoft : "transparent"
+                  borderColor: active ? palette.coral : c.border,
+                  backgroundColor: active ? palette.coralSoft : "transparent"
                 }}
               >
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-[12px] font-extrabold" style={{ color: active ? "#4A3D86" : c.text }}>
+                  <Text className="text-[12px] font-extrabold" style={{ color: active ? palette.burgundy : c.text }}>
                     {item.title}
                   </Text>
-                  {active ? <Check color="#5A4BA8" size={14} strokeWidth={3} /> : null}
+                  {active ? <Check color={palette.coral} size={14} strokeWidth={3} /> : null}
                 </View>
-                <Text className="mt-1 text-[10px] leading-4" style={{ color: active ? "#5A4A6E" : c.muted }}>
+                <Text className="mt-1 text-[10px] leading-4" style={{ color: active ? "#7A4A44" : c.muted }}>
                   {item.detail}
                 </Text>
-                <Text className="mt-1 text-[9px] font-extrabold uppercase tracking-wide" style={{ color: active ? "#5A4BA8" : c.faint }}>
+                <Text className="mt-1 text-[9px] font-extrabold uppercase tracking-wide" style={{ color: active ? palette.coral : c.faint }}>
                   {item.credits}
                 </Text>
               </Pressable>
@@ -242,25 +230,22 @@ export default function VectorizeToolScreen() {
             <Text className="ml-2 flex-1 text-[11px] leading-5 text-[#8C2F22]">{error}</Text>
           </View>
         ) : null}
-
-        <View className="mt-4">
-          <PrimaryButton
-            title={phase === "preparing" ? "Menyiapkan gambar…" : phase === "uploading" ? "Membuat vektor…" : "Vektorkan gambar"}
-            onPress={() => void run()}
-            loading={busy}
-            disabled={!picked || busy}
-            icon={Sparkles}
-          />
-        </View>
-        <Text className="mt-2 text-center text-[10px] leading-4 text-light-muted dark:text-dark-muted">
-          Diproses lewat layanan DockKey. Kamu tidak perlu memasukkan kunci atau data akses apa pun.
-        </Text>
       </Card>
 
+      <View className="mt-4">
+        <PrimaryButton
+          title={phase === "preparing" ? "Menyiapkan gambar…" : phase === "uploading" ? "Membuat vektor…" : "Vektorkan gambar"}
+          onPress={() => void run()}
+          loading={busy}
+          disabled={!picked || busy}
+          icon={Sparkles}
+        />
+      </View>
+
       {phase === "uploading" ? (
-        <View className="mt-4 flex-row items-center justify-center rounded-card bg-brand-lavenderSoft p-4">
-          <ActivityIndicator color="#5A4BA8" />
-          <Text className="ml-3 flex-1 text-[11px] leading-5 text-[#5A4A6E]">
+        <View className="mt-4 flex-row items-center justify-center rounded-card bg-brand-coralSoft p-4">
+          <ActivityIndicator color={palette.coral} />
+          <Text className="ml-3 flex-1 text-[11px] leading-5 text-[#7A4A44]">
             Proses vektor bisa memakan waktu hingga dua menit untuk gambar detail. Jangan tutup halaman ini.
           </Text>
         </View>
@@ -293,7 +278,7 @@ export default function VectorizeToolScreen() {
         </Card>
       ) : null}
 
-      <View className="mt-6 rounded-card border border-light-border p-4 dark:border-dark-border">
+      <Card className="mt-4">
         <View className="flex-row items-center">
           <FileImage color={c.accent} size={16} />
           <Text className="ml-2 text-[11px] font-extrabold text-light-text dark:text-dark-text">Tips hasil terbaik</Text>
@@ -302,7 +287,7 @@ export default function VectorizeToolScreen() {
           Gunakan gambar dengan latar sederhana dan resolusi cukup. Foto detail tinggi bisa menghasilkan SVG besar;
           mode Pratinjau membantu mengecek hasil sebelum memakai kredit penuh.
         </Text>
-      </View>
+      </Card>
     </Screen>
   );
 }

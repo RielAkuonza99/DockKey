@@ -1,5 +1,4 @@
 import { Directory, File, Paths } from "expo-file-system";
-import * as MediaLibrary from "expo-media-library";
 import * as Sharing from "expo-sharing";
 import type { MediaFormat } from "./api";
 
@@ -37,6 +36,14 @@ export async function downloadMedia(
 }
 
 export async function saveVideoOrAudio(file: File): Promise<void> {
+  // Native module dimuat lazily agar layar tool tetap bisa dibuka di Expo Go
+  // (yang tidak menyertakan modul galeri). Pada APK resmi perilakunya sama.
+  let MediaLibrary: typeof import("expo-media-library");
+  try {
+    MediaLibrary = await import("expo-media-library");
+  } catch {
+    throw new Error("Penyimpanan ke galeri tidak tersedia di mode ini. Gunakan APK DockKey resmi.");
+  }
   const permission = await MediaLibrary.requestPermissionsAsync(true);
   if (!permission.granted) {
     throw new Error("Izin galeri ditolak. Aktifkan izin penyimpanan untuk DockKey di pengaturan Android.");

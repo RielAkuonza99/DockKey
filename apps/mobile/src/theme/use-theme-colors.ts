@@ -2,12 +2,21 @@ import { useColorScheme } from "nativewind";
 import { palette } from "./tokens";
 
 /**
+ * Skema aktif yang dipakai bersama oleh class `dark:` dan style inline.
+ * Memakai hook NativeWind (bukan Appearance langsung) agar keduanya berubah
+ * pada render yang sama ketika pengguna mengganti tema.
+ */
+export function useResolvedColorScheme(): "light" | "dark" {
+  const { colorScheme } = useColorScheme();
+  return colorScheme === "dark" ? "dark" : "light";
+}
+
+/**
  * Warna runtime untuk komponen yang butuh nilai nyata (ikon, style inline).
  * Kelas Tailwind tetap dipakai untuk permukaan; hook ini melengkapinya.
  */
 export function useThemeColors() {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const isDark = useResolvedColorScheme() === "dark";
 
   return {
     isDark,
