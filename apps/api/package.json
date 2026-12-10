@@ -10,8 +10,11 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@dockkey/db": "*",
+    "@neondatabase/serverless": "^0.10.4",
     "@upstash/ratelimit": "^2.0.5",
     "@upstash/redis": "^1.35.3",
+    "drizzle-orm": "^0.44.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {

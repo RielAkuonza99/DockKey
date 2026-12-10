@@ -10,6 +10,29 @@ DockKey's backend exposes a small HTTP API through Vercel Functions. The base UR
 
 Returns service health, version, and non-sensitive configuration status.
 
+### Cloud status (v2)
+
+`GET /api/v2/status`
+
+Reports whether the optional cloud layer (Neon database, accounts, subscriptions, sync, admin)
+is active. Safe to call without a database.
+
+```json
+{
+  "data": {
+    "status": "ok",
+    "service": "dockkey-api",
+    "version": "3.0.0-beta",
+    "cloud": false,
+    "database": "disabled"
+  },
+  "meta": { "action": "cloud-status" }
+}
+```
+
+`cloud` is `true` only when `DATABASE_URL` is set. `database` is `up`, `down`, or `disabled`.
+DockKey keeps working in local-only mode when cloud is disabled.
+
 ### Request a verification email
 
 `POST /api/v1/generate`
