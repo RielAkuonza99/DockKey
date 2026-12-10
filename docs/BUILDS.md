@@ -17,12 +17,15 @@ Sertifikat production sama untuk semua build, sehingga APK baru dapat dipasang d
 
 | Varian | Build ID | Version code | Package | Channel | Ukuran | SHA-256 |
 |--------|----------|-------------|---------|---------|--------|---------|
+| Production (Phase 0 3.0) | `1040768b-fc69-47a6-9aa1-b529d292f18c` | 19 | `com.dockkey.app` | `production` | 51.700.725 byte | `a715d0effe3072f24c8308806c4b56972a03a591a73a8fe7ca950c9d5bf96ea4` |
 | Production (perbaikan tema) | `d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851` | 18 | `com.dockkey.app` | `production` | 51.700.477 byte | `f6433847dbc37627a3a8b134aaa4b128bc119f07c1c44e5dda3125a0d6e31c79` |
 | Production | `fb7b517c-8d94-4778-a431-7a5606f6afb1` | 6 | `com.dockkey.app` | `production` | 36.516.574 byte | `ed8bae8cd4b9abb87d968670f6acbda1af5a3f5305751f8fab4fba47b61dc84a` |
 | Preview | `07195250-dbe4-4139-ba28-62f1df53a909` | 2 | `com.dockkey.app.preview` | `preview` | 36.516.538 byte | `9885ddece53c9c01c2b6e9ce3c8433e993a19cb319eef4eee8f1b745c37c1c5d` |
 
 Tautan:
 
+- Production build 19 (Phase 0): https://expo.dev/accounts/rillku/projects/dockkey/builds/1040768b-fc69-47a6-9aa1-b529d292f18c
+- Production APK 19: https://expo.dev/artifacts/eas/CDDSBDcbHqiey_Js5Jv_US4j3hS3NBLgrhJhvTkhAVY.apk
 - Production build (tema): https://expo.dev/accounts/rillku/projects/dockkey/builds/d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851
 - Production APK (tema): https://expo.dev/artifacts/eas/YEuquGpLYitc1Aj38MKMUFhMuu1gRoTHb6h1Dl_8SzY.apk
 - Production build: https://expo.dev/accounts/rillku/projects/dockkey/builds/fb7b517c-8d94-4778-a431-7a5606f6afb1
