@@ -28,7 +28,7 @@ function createAuth() {
     secret: config.BETTER_AUTH_SECRET,
     baseURL: config.BETTER_AUTH_URL || undefined,
     basePath: "/api/auth",
-    trustedOrigins: [config.DOCKKEY_APP_ORIGIN, "https://www.dockkey.web.id", "https://dockkey.web.id"].filter(Boolean),
+    trustedOrigins: [config.DOCKKEY_APP_ORIGIN, "https://support.dockkey.web.id", "https://www.dockkey.web.id", "https://dockkey.web.id"].filter(Boolean),
     database: drizzleAdapter(db, { provider: "pg" }),
     advanced: {
       // The admin surface runs on DockWeb (dockkey.web.id), a different site

@@ -99,11 +99,11 @@ Nilai secret tidak ditampilkan di laporan ini.
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Tersedia | Neon. Wajib untuk auth/rilis/pembayaran. |
 | `BETTER_AUTH_SECRET` | Tersedia | Wajib. |
 | `BETTER_AUTH_URL` | **Perlu dikoreksi** | Harus `https://dockkeybackend.vercel.app` (tanpa `/apps/api/`). |
-| `DOCKKEY_APP_ORIGIN` | Tersedia | `https://www.dockkey.web.id`. |
-| `DOCKKEY_ALLOWED_ORIGINS` | **Perlu diisi** | `https://www.dockkey.web.id` agar CORS + cookie admin bekerja. |
+| `DOCKKEY_APP_ORIGIN` | Tersedia | `https://support.dockkey.web.id` (subdomain yang sudah punya DNS). |
+| `DOCKKEY_ALLOWED_ORIGINS` | **Perlu diisi** | `https://support.dockkey.web.id` agar CORS + cookie admin bekerja. |
 | `ADMIN_EMAILS` | Default | `rielakuonza3@gmail.com`. |
-| `RESEND_API_KEY` | Tersedia (nama lama `REESEND_EMAIL`) | Kirim dengan nama baru. Domain `dockkey.web.id` perlu diverifikasi di Resend untuk `RESEND_FROM`. |
-| `RESEND_FROM` | **Perlu diisi** | Dikonfirmasi pengguna: `rillkuofficial@gmail.com`. Catatan: Resend biasanya menolak pengirim Gmail; gunakan alamat domain terverifikasi bila pengiriman gagal. |
+| `RESEND_API_KEY` | Tersedia (nama lama `REESEND_EMAIL`) | Kirim dengan nama baru. Verifikasi subdomain `support.dockkey.web.id` di Resend. |
+| `RESEND_FROM` | **Perlu diisi** | `DockKey <no-reply@support.dockkey.web.id>` (setelah subdomain diverifikasi). Resend menolak pengirim Gmail. |
 | `DBBYTE_API_KEY` | Tersedia (nama lama `DBBYTE_API`) | API key valid (diuji `/health`). |
 | `DBBYTE_BUCKET` | **Perlu dibuat** | Akun belum punya bucket (`GET /buckets` kosong). |
 | `DBBYTE_PUBLIC_BASE_URL` | Opsional | Kosong = unduh via proxy backend. |

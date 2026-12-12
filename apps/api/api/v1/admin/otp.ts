@@ -5,7 +5,6 @@ import { getConfig } from "../../_lib/config.js";
 import { EmailDeliveryError, EmailNotConfiguredError } from "../../_lib/email.js";
 import { enforceRateLimit } from "../../_lib/rate-limit.js";
 import { applyCors, errorResponse, setSecurityHeaders } from "../../_lib/http.js";
-
 const schema = z.object({ email: z.string().trim().toLowerCase().email().max(254) }).strict();
 
 /**
