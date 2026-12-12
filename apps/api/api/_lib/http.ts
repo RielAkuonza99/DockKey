@@ -53,3 +53,9 @@ export function getClientIp(req: VercelRequest): string {
 export function errorResponse(res: VercelResponse, status: number, code: string, message: string) {
   return res.status(status).json({ error: { code, message } });
 }
+
+/** Normalizes a Vercel catch-all query param (`string | string[]`) to `a/b/c`. */
+export function routePath(value: unknown): string {
+  const raw = Array.isArray(value) ? value.join("/") : String(value ?? "");
+  return raw.replace(/^\/+|\/+$/g, "");
+}

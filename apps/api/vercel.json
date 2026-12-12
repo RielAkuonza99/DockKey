@@ -17,6 +17,9 @@
     },
     "api/v2/status.ts": {
       "maxDuration": 30
+    },
+    "api/v2/admin/[path].ts": {
+      "maxDuration": 30
     }
   },
   "headers": [

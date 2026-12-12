@@ -39,7 +39,17 @@ export async function resolveSession(req: VercelRequest, auth: Auth = getAuth())
 
 /** Returns the session user or writes 401 and returns null. */
 export async function requireSession(req: VercelRequest, res: VercelResponse): Promise<SessionUser | null> {
-  const session = await resolveSession(req);
+  let session: SessionResult;
+  try {
+    session = await resolveSession(req);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/DATABASE_URL|BETTER_AUTH_SECRET|Konfigurasi backend/.test(message)) {
+      errorResponse(res, 503, "AUTH_NOT_CONFIGURED", "Autentikasi belum dikonfigurasi di server.");
+      return null;
+    }
+    throw error;
+  }
   if (!session) {
     errorResponse(res, 401, "UNAUTHORIZED", "Masuk terlebih dahulu.");
     return null;
