@@ -148,7 +148,7 @@ if (!Number.isFinite(build) || build <= 0) fail("--build must be a positive inte
 console.log(`[release] APK      ${basename(apkPath)}`);
 const { size, abis } = validateApk(apkPath);
 const digest = sha256(apkPath);
-const fileName = `DockKey-v${version}.apk`;
+const fileName = `DockKey-v${version}-build${build}.apk`;
 console.log(`[release] bytes    ${size} (${formatBytes(size)})`);
 console.log(`[release] sha256   ${digest}`);
 console.log(`[release] ABI      ${abis.length ? abis.join(", ") : "unknown"}`);
