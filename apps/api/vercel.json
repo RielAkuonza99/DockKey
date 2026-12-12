@@ -12,9 +12,6 @@
     "api/v1/media/[path].ts": {
       "maxDuration": 300
     },
-    "api/auth/[...all].ts": {
-      "maxDuration": 30
-    },
     "api/v2/releases/download/[file].ts": {
       "maxDuration": 300
     },
@@ -25,6 +22,9 @@
       "maxDuration": 30
     },
     "api/v2/admin/[path].ts": {
+      "maxDuration": 30
+    },
+    "api/auth/handler.ts": {
       "maxDuration": 30
     }
   },
@@ -41,6 +41,12 @@
           "value": "nosniff"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/auth/(.*)",
+      "destination": "/api/auth/handler?authPath=$1"
     }
   ]
 }

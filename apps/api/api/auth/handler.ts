@@ -1,9 +1,11 @@
 /**
  * Better Auth handler.
  *
- * Mounted at /api/auth/* (email OTP sign-in, session, sign-out). Vercel parses
- * JSON bodies automatically and re-serializes them, so the handler forwards the
- * parsed body as a fresh request instead of relying on the raw stream.
+ * Vercel's catch-all routing only matched a single path segment in this
+ * deployment, so `/api/auth/sign-in/email-otp` (multi-segment) never reached
+ * `[...all].ts`. This fixed-name function is the target of a rewrite that
+ * forwards the original auth path as `?authPath=...`, which is then rebuilt
+ * into the correct URL for Better Auth.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getAuth } from "../_lib/auth.js";
@@ -12,8 +14,11 @@ import { ConfigError } from "../_lib/config.js";
 function targetUrl(req: VercelRequest): string {
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
   const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const path = req.url ?? "/api/auth";
-  return `${proto}://${host}${path}`;
+  const raw = Array.isArray(req.query.authPath) ? req.query.authPath.join("/") : String(req.query.authPath ?? "");
+  const authPath = raw.replace(/^\/+|\/+$/g, "");
+  const path = authPath ? `/api/auth/${authPath}` : (req.url ?? "/api/auth");
+  const query = (req.url ?? "").split("?")[1];
+  return `${proto}://${host}${path}${query ? `?${query}` : ""}`;
 }
 
 async function toWebRequest(req: VercelRequest): Promise<Request> {
