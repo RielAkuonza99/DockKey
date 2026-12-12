@@ -1,14 +1,15 @@
 {
-  "catalogVersion": "2.5.0",
-  "apkVersion": "2.5.0",
-  "apkBuild": 19,
-  "apkFile": "DockKey-v2.5.0.apk",
-  "apkSize": "51,70 MB",
-  "apkBytes": 51700725,
-  "sha256": "a715d0effe3072f24c8308806c4b56972a03a591a73a8fe7ca950c9d5bf96ea4",
-  "publishedAt": "2026-12-10T14:15:56.616Z",
+  "catalogVersion": "3.0.0",
+  "apkVersion": "3.0.0",
+  "apkBuild": 24,
+  "apkFile": "DockKey-v3.0.0-build24.apk",
+  "apkSize": "50,14 MB",
+  "apkBytes": 50141500,
+  "sha256": "02fff97fe71e03489e9d040b6c6896f27d8780ff545e85907e6ff771fe134f90",
+  "publishedAt": "2026-12-12T18:13:43.973Z",
   "minSdk": 24,
   "targetSdk": 35,
   "mandatory": false,
-  "notes": "Phase 0 3.0: pin SDK/izin Android, minify release, config rilis otomatis."
+  "notes": "DockKey 3.0 Beta (build 24): Instagram di Downloader, kuota harian per tool, profil akun dengan status langganan, hapus latar simpan PNG ke galeri, riwayat di kanan atas, notifikasi pembaruan tidak berulang.",
+  "url": "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build24.apk"
 }

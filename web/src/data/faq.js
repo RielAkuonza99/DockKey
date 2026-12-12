@@ -1,3 +1,5 @@
+import { SITE } from "../utils/constants";
+
 export const FAQ = [
   {
     q: "Apakah DockKey gratis?",
@@ -5,7 +7,7 @@ export const FAQ = [
   },
   {
     q: "Apakah saya perlu membuat akun?",
-    a: "Tidak. DockKey tidak meminta akun pengguna. Alur verifikasi hanya membutuhkan alamat email yang ingin diverifikasi.",
+    a: "Tool dasar bisa dipakai tanpa akun. Akun hanya diperlukan untuk langganan berbayar dan untuk melihat sisa kuota harianmu di profil aplikasi.",
   },
   {
     q: "Kenapa APK gagal diinstal?",
@@ -17,7 +19,7 @@ export const FAQ = [
   },
   {
     q: "Apakah versi katalog dan APK sama?",
-    a: "Ya. Katalog dan APK stabil di halaman ini sama-sama versi 2.5.0 build 18. APK tersebut sudah memuat perbaikan tema terang dan tampilan terbaru, jadi tidak perlu menunggu pembaruan tambahan setelah dipasang.",
+    a: `Ya. Katalog dan APK di halaman ini sama-sama versi ${SITE.apkVersion} build ${SITE.apkBuild}. APK tersebut sudah memuat tool terbaru, jadi tidak perlu memperbarui lagi setelah dipasang.`,
   },
   {
     q: "Apakah unduhan media melanggar hak cipta?",

@@ -92,6 +92,17 @@
   ],
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "support.dockkey.web.id"
+        }
+      ],
+      "destination": "https://www.dockkey.web.id/$1",
+      "permanent": true
+    },
+    {
       "source": "/langganan",
       "destination": "/",
       "permanent": true

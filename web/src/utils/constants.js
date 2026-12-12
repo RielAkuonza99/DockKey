@@ -43,7 +43,6 @@ export function applyRelease(manifest) {
 export const NAV = [
   { name: "Tools", href: "#tools" },
   { name: "Download", href: "#unduh" },
-  { name: "Langganan", href: "#/langganan" },
   { name: "Keamanan", href: "#keamanan" },
   { name: "FAQ", href: "#faq" },
 ];
@@ -74,6 +73,22 @@ export const TOOLS = [
     note: "Fitur di aplikasi DockKey",
   },
   {
+    slug: "instagram",
+    name: "Instagram",
+    tagline: "Simpan video atau audio dari post publik",
+    status: "active",
+    href: null,
+    note: "Fitur di aplikasi DockKey",
+  },
+  {
+    slug: "remove-bg",
+    name: "Hapus Latar (AI)",
+    tagline: "Hilangkan background foto dan simpan PNG transparan",
+    status: "active",
+    href: null,
+    note: "Fitur di aplikasi DockKey",
+  },
+  {
     slug: "vectorize",
     name: "Vector IMG → SVG",
     tagline: "Ubah gambar raster menjadi SVG yang tetap tajam",
@@ -81,17 +96,9 @@ export const TOOLS = [
     href: null,
     note: "Maintenance - akses di aplikasi",
   },
-  {
-    slug: "instagram",
-    name: "Instagram",
-    tagline: "Menunggu jalur resmi yang sesuai ketentuan platform",
-    status: "soon",
-    href: null,
-    note: "Akan hadir di aplikasi",
-  },
 ];
 
 export const RELEASES = [
-  { version: "2.5.0", label: "Katalog aktif", detail: "Tool YouTube dan TikTok, failover penyedia, UI disederhanakan, tema tersinkron" },
+  { version: SITE.apkVersion, label: "Katalog aktif", detail: "Tool YouTube, TikTok, Instagram, dan Hapus Latar; kuota harian per tool; profil akun" },
   { version: SITE.apkVersion, label: "APK stabil", detail: `build ${SITE.apkBuild} · ${SITE.apkSize}` },
 ];
