@@ -1,14 +1,15 @@
 {
   "catalogVersion": "2.5.0",
   "apkVersion": "2.5.0",
-  "apkBuild": 19,
+  "apkBuild": 20,
   "apkFile": "DockKey-v2.5.0.apk",
-  "apkSize": "51,70 MB",
-  "apkBytes": 51700725,
-  "sha256": "a715d0effe3072f24c8308806c4b56972a03a591a73a8fe7ca950c9d5bf96ea4",
-  "publishedAt": "2026-12-10T14:15:56.616Z",
+  "apkSize": "50,11 MB",
+  "apkBytes": 50113596,
+  "sha256": "9c358474bbd7174dbd7302f8b411b8cad6a6aa8945e678b0ac322517e833235c",
+  "publishedAt": "2026-12-12T11:57:00.761Z",
   "minSdk": 24,
   "targetSdk": 35,
   "mandatory": false,
-  "notes": "Phase 0 3.0: pin SDK/izin Android, minify release, config rilis otomatis."
+  "notes": "DockKey 3.0 Beta: pembaruan lewat backend & penyimpanan APK DBbyte, dashboard admin web (email OTP), pembayaran DOKU siap produksi.",
+  "url": "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v2.5.0.apk"
 }
