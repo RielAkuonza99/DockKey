@@ -2,7 +2,8 @@
 
 - **Tanggal:** 2026-12-12
 - **Backend produksi:** `https://dockkeybackend.vercel.app` (live, versi `3.0.0-beta`)
-- **Web produksi:** `https://support.dockkey.web.id` (project Vercel `dockkey-web`, folder `web/`)
+- **Web produksi:** `https://www.dockkey.web.id` (utama) dan `https://support.dockkey.web.id` — project Vercel `dockkey-web`, folder `web/`
+- **Halaman admin:** `https://www.dockkey.web.id/admin` (juga `/#/admin`)
 - **Fokus sesi terakhir:** admin Email OTP, hosting APK DBbyte, API rilis, pipeline rilis, folder `web/`, integrasi DOKU.
 
 ---
@@ -47,20 +48,26 @@
 
 ### Deployment (Vercel)
 - Backend project `dockkey_backend` (root `apps/api`) → `https://dockkeybackend.vercel.app` live.
-- Web project `dockkey-web` (root `web/`, Vercel Git RielAkuonza99/DockKey) → `https://support.dockkey.web.id` live (domain sudah terhubung; tombol unduh mengambil URL APK terpublikasi dari backend `/api/v2/releases/latest`).
+- Web project `dockkey-web` (root `web/`, Vercel Git RielAkuonza99/DockKey) → `https://www.dockkey.web.id` live. Domain apex `dockkey.web.id` dialihkan 308 ke `www`; `support.dockkey.web.id` tetap aktif untuk email Resend.
+- Halaman admin dapat diakses lewat path `/admin` (rewrite SPA) maupun `/#/admin`. Sebelumnya `www.dockkey.web.id` masih diarahkan ke project lama sehingga `/admin` 404 — sudah diperbaiki dengan memindahkan domain ke project `dockkey-web` dan menambahkan rewrite.
 - Database Neon dimigrasi (13 tabel), plans `free` & `pro` di-seed.
 
 ### Web (`web/`)
 - DockWeb dipindahkan ke dalam repo DockKey sebagai folder `web/`.
-- Halaman admin **`#/admin`**: login email OTP, dashboard riwayat rilis. API client memakai cookie sesi (`credentials: "include"`), tanpa secret di frontend.
-- APK tidak lagi disimpan di repo web; tombol unduh diarahkan ke aset yang dipublikasikan lewat pipeline.
+- Halaman admin **`/admin`** dan **`#/admin`**: login email OTP, dashboard riwayat rilis **dan riwayat pembayaran** (total lunas, jumlah menunggu, daftar transaksi per pengguna). API client memakai cookie sesi (`credentials: "include"`), tanpa secret di frontend.
+- Halaman **`/langganan`**: login email OTP untuk pengguna umum, katalog paket dari backend, tombol checkout DOKU (menampilkan status "pembayaran sedang disiapkan" saat kredensial belum ada), dan riwayat pembayaran pengguna.
+- APK tidak lagi disimpan di repo web; tombol unduh diarahkan ke aset yang dipublikasikan lewat pipeline (`/api/v2/releases/latest`).
 
 ### Pembayaran (DOKU) — siap produksi
 - `api/_lib/doku.ts`: signature DOKU Checkout (`Digest` SHA-256 base64 + HMAC-SHA256), verifikasi notifikasi, pemetaan status.
 - `POST /api/v2/payments/checkout` (user login) → membuat checkout DOKU + catatan `pending`.
 - `POST /api/v2/payments/notify` → verifikasi signature, **idempoten** (`payment_events.eventKey` unik), update pembayaran/subscription, audit log.
 - `GET /api/v2/me/subscription` → status langganan + riwayat pembayaran.
-- Selama kredensial DOKU kosong, endpoint menjawab **503** (bukan sukses palsu). Setelah akun merchant aktif, cukup isi `DOKU_CLIENT_ID`/`DOKU_SECRET_KEY`.
+- `GET /api/v2/me/payments` → riwayat pembayaran pengguna (50 terbaru).
+- `GET /api/v2/plans` (publik, via rewrite ke router pembayaran) → katalog paket aktif.
+- `GET /api/v2/admin/payments` → riwayat pembayaran semua pengguna + total pendapatan (admin).
+- **Frontend pembayaran:** halaman `/langganan` di web dan layar **Langganan** di aplikasi Android (login email OTP, pilih paket, buka checkout DOKU, riwayat pembayaran). Dashboard admin menampilkan tabel pembayaran.
+- Selama kredensial DOKU kosong, endpoint menjawab **503** (bukan sukses palsu). UI menampilkan pesan "pembayaran sedang disiapkan". Setelah akun merchant aktif, cukup isi `DOKU_CLIENT_ID`/`DOKU_SECRET_KEY`.
 
 ---
 
@@ -139,9 +146,12 @@ Nilai secret tidak ditampilkan di laporan ini.
 - `web/ npm run build` — lolos.
 - DBbyte `/health` dengan API key pengguna — `200 ok` (diuji read-only).
 - Domain backend `dockkeybackend.vercel.app/api/v1/health` — `200 ok`.
-- **Sudah diuji di produksi:** health (database/auth/email/storage aktif), `/api/v2/releases/latest` (NO_RELEASE sebelum ada rilis), CORS lintas domain `support.dockkey.web.id` → `dockkeybackend.vercel.app` (preflight 204 + header benar), endpoint auth `/api/auth/*` multi-segmen (INVALID_OTP untuk kode salah), endpoint pembayaran (503 tanpa kredensial DOKU).
-- **Rilis build 20 TERPUBLIKASI** (verifikasi penuh): APK 50,11 MB, SHA-256 `9c358474…`, URL `https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v2.5.0.apk` — manifest `/api/v2/releases/latest` live, unduhan diverifikasi (HTTP 200 + ukuran + SHA cocok), file ada di bucket DBbyte `dockkey`.
-- **Belum diuji / blocker:** pengiriman email OTP sungguhan — Resend menolak (403) karena domain `support.dockkey.web.id` belum diverifikasi di dashboard Resend (record DKIM/MX sudah ada di DNS Vercel, tinggal klik verifikasi di Resend). Notifikasi DOKU nyata juga belum diuji (menunggu kredensial).
+- **Sudah diuji di produksi:** health (database/auth/email/storage aktif), `/api/v2/releases/latest`, CORS lintas domain `https://www.dockkey.web.id` + `https://support.dockkey.web.id` (preflight 204 + `Access-Control-Allow-Origin` benar), endpoint auth `/api/auth/*` multi-segmen, endpoint pembayaran (401 tanpa sesi; 503 `PAYMENTS_DISABLED` tanpa kredensial DOKU), katalog `/api/v2/plans`.
+- **Email OTP terverifikasi:** domain `support.dockkey.web.id` **verified** di Resend dan email benar-benar **delivered** (dicek lewat Resend API: subjek "Kode masuk DockKey" / "Kode masuk admin DockKey", 3 email terkirim & delivered pada 12 Des 2026).
+- **Rilis build 20 TERPUBLIKASI** (riwayat): APK 50,11 MB, SHA-256 `9c358474…`.
+- **Rilis build 21 TERPUBLIKASI** (rilis aktif): APK 50,13 MB, SHA-256 `fc2c2a91…`, URL `https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v2.5.0-build21.apk` — manifest live, unduhan diverifikasi (HTTP 200 + ukuran + SHA cocok) dan tersimpan di bucket DBbyte `dockkey`. Build 21 memuat halaman Langganan di aplikasi.
+- **Sudah diperbaiki:** `https://www.dockkey.web.id/admin` sekarang 200 (sebelumnya 404 karena domain masih di project lama) dan `/langganan` tersedia.
+- **Belum diuji:** notifikasi DOKU nyata (menunggu kredensial merchant). Login admin end-to-end di perangkat pengguna bisa diuji sekarang karena OTP sudah terkirim; sesi lintas domain sudah diverifikasi lewat preflight CORS.
 
 ---
 
@@ -169,9 +179,7 @@ Nilai secret tidak ditampilkan di laporan ini.
 ---
 
 ## 10. Langkah lanjutan
-1. Isi environment produksi (lihat §5), koreksi `BETTER_AUTH_URL`, lalu **redeploy backend**.
-2. Buat bucket DBbyte, lalu jalankan pipeline rilis pertama.
-3. Uji OTP end-to-end (kirim email sungguhan) sebelum mengklaim login admin berfungsi.
-4. Arahkan project Vercel web ke `web/` dan set `VITE_API_BASE_URL`.
-5. Integrasi APIPedia/FastSaver (media), iLoveAPI (image/document), Music Module setelah endpoint resmi tersedia.
-6. Setelah DOKU aktif: isi kredensial, uji checkout sandbox → produksi, lalu aktifkan per-user quota.
+1. Uji login admin di `https://www.dockkey.web.id/admin` dengan email `rielakuonza3@gmail.com` (OTP sudah terkirim via Resend).
+2. Setelah DOKU aktif: isi kredensial, uji checkout sandbox → produksi, lalu aktifkan per-user quota.
+3. Integrasi APIPedia/FastSaver (media), iLoveAPI (image/document), Music Module setelah endpoint resmi tersedia.
+4. Untuk iOS: butuh Apple Developer Program + credentials EAS; konfigurasi `ios.bundleIdentifier` sudah ada (`com.dockkey.app`).
