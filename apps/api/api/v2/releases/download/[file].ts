@@ -29,7 +29,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return errorResponse(res, 404, "NOT_FOUND", "Rilis tidak ditemukan.");
     }
     const object = await openObject(file);
-    res.setHeader("Content-Type", "application/vnd.android.package-archive");
+    res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", `attachment; filename="${file}"`);
     res.setHeader("Cache-Control", "public, max-age=3600");
     if (object.size) res.setHeader("Content-Length", String(object.size));
