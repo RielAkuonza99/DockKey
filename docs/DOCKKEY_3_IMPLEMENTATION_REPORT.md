@@ -21,7 +21,7 @@
 
 ### Admin authentication (Email OTP) — `apps/api`
 - **Better Auth 1.7.30** + plugin `emailOTP`, `admin`, `bearer`, adapter Drizzle.
-- Handler `/api/auth/*` (`api/auth/[...all].ts`).
+- Handler `/api/auth/*` (`api/auth/handler.ts`).
 - Endpoint `POST /api/v1/admin/otp`:
   - hanya email di **`ADMIN_EMAILS`** (default `rielakuonza3@gmail.com`) yang menerima OTP;
   - respons seragam untuk email lain (tidak membocorkan allow-list);
@@ -156,7 +156,7 @@ Nilai secret tidak ditampilkan di laporan ini.
 ---
 
 ## 8. File yang diubah (ringkas)
-- **API baru:** `_lib/auth.ts`, `_lib/email.ts`, `_lib/session.ts`, `_lib/storage.ts`, `_lib/release.ts`, `_lib/releases-store.ts`, `_lib/doku.ts`; `api/auth/[...all].ts`, `api/v1/admin/otp.ts`, `api/v2/releases/{index,latest}.ts`, `api/v2/releases/download/[file].ts`, `api/v2/admin/releases.ts`, `api/v2/payments/{checkout,notify}.ts`, `api/v2/me/subscription.ts`.
+- **API baru:** `_lib/auth.ts`, `_lib/email.ts`, `_lib/session.ts`, `_lib/storage.ts`, `_lib/release.ts`, `_lib/releases-store.ts`, `_lib/doku.ts`; `api/auth/handler.ts`, `api/v1/admin/otp.ts`, `api/v2/releases/{index,latest}.ts`, `api/v2/releases/download/[file].ts`, `api/v2/admin/releases.ts`, `api/v2/payments/{checkout,notify}.ts`, `api/v2/me/subscription.ts`.
 - **API diubah:** `_lib/config.ts`, `_lib/http.ts`, `_lib/handler.ts`, `api/v1/health.ts`, `vercel.json`, `.env.example`, `package.json`.
 - **Tes baru:** `tests/release.test.ts`, `tests/doku.test.ts`, `tests/email.test.ts`.
 - **Mobile:** `features/releases/release-client.ts` (manifest backend + URL unduhan dari metadata).
@@ -170,7 +170,7 @@ Nilai secret tidak ditampilkan di laporan ini.
 ## 9. Risiko keamanan
 - Token Vercel/GitHub/EAS dan `BETTER_AUTH_SECRET` pernah dibagikan di chat → **rotasi**.
 - API key DBbyte, Resend, DOKU, dan provider AI hanya boleh berada di environment server-side; jangan pernah di `VITE_*`.
-- OTP: 6 digit, 5 menit, 3 percobaan, hashed, rate-limited; hanya allow-list admin.
+- OTP: 6 digit, 5 menit, 3 percobaan, hashed, rate-limited. Endpoint admin tetap dibatasi `ADMIN_EMAILS`; endpoint OTP pengguna umum dibatasi 3 permintaan/menit per IP.
 - Dashboard admin bergantung pada `SameSite=None` + CORS allow-list; pastikan `DOCKKEY_ALLOWED_ORIGINS` tepat.
 - APK diunduh dari penyimpanan pihak ketiga; manifest menyertakan SHA-256 agar pengguna bisa memverifikasi.
 - Notifikasi DOKU diverifikasi dengan signature; event idempoten.
