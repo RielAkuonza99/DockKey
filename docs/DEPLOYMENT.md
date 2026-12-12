@@ -35,23 +35,14 @@ Keep provider credentials in Vercel server-side environment variables. Never pla
 
 The preview and production profiles are configured to produce APK files.
 
-## OTA updates
+## Release & updates (tanpa OTA)
 
-Build 7 (2.5.0) and later include `expo-updates` with runtime `2.5.0`.
-`checkAutomatically` is set to `ON_LOAD`; the app also checks on foreground with a 15-minute throttle.
-Publish frontend changes without a new APK:
+DockKey 3.0 tidak memakai EAS Update. `expo-updates` sudah dihapus; aplikasi memeriksa
+metadata versi dari `https://www.dockkey.web.id/releases.json` dan menampilkan tautan unduh.
 
-```bash
-cd apps/mobile
-
-# Production
-APP_VARIANT=production eas update --channel production --environment production --platform android --message "fix: ..."
-
-# Preview
-APP_VARIANT=preview eas update --channel preview --environment preview --platform android --message "test: ..."
-```
-
-Publish from an x86_64 CI machine for Hermes bytecode. See [OTA.md](OTA.md) for channels, runtime rules, rollback, and troubleshooting.
+Sinkronkan APK + metadata ke DockWeb dengan `scripts/release.mjs` (atau workflow
+**Release APK to DockWeb**). Detail lengkap ada di [OTA.md](OTA.md) (judul dipertahankan
+untuk tautan lama, isinya kini menjelaskan alur rilis tanpa OTA).
 
 ## Local development
 

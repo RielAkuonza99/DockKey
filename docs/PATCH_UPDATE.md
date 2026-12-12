@@ -40,9 +40,10 @@ Ketika pengguna atau pengembang memberikan instruksi dengan kata kunci **"Update
 4. **Deploy & Push Otomatis:**
    - Commit & push perubahan di repository `DockKey`.
    - Commit & push perubahan di repository `DockWeb`.
-   - Jika perbaikan hanya pada frontend JS (tanpa perubahan native SDK/permission), publikasikan update via EAS Update:
+   - DockKey 3.0 tidak memakai EAS Update. Untuk rilis, build APK baru lalu sinkronkan ke DockWeb:
      ```bash
-     APP_VARIANT=production eas update --channel production --environment production --platform android --message "Update Patch <VERSION>: <DESKRIPSI>"
+     cd apps/mobile && eas build --platform android --profile production --non-interactive
+     cd ../.. && node scripts/release.mjs --apk <file.apk> --version <VERSION> --apk-version <VERSION> --build <BUILD> --notes "<DESKRIPSI>" --dockweb <DockWeb> --push
      ```
 
 ---
@@ -56,7 +57,7 @@ Berikut adalah riwayat patch versi utama dari aplikasi DockKey dan DockWeb:
   - **Dynamic Home:** Tool unggulan (Featured Tool) dipilih secara dinamis berdasarkan frekuensi penggunaan lokal.
   - **Filter Tools Grid:** Tab penyaringan ("Semua", "Aktif", "Segera") dengan visual status yang kontras.
   - **Single Source of Version:** Versi diambil langsung dari metadata native (`Constants.nativeAppVersion` / `nativeBuildVersion`).
-  - **Pop-up Update 5 Hari:** Notifikasi pembaruan OTA akan hilang otomatis setelah 5 hari atau setelah pengguna menerapkan update.
+  - **Pemeriksaan Versi:** Pembaruan diperiksa dari situs resmi DockWeb (`/releases.json`); banner dapat ditutup per build (kecuali update wajib).
   - **Navigasi & Exit Confirm:** Konfirmasi keluar (Exit Dialog) hanya muncul pada halaman utama (root layout) saat tombol Back Android ditekan.
   - **Settings & Privacy:** Restrukturisasi menu (Preferensi, Riwayat, Bantuan, Tentang) dan penambahan Halaman Kebijakan Privasi (`/settings/privacy`).
   - **Media Engine:** Integrasi FastSaver + InterAPI auto-failover untuk YouTube & TikTok.

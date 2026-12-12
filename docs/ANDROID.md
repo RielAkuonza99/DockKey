@@ -71,10 +71,10 @@ Check:
 3. YouTube/TikTok resolve, cancel, download, and gallery save.
 4. Vectorization with small PNG and large JPEG.
 5. Dark/light theme, top navigation, and back handling.
-6. OTA check after installing the 2.5.0 APK.
+6. Release check: banner/halaman Pembaruan membaca `/releases.json` (tanpa OTA).
 
 ## Notes
 
 - Release builds require HTTPS API and worker origins.
 - Local visual QA on Termux is limited by the NativeWind/lightningcss native binary; use an EAS APK or a physical device for final visual checks.
-- The 2.0.0 APK will not receive 2.5.0 OTA because the runtime version changes with `expo.version`.
+- DockKey 3.0 does not use OTA; updates ship as a new APK distributed from DockWeb.

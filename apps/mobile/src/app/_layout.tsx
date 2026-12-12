@@ -9,7 +9,9 @@ import Constants from "expo-constants";
 import { useThemeStore } from "../theme/theme-store";
 import { DialogHost } from "../components/feedback/DialogHost";
 import { ExitConfirmation } from "../components/feedback/ExitConfirmation";
+import { ReleaseNotice } from "../components/feedback/ReleaseNotice";
 import { ConsentGate } from "../components/consent/ConsentGate";
+import { useReleaseCheck } from "../features/releases/use-release-check";
 import { useDialogStore } from "../components/feedback/dialog-store";
 import { useExitConfirmStore } from "../components/feedback/exit-confirm-store";
 import { useConsentStore } from "../features/consent/consent-store";
@@ -48,6 +50,8 @@ export default function RootLayout() {
     const subscription = BackHandler.addEventListener("hardwareBackPress", onBack);
     return () => subscription.remove();
   }, [navigationRef, pathname]);
+
+  useReleaseCheck(hydrated);
 
   const [showSplash, setShowSplash] = useState(true);
   const opacity = useRef(new Animated.Value(1)).current;
@@ -111,6 +115,7 @@ export default function RootLayout() {
       </Stack>
       <DialogHost />
       <ExitConfirmation />
+      <ReleaseNotice />
       <ConsentGate />
 
       {showSplash ? (

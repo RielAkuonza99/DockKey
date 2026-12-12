@@ -4,14 +4,6 @@
     "slug": "dockkey",
     "scheme": "dockkey",
     "version": "2.5.0",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/88f3bef4-be16-4125-8ee7-f8268730688a",
-      "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
-    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

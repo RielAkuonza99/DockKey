@@ -85,6 +85,7 @@ const version = String(args.version ?? "2.5.0");
 const apkVersion = String(args["apk-version"] ?? version);
 const build = Number(args.build ?? 0);
 const notes = String(args.notes ?? "Pembaruan DockKey.");
+const mandatory = args.mandatory === true || args.mandatory === "true";
 const publishedAt = new Date().toISOString();
 
 if (!apkPath || !existsSync(apkPath)) fail("--apk is required and must point to an existing file.");
@@ -112,6 +113,7 @@ const meta = {
   publishedAt,
   minSdk: 24,
   targetSdk: 35,
+  mandatory,
   notes
 };
 

@@ -1,6 +1,10 @@
-# DockKey build & OTA registry
+# DockKey build & release registry
 
-Catatan artefak untuk migrasi OTA. Jangan menaruh token atau kredensial di file ini.
+Catatan artefak build. Jangan menaruh token atau kredensial di file ini.
+
+> **DockKey 3.0 tidak memakai OTA.** `expo-updates` dihapus; rilis dikirim sebagai APK baru
+> dan metadata versi dibaca dari `https://www.dockkey.web.id/releases.json`.
+> Entri OTA di bawah adalah arsip historis 2.0.0–2.5.0.
 
 ## Runtime
 
