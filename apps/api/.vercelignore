@@ -1,0 +1,2 @@
+# Deploy only this app: the monorepo root is installed via vercel.json installCommand.
+../../*
