@@ -111,10 +111,10 @@ Nilai secret tidak ditampilkan di laporan ini.
 | `RESEND_API_KEY` | Tersedia (nama lama `REESEND_EMAIL`) | Kirim dengan nama baru. Verifikasi subdomain `support.dockkey.web.id` di Resend. |
 | `RESEND_FROM` | **Perlu diisi** | `DockKey <no-reply@support.dockkey.web.id>` (setelah subdomain diverifikasi). Resend menolak pengirim Gmail. |
 | `DBBYTE_API_KEY` | Tersedia (nama lama `DBBYTE_API`) | API key valid (diuji `/health`). |
-| `DBBYTE_BUCKET` | **Dibuat** | Bucket `dockkey` (us-east-1, CDN) sudah dibuat. |
+| `DBBYTE_BUCKET` | **Dibuat** | Bucket `dockkey` (us-east-1, CDN) sudah dibuat; APK build 20 tersimpan. |
 | `DBBYTE_PUBLIC_BASE_URL` | Opsional | Kosong = unduh via proxy backend. |
 | `RELEASE_PUBLISH_TOKEN` | **Dibuat** | Token acak sudah diset di Vercel env produksi (disimpan lokal `/tmp/opencode/release-token.txt`). |
-| `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` | Belum | Diisi setelah pendaftaran DOKU selesai. |
+| `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` | Belum | Diisi setelah pendaftaran DOKU selesai; endpoint checkout/notify sudah siap dan menjawab 503. |
 | `GOOGLE_CLIENT_ID`/`SECRET` | Tidak dipakai admin | Hanya opsional web. |
 | `VERCEL_TOKEN`, `GH_TOKEN`, `EXPO_TOKEN` | Tersedia | Rotasi karena pernah dibagikan. |
 | `DOCKWEB_TOKEN` | Kosong | Tidak lagi dibutuhkan pipeline baru (DockWeb ada di repo DockKey). |
@@ -140,7 +140,8 @@ Nilai secret tidak ditampilkan di laporan ini.
 - DBbyte `/health` dengan API key pengguna — `200 ok` (diuji read-only).
 - Domain backend `dockkeybackend.vercel.app/api/v1/health` — `200 ok`.
 - **Sudah diuji di produksi:** health (database/auth/email/storage aktif), `/api/v2/releases/latest` (NO_RELEASE sebelum ada rilis), CORS lintas domain `support.dockkey.web.id` → `dockkeybackend.vercel.app` (preflight 204 + header benar), endpoint auth `/api/auth/*` multi-segmen (INVALID_OTP untuk kode salah), endpoint pembayaran (503 tanpa kredensial DOKU).
-- **Belum diuji / blocker:** pengiriman email OTP sungguhan — Resend menolak (403) karena domain `support.dockkey.web.id` belum diverifikasi di dashboard Resend (record DKIM/MX sudah ada di DNS Vercel, tinggal verifikasi di Resend). Unduh APK dari DBbyte dan notifikasi DOKU nyata juga belum diuji (menunggu rilis & kredensial).
+- **Rilis build 20 TERPUBLIKASI** (verifikasi penuh): APK 50,11 MB, SHA-256 `9c358474…`, URL `https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v2.5.0.apk` — manifest `/api/v2/releases/latest` live, unduhan diverifikasi (HTTP 200 + ukuran + SHA cocok), file ada di bucket DBbyte `dockkey`.
+- **Belum diuji / blocker:** pengiriman email OTP sungguhan — Resend menolak (403) karena domain `support.dockkey.web.id` belum diverifikasi di dashboard Resend (record DKIM/MX sudah ada di DNS Vercel, tinggal klik verifikasi di Resend). Notifikasi DOKU nyata juga belum diuji (menunggu kredensial).
 
 ---
 
