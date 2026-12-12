@@ -39,7 +39,7 @@ function otpSubject(type: string): string {
     case "change-email":
       return "Konfirmasi perubahan email DockKey";
     default:
-      return "Kode masuk admin DockKey";
+      return "Kode masuk DockKey";
   }
 }
 
@@ -47,10 +47,10 @@ function otpHtml(otp: string, type: string): string {
   return `<!doctype html>
 <html lang="id"><body style="margin:0;background:#0b0f14;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6edf3">
   <div style="max-width:480px;margin:0 auto;padding:32px 24px">
-    <p style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc;margin:0 0 20px">DockKey Admin</p>
+    <p style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc;margin:0 0 20px">DockKey</p>
     <h1 style="font-size:22px;line-height:1.3;margin:0 0 12px">${otpSubject(type)}</h1>
     <p style="font-size:15px;line-height:1.6;color:#9fb0c0;margin:0 0 24px">
-      Masukkan kode berikut di halaman masuk admin. Kode berlaku beberapa menit dan hanya dapat dipakai sekali.
+      Masukkan kode berikut untuk masuk ke DockKey. Kode berlaku beberapa menit dan hanya dapat dipakai sekali.
     </p>
     <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:34px;letter-spacing:.32em;font-weight:700;background:#131a22;border:1px solid #22303d;border-radius:14px;padding:18px 20px;text-align:center">${otp}</div>
     <p style="font-size:13px;line-height:1.6;color:#6b7c8c;margin:24px 0 0">

@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 import {
   BookOpen,
+  CreditCard,
   DownloadCloud,
   Heart,
   History,
@@ -63,6 +64,16 @@ export default function SettingsScreen() {
     }
   ];
 
+  const account: Row[] = [
+    {
+      key: "billing",
+      icon: CreditCard,
+      title: "Langganan",
+      subtitle: "Paket dan riwayat pembayaran",
+      href: "/billing"
+    }
+  ];
+
   const history: Row[] = [
     {
       key: "history",
@@ -91,6 +102,7 @@ export default function SettingsScreen() {
     <Screen header={<LogoHeader title="Settings" subtitle="Pengaturan" />}>
       <View className="mt-2" />
       <RowGroup label="Preferensi" rows={preferences} onPress={go} />
+      <RowGroup label="Akun" rows={account} onPress={go} />
       <RowGroup label="Riwayat" rows={history} onPress={go} />
       <RowGroup label="Bantuan & aplikasi" rows={help} onPress={go} />
 

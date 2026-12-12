@@ -38,11 +38,22 @@ async function request(path, options = {}) {
 export const api = {
   base: API_BASE,
   requestOtp: (email) => request("/api/v1/admin/otp", { method: "POST", body: JSON.stringify({ email }) }),
+  requestLoginOtp: (email) =>
+    request("/api/auth/email-otp/send-verification-otp", {
+      method: "POST",
+      body: JSON.stringify({ email, type: "sign-in" })
+    }),
   signIn: (email, otp) =>
     request("/api/auth/sign-in/email-otp", { method: "POST", body: JSON.stringify({ email, otp }) }),
   session: () => request("/api/auth/get-session"),
   signOut: () => request("/api/auth/sign-out", { method: "POST", body: "{}" }),
   latestRelease: () => request("/api/v2/releases/latest"),
   releases: () => request("/api/v2/admin/releases"),
-  publishRelease: (meta) => request("/api/v2/releases", { method: "POST", body: JSON.stringify(meta) })
+  publishRelease: (meta) => request("/api/v2/releases", { method: "POST", body: JSON.stringify(meta) }),
+  plans: () => request("/api/v2/plans"),
+  mySubscription: () => request("/api/v2/me/subscription"),
+  myPayments: () => request("/api/v2/me/payments"),
+  adminPayments: () => request("/api/v2/admin/payments"),
+  checkout: (planCode) =>
+    request("/api/v2/payments/checkout", { method: "POST", body: JSON.stringify({ planCode }) })
 };

@@ -43,6 +43,7 @@ export function applyRelease(manifest) {
 export const NAV = [
   { name: "Tools", href: "#tools" },
   { name: "Download", href: "#unduh" },
+  { name: "Langganan", href: "#/langganan" },
   { name: "Keamanan", href: "#keamanan" },
   { name: "FAQ", href: "#faq" },
 ];

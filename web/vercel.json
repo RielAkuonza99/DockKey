@@ -79,5 +79,19 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/langganan",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/:slug",
+      "destination": "/index.html"
+    }
   ]
 }

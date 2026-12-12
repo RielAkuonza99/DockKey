@@ -9,16 +9,34 @@ import Support from "./components/Support";
 import Footer from "./components/Footer";
 import ToolPage from "./pages/ToolPage";
 import AdminPage from "./pages/AdminPage";
+import BillingPage from "./pages/BillingPage";
 import { applyRelease, SITE } from "./utils/constants";
 import { api } from "./utils/api";
+
+function pathRoute() {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  if (path === "/admin") return { name: "admin" };
+  if (path === "/langganan") return { name: "billing" };
+  if (path.startsWith("/tools/")) {
+    return { name: "tool", slug: decodeURIComponent(path.split("/")[2] ?? "") };
+  }
+  return null;
+}
 
 function parseRoute() {
   const raw = window.location.hash.replace(/^#/, "");
   if (raw === "/admin" || raw.startsWith("/admin/")) {
     return { name: "admin" };
   }
+  if (raw === "/langganan" || raw.startsWith("/langganan/")) {
+    return { name: "billing" };
+  }
   if (raw.startsWith("/tools/")) {
     return { name: "tool", slug: decodeURIComponent(raw.split("/")[2] ?? "") };
+  }
+  if (!raw) {
+    const byPath = pathRoute();
+    if (byPath) return byPath;
   }
   return { name: "home", anchor: raw };
 }
@@ -64,6 +82,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (route.name === "home" && window.location.pathname !== "/" && !window.location.hash) {
+      window.history.replaceState(null, "", "/");
+    }
     if (route.name !== "home") {
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
@@ -79,6 +100,10 @@ export default function App() {
 
   if (route.name === "admin") {
     return <AdminPage />;
+  }
+
+  if (route.name === "billing") {
+    return <BillingPage />;
   }
 
   void SITE;

@@ -6,6 +6,16 @@ export type VerificationStatus = "accepted" | "pending" | "completed";
 export type GeneratorResult = { success: boolean; status: VerificationStatus; email: string; message: string };
 
 const REQUEST_TIMEOUT_MS = 25000;
+
+/**
+ * Bearer token for the optional DockKey account. The admin/regular email OTP
+ * flow stores it in SecureStore; tools keep working without an account.
+ */
+let bearerToken: string | null = null;
+
+export function setAuthToken(token: string | null) {
+  bearerToken = token;
+}
 const MEDIA_TIMEOUT_MS = 180000; // Media resolution can take longer than a standard request.
 
 export class ApiError extends Error {
@@ -34,7 +44,12 @@ async function request<T>(path: string, options: RequestInit & { timeoutMs?: num
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       signal: controller.signal,
-      headers: { Accept: "application/json", "Content-Type": "application/json", ...init.headers }
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : {}),
+        ...init.headers
+      }
     });
     const body = (await response.json().catch(() => ({}))) as Partial<ApiEnvelope<T>> & ApiFailure;
     if (!response.ok) {
@@ -121,5 +136,103 @@ export function removeBackground(input: { image: string; filename?: string }): P
     method: "POST",
     body: JSON.stringify(input),
     timeoutMs: 90000
+  });
+}
+
+
+// ---------------------------------------------------------------------------
+// Account, subscription & payments
+// ---------------------------------------------------------------------------
+
+export type AccountUser = { id: string; email: string; name: string; role: string };
+export type Plan = {
+  code: string;
+  name: string;
+  priceIdr: number;
+  interval: string;
+  features: string[];
+  toolLimits: Record<string, number>;
+};
+export type Payment = {
+  id: string;
+  providerRef: string;
+  amountIdr: number;
+  status: string;
+  paidAt: string | null;
+  createdAt: string;
+  planCode?: string | null;
+  planName?: string | null;
+};
+export type Subscription = {
+  id: string;
+  status: string;
+  currentPeriodEnd: string | null;
+  planCode: string;
+  planName: string;
+};
+
+/** Requests a 6-digit sign-in code for any email address. */
+export function requestLoginOtp(email: string) {
+  return request<unknown>("/api/auth/email-otp/send-verification-otp", {
+    method: "POST",
+    body: JSON.stringify({ email, type: "sign-in" })
+  });
+}
+
+/**
+ * Verifies the OTP and returns the bearer token issued by Better Auth.
+ * The token is sent back in the `set-auth-token` response header.
+ */
+export async function signInWithOtp(email: string, otp: string): Promise<{ token: string; user: AccountUser }> {
+  if (!API_BASE_URL) throw new ApiError("Layanan DockKey belum tersedia. Coba lagi sebentar.", "NOT_CONFIGURED");
+  if (!isAllowedBaseUrl(API_BASE_URL)) throw new ApiError("Koneksi tidak aman. Coba lagi sebentar.", "INSECURE_BASE_URL");
+  const response = await fetch(`${API_BASE_URL}/api/auth/sign-in/email-otp`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ email, otp })
+  });
+  const body = (await response.json().catch(() => ({}))) as { token?: string; user?: AccountUser; message?: string; code?: string };
+  if (!response.ok) {
+    throw new ApiError(body.message ?? "Kode masuk tidak valid.", body.code, response.status);
+  }
+  const token = response.headers.get("set-auth-token") ?? body.token;
+  if (!token) throw new ApiError("Server tidak mengembalikan sesi. Coba lagi.", "NO_TOKEN", response.status);
+  const user = body.user ?? (await loadSession(token));
+  return { token, user };
+}
+
+export async function loadSession(token: string): Promise<AccountUser> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/get-session`, {
+    headers: { Accept: "application/json", Authorization: `Bearer ${token}` }
+  });
+  const body = (await response.json().catch(() => null)) as { user?: AccountUser } | null;
+  if (!response.ok || !body?.user) throw new ApiError("Sesi tidak valid. Silakan masuk lagi.", "INVALID_SESSION", response.status);
+  return body.user;
+}
+
+export function signOutAccount(token: string) {
+  return fetch(`${API_BASE_URL}/api/auth/sign-out`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: "{}"
+  }).catch(() => undefined);
+}
+
+export function getPlans() {
+  return request<{ items: Plan[] }>("/api/v2/plans");
+}
+
+export function getSubscription() {
+  return request<{ subscription: Subscription | null; payments: Payment[] }>("/api/v2/me/subscription");
+}
+
+export function getMyPayments() {
+  return request<{ items: Payment[] }>("/api/v2/me/payments");
+}
+
+export function createCheckout(planCode: string) {
+  return request<{ invoiceNumber: string; paymentUrl: string; expiresAt: string }>("/api/v2/payments/checkout", {
+    method: "POST",
+    body: JSON.stringify({ planCode })
   });
 }

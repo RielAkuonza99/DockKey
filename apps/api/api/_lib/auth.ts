@@ -67,7 +67,9 @@ function createAuth() {
         allowedAttempts: config.OTP_MAX_ATTEMPTS,
         storeOTP: "hashed",
         sendVerificationOTP: async ({ email, otp, type }) => {
-          if (!isAdminEmail(email)) return;
+          // Any user can request a sign-in code; the emailOTP plugin applies a
+          // 3/minute rate limit per IP. Admin access is still restricted by the
+          // administrator allow-list and the `role` check on protected routes.
           await sendOtpEmail({ to: email, otp, type });
         }
       }),

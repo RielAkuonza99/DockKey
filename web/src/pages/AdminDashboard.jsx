@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, LogOut, Package, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, Package, RefreshCw, ShieldCheck } from "lucide-react";
 import { api } from "../utils/api";
 
 function formatDate(value) {
@@ -16,8 +16,41 @@ function formatDate(value) {
  * Access is enforced by the backend (`/api/v2/admin/*` requires admin role and
  * an allow-listed email); this page only renders what the API returns.
  */
+function formatRupiah(value) {
+  if (value == null) return "—";
+  try {
+    return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+  } catch {
+    return `Rp${value}`;
+  }
+}
+
+const paymentStatusLabel = {
+  paid: "Lunas",
+  pending: "Menunggu",
+  failed: "Gagal",
+  expired: "Kedaluwarsa",
+  canceled: "Dibatalkan"
+};
+
 export default function AdminDashboard({ user, onSignedOut }) {
   const [state, setState] = useState({ loading: true, error: "", items: [] });
+  const [payments, setPayments] = useState({ loading: true, error: "", items: [], totals: null });
+
+  async function loadPayments() {
+    setPayments((current) => ({ ...current, loading: true, error: "" }));
+    try {
+      const body = await api.adminPayments();
+      setPayments({
+        loading: false,
+        error: "",
+        items: body?.data?.items ?? [],
+        totals: body?.data?.totals ?? null
+      });
+    } catch (error) {
+      setPayments({ loading: false, error: error.message, items: [], totals: null });
+    }
+  }
 
   async function load() {
     setState((current) => ({ ...current, loading: true, error: "" }));
@@ -31,6 +64,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
 
   useEffect(() => {
     load();
+    loadPayments();
   }, []);
 
   async function signOut() {
@@ -98,6 +132,63 @@ export default function AdminDashboard({ user, onSignedOut }) {
                 </li>
               ))}
             </ul>
+          )}
+        </section>
+
+        <section className="mt-8 rounded-[24px] border border-paper/10 bg-paper/[0.04]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 px-5 py-4">
+            <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
+              <CreditCard className="h-4 w-4 text-coral" /> Riwayat pembayaran
+            </h2>
+            <div className="flex items-center gap-3">
+              {payments.totals && (
+                <span className="text-[11px] text-paper/45">
+                  {payments.totals.paidCount} lunas · {formatRupiah(payments.totals.paidIdr)} · {payments.totals.pendingCount} menunggu
+                </span>
+              )}
+              <button type="button" onClick={loadPayments} disabled={payments.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
+                <RefreshCw className={`h-3 w-3 ${payments.loading ? "animate-spin" : ""}`} /> Muat ulang
+              </button>
+            </div>
+          </div>
+          {payments.error ? (
+            <p className="px-5 py-6 text-[13px] text-red-300">{payments.error}</p>
+          ) : payments.loading ? (
+            <p className="px-5 py-6 text-[13px] text-paper/50">Memuat…</p>
+          ) : payments.items.length === 0 ? (
+            <p className="px-5 py-6 text-[13px] text-paper/50">Belum ada pembayaran.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-[12px]">
+                <thead className="text-[10px] uppercase tracking-[0.12em] text-paper/35">
+                  <tr className="border-b border-paper/10">
+                    <th className="px-5 py-3 font-semibold">Pengguna</th>
+                    <th className="px-5 py-3 font-semibold">Paket</th>
+                    <th className="px-5 py-3 font-semibold">Jumlah</th>
+                    <th className="px-5 py-3 font-semibold">Status</th>
+                    <th className="px-5 py-3 font-semibold">Tanggal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-paper/10">
+                  {payments.items.map((payment) => (
+                    <tr key={payment.id}>
+                      <td className="px-5 py-3">
+                        <p className="font-semibold text-paper">{payment.email ?? "—"}</p>
+                        <p className="text-[10px] text-paper/35">{payment.providerRef}</p>
+                      </td>
+                      <td className="px-5 py-3 text-paper/65">{payment.planName ?? payment.planCode ?? "—"}</td>
+                      <td className="px-5 py-3 font-semibold">{formatRupiah(payment.amountIdr)}</td>
+                      <td className="px-5 py-3">
+                        <span className="rounded-full bg-paper/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper/70">
+                          {paymentStatusLabel[payment.status] ?? payment.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 text-paper/45">{formatDate(payment.paidAt ?? payment.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       </main>
