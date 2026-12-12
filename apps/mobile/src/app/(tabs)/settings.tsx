@@ -72,8 +72,6 @@ export default function SettingsScreen() {
     }
   ];
 
-  const history: Row[] = [];
-
   const help: Row[] = [
     { key: "faq", icon: BookOpen, title: "FAQ", subtitle: "Pertanyaan yang sering diajukan", href: "/settings/faq" },
     { key: "feedback", icon: MessageSquare, title: "Feedback", subtitle: "Kirim masukan atau laporan bug", href: "/settings/feedback" },
@@ -97,7 +95,6 @@ export default function SettingsScreen() {
       </View>
       <RowGroup label="Preferensi" rows={preferences} onPress={go} />
       <RowGroup label="Akun" rows={account} onPress={go} />
-      {history.length > 0 ? <RowGroup label="Riwayat" rows={history} onPress={go} /> : null}
       <RowGroup label="Bantuan & aplikasi" rows={help} onPress={go} />
 
       <Text className="mt-8 text-center text-[11px] font-semibold text-light-muted dark:text-dark-muted">
