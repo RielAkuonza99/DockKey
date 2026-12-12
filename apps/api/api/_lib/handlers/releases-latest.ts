@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyCors, errorResponse, setSecurityHeaders } from "../../_lib/http.js";
-import { ReleaseStoreUnavailableError, latestRelease } from "../../_lib/releases-store.js";
-import { toManifest } from "../../_lib/release.js";
-import { objectDownloadUrl } from "../../_lib/storage.js";
+import { applyCors, errorResponse, setSecurityHeaders } from "../http.js";
+import { ReleaseStoreUnavailableError, latestRelease } from "../releases-store.js";
+import { toManifest } from "../release.js";
+import { objectDownloadUrl } from "../storage.js";
 
 /**
  * GET /api/v2/releases/latest

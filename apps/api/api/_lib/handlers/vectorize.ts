@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ConfigError, getConfig } from "../_lib/config.js";
-import { applyCors, errorResponse, setSecurityHeaders } from "../_lib/http.js";
-import { enforceRateLimit } from "../_lib/rate-limit.js";
-import { VectorizerError, vectorizeImage } from "../_lib/vectorize.js";
-import { VectorizeInputError, VECTORIZE_MODES } from "../_lib/vectorize-core.js";
+import { ConfigError, getConfig } from "../config.js";
+import { applyCors, errorResponse, setSecurityHeaders } from "../http.js";
+import { enforceRateLimit } from "../rate-limit.js";
+import { VectorizerError, vectorizeImage } from "../vectorize.js";
+import { VectorizeInputError, VECTORIZE_MODES } from "../vectorize-core.js";
 
 const requestSchema = z
   .object({

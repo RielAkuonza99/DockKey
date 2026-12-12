@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { desc, eq } from "drizzle-orm";
 import { getDatabase, payments, subscriptions, plans } from "@dockkey/db";
-import { errorResponse, setSecurityHeaders } from "../../_lib/http.js";
-import { requireSession } from "../../_lib/session.js";
+import { errorResponse, setSecurityHeaders } from "../http.js";
+import { requireSession } from "../session.js";
 
 /**
  * GET /api/v2/me/subscription

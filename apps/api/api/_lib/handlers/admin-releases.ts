@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { errorResponse, methodNotAllowed, setSecurityHeaders } from "../../_lib/http.js";
-import { listReleases, ReleaseStoreUnavailableError } from "../../_lib/releases-store.js";
-import { requireAdmin } from "../../_lib/session.js";
+import { errorResponse, methodNotAllowed, setSecurityHeaders } from "../http.js";
+import { listReleases, ReleaseStoreUnavailableError } from "../releases-store.js";
+import { requireAdmin } from "../session.js";
 
 /**
  * GET /api/v2/admin/releases

@@ -3,10 +3,10 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase, payments, plans, subscriptions, auditLogs } from "@dockkey/db";
 import { randomUUID } from "node:crypto";
-import { getConfig } from "../../_lib/config.js";
-import { errorResponse, setSecurityHeaders } from "../../_lib/http.js";
-import { requireSession } from "../../_lib/session.js";
-import { createCheckout } from "../../_lib/doku.js";
+import { getConfig } from "../config.js";
+import { errorResponse, setSecurityHeaders } from "../http.js";
+import { requireSession } from "../session.js";
+import { createCheckout } from "../doku.js";
 
 const schema = z.object({ planCode: z.string().trim().min(1).max(40) }).strict();
 

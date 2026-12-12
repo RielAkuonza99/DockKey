@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ConfigError } from "../../_lib/config.js";
-import { applyCors, errorResponse, setSecurityHeaders } from "../../_lib/http.js";
-import { MediaProviderError, resolveMedia } from "../../_lib/media.js";
-import { MediaInputError } from "../../_lib/media-core.js";
-import { enforceRateLimit } from "../../_lib/rate-limit.js";
+import { ConfigError } from "../config.js";
+import { applyCors, errorResponse, setSecurityHeaders } from "../http.js";
+import { MediaProviderError, resolveMedia } from "../media.js";
+import { MediaInputError } from "../media-core.js";
+import { enforceRateLimit } from "../rate-limit.js";
 
 const requestSchema = z.object({ url: z.string().trim().min(1).max(2048) }).strict();
 

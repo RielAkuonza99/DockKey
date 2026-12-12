@@ -2,10 +2,10 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDatabase, paymentEvents, payments, subscriptions, auditLogs } from "@dockkey/db";
-import { getConfig } from "../../_lib/config.js";
-import { errorResponse, setSecurityHeaders } from "../../_lib/http.js";
-import { readRawBody } from "../../_lib/handler.js";
-import { mapDokuStatus, verifyNotification } from "../../_lib/doku.js";
+import { getConfig } from "../config.js";
+import { errorResponse, setSecurityHeaders } from "../http.js";
+import { readRawBody } from "../handler.js";
+import { mapDokuStatus, verifyNotification } from "../doku.js";
 
 type DokuNotification = {
   order?: { invoice_number?: string; amount?: number };

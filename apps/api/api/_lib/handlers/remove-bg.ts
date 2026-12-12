@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ConfigError } from "../_lib/config.js";
-import { applyCors, errorResponse, setSecurityHeaders } from "../_lib/http.js";
-import { enforceRateLimit } from "../_lib/rate-limit.js";
-import { removeBackground, RemoveBgInputError, RemoveBgProviderError } from "../_lib/removebg.js";
+import { ConfigError } from "../config.js";
+import { applyCors, errorResponse, setSecurityHeaders } from "../http.js";
+import { enforceRateLimit } from "../rate-limit.js";
+import { removeBackground, RemoveBgInputError, RemoveBgProviderError } from "../removebg.js";
 
 const requestSchema = z
   .object({
