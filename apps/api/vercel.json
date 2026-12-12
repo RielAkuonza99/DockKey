@@ -3,25 +3,19 @@
   "version": 2,
   "outputDirectory": "public",
   "functions": {
-    "api/v1/media/resolve.ts": {
+    "api/v1/[...path].ts": {
       "maxDuration": 300
     },
-    "api/v1/vectorize.ts": {
-      "maxDuration": 60
+    "api/auth/[...all].ts": {
+      "maxDuration": 30
     },
-    "api/v1/remove-bg.ts": {
-      "maxDuration": 60
-    },
-    "api/v2/releases/download/*.ts": {
+    "api/v2/releases/download/[file].ts": {
       "maxDuration": 300
     },
-    "api/v2/payments/notify.ts": {
+    "api/v2/releases/index.ts": {
       "maxDuration": 30
     },
-    "api/v1/*.ts": {
-      "maxDuration": 30
-    },
-    "api/v2/**/*.ts": {
+    "api/v2/status.ts": {
       "maxDuration": 30
     }
   },
