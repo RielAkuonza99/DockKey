@@ -15,7 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "check": "npm run typecheck && npm run test",
-    "build:api": "npm run build --workspace @dockkey/api",
+    "build:api": "npm run build --workspace @dockkey/db && npm run build --workspace @dockkey/api",
     "build:apk:preview": "npm run build:preview --workspace @dockkey/mobile",
     "build:apk:production": "npm run build:production --workspace @dockkey/mobile",
     "release:apk": "node scripts/release.mjs"
