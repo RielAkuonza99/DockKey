@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { errorResponse, setSecurityHeaders, routePath } from "../_lib/http.js";
+import { errorResponse, setSecurityHeaders, requestPath } from "../_lib/http.js";
 import generate from "../_lib/handlers/generate.js";
 import verify from "../_lib/handlers/verify.js";
 import removeBg from "../_lib/handlers/remove-bg.js";
@@ -25,7 +25,7 @@ const routes: Record<string, (req: VercelRequest, res: VercelResponse) => unknow
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const path = routePath(req.query.path);
+  const path = requestPath(req.query);
   const route = routes[path];
   if (!route) {
     setSecurityHeaders(res);

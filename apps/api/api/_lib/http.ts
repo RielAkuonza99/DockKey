@@ -59,3 +59,11 @@ export function routePath(value: unknown): string {
   const raw = Array.isArray(value) ? value.join("/") : String(value ?? "");
   return raw.replace(/^\/+|\/+$/g, "");
 }
+
+/**
+ * Vercel exposes a catch-all file `[...path].ts` under the literal key
+ * `"...path"`, while a single `[path].ts` uses `"path"`. Accept both.
+ */
+export function requestPath(query: Record<string, unknown>): string {
+  return routePath(query.path ?? query["...path"]);
+}
