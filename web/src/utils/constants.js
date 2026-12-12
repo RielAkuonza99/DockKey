@@ -9,7 +9,7 @@ export const SITE = {
   name: "DockKey",
   brand: "RillKU",
   developer: "Riel Akuonza",
-  // Release metadata comes from release.json (updated by scripts/release.mjs)
+  // Release metadata comes from release.json (updated by the release pipeline)
   // and can still be overridden at build time through VITE_APP_* variables.
   version: env.VITE_APP_VERSION ?? release.catalogVersion,
   apkVersion: env.VITE_APP_APK_VERSION ?? release.apkVersion,
@@ -17,7 +17,8 @@ export const SITE = {
   apkFile: env.VITE_APP_APK_FILE ?? release.apkFile,
   apkSize: env.VITE_APP_APK_SIZE ?? release.apkSize,
   apkBytes: Number(env.VITE_APP_APK_BYTES ?? release.apkBytes),
-  apkUrl: "/assets/source/dockkey.apk",
+  // Set at runtime from the backend manifest when available.
+  apkUrl: release.url ?? "",
   sha256: env.VITE_APP_SHA256 ?? release.sha256,
   repo: "https://github.com/RielAkuonza99/DockKey",
   readme: "https://github.com/RielAkuonza99/DockKey/blob/main/README.md",
@@ -26,6 +27,18 @@ export const SITE = {
   email: "rielakuonza3@gmail.com",
   donate: "https://teer.id/riel_akuonza",
 };
+
+/** Overwrites release fields from the live backend manifest. */
+export function applyRelease(manifest) {
+  if (!manifest || typeof manifest.apkVersion !== "string") return;
+  SITE.apkVersion = manifest.apkVersion;
+  SITE.apkBuild = String(manifest.apkBuild ?? SITE.apkBuild);
+  SITE.apkFile = manifest.apkFile ?? SITE.apkFile;
+  SITE.apkSize = manifest.apkSize ?? SITE.apkSize;
+  SITE.apkBytes = Number(manifest.apkBytes ?? SITE.apkBytes);
+  SITE.apkUrl = manifest.url ?? SITE.apkUrl;
+  SITE.sha256 = manifest.sha256 ?? SITE.sha256;
+}
 
 export const NAV = [
   { name: "Tools", href: "#tools" },

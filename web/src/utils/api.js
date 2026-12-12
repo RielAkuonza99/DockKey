@@ -42,6 +42,7 @@ export const api = {
     request("/api/auth/sign-in/email-otp", { method: "POST", body: JSON.stringify({ email, otp }) }),
   session: () => request("/api/auth/get-session"),
   signOut: () => request("/api/auth/sign-out", { method: "POST", body: "{}" }),
+  latestRelease: () => request("/api/v2/releases/latest"),
   releases: () => request("/api/v2/admin/releases"),
   publishRelease: (meta) => request("/api/v2/releases", { method: "POST", body: JSON.stringify(meta) })
 };

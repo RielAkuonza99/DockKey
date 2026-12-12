@@ -9,6 +9,8 @@ import Support from "./components/Support";
 import Footer from "./components/Footer";
 import ToolPage from "./pages/ToolPage";
 import AdminPage from "./pages/AdminPage";
+import { applyRelease, SITE } from "./utils/constants";
+import { api } from "./utils/api";
 
 function parseRoute() {
   const raw = window.location.hash.replace(/^#/, "");
@@ -34,11 +36,31 @@ function scrollToAnchor(anchor) {
 
 export default function App() {
   const [route, setRoute] = useState(parseRoute);
+  const [_, bump] = useState(0);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseRoute());
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  // Refresh the release info from the backend so the download button always
+  // points at the currently published APK URL.
+  useEffect(() => {
+    let active = true;
+    api
+      .latestRelease()
+      .then((manifest) => {
+        if (!active) return;
+        applyRelease(manifest);
+        bump((n) => n + 1);
+      })
+      .catch(() => {
+        /* static release.json remains the fallback */
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -58,6 +80,8 @@ export default function App() {
   if (route.name === "admin") {
     return <AdminPage />;
   }
+
+  void SITE;
 
   return (
     <div className="min-h-screen">

@@ -17,6 +17,8 @@ export function useInstallAction() {
     window.location.href = getAppLaunchUrl();
   }
 
+  const downloadUrl = SITE.apkUrl || "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey.apk";
+
   return {
     ready: checked,
     installed,
@@ -27,7 +29,7 @@ export function useInstallAction() {
       : installed
         ? "Buka DockKey"
         : `Unduh APK ${SITE.apkVersion}`,
-    primaryHref: !installed || outdated ? SITE.apkUrl : null,
+    primaryHref: !installed || outdated ? downloadUrl : null,
     primaryDownload: !installed || outdated ? SITE.apkFile : null,
     onPrimary: installed && !outdated ? openApp : null,
     openApp,

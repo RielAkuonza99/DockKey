@@ -58,7 +58,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a href={SITE.apkUrl} download={SITE.apkFile} className="btn-primary hidden !px-4 !py-2.5 text-sm sm:inline-flex">
+          <a href={SITE.apkUrl || "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey.apk"} download={SITE.apkFile} className="btn-primary hidden !px-4 !py-2.5 text-sm sm:inline-flex">
             <ArrowDownToLine className="h-4 w-4" />
             Unduh APK
           </a>
@@ -88,7 +88,7 @@ export default function Header() {
             </a>
           ))}
         </nav>
-        <a href={SITE.apkUrl} download={SITE.apkFile} onClick={() => setOpen(false)} className="btn-primary mt-6 w-full">
+        <a href={SITE.apkUrl || "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey.apk"} download={SITE.apkFile} onClick={() => setOpen(false)} className="btn-primary mt-6 w-full">
           <ArrowDownToLine className="h-4 w-4" />
           Unduh APK stabil {SITE.apkVersion}
         </a>
