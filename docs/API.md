@@ -60,6 +60,29 @@ Request body:
 
 The magic link must be an HTTPS URL copied from the verification email.
 
+### Remove background
+
+`POST /api/v1/remove-bg`
+
+Removes the background of an image and returns a transparent PNG. Provider keys stay server-side.
+
+```json
+{ "image": "<base64 or data URL>", "filename": "foto.jpg" }
+```
+
+- `image` — PNG, JPG, or WebP; maximum 3 MB after decoding (Vercel body limit applies).
+- Provider chain: Cutout Labs (primary) → useknockout (failover only on quota/5xx/timeout).
+- Rate limit: 6 requests per minute per IP.
+
+Response:
+
+```json
+{
+  "data": { "image": "<base64 PNG>", "bytes": 18234, "format": "png", "provider": "CutoutLabs" },
+  "meta": { "action": "remove-bg" }
+}
+```
+
 ### Resolve a YouTube or TikTok URL
 
 `POST /api/v1/media/resolve`

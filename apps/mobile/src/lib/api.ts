@@ -111,3 +111,15 @@ export function vectorizeImage(input: { image: string; filename?: string; mode?:
     timeoutMs: 90000
   });
 }
+
+/** Result of AI background removal: a base64 PNG. */
+export type RemoveBgResult = { image: string; bytes: number; format: string; provider: string };
+
+/** Remove an image background through the DockKey service. */
+export function removeBackground(input: { image: string; filename?: string }): Promise<RemoveBgResult> {
+  return request<RemoveBgResult>("/api/v1/remove-bg", {
+    method: "POST",
+    body: JSON.stringify(input),
+    timeoutMs: 90000
+  });
+}

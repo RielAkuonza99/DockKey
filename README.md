@@ -12,7 +12,7 @@ DockKey tidak berfokus pada satu layanan tertentu. **AM Generator** merupakan sa
 - **YouTube & TikTok** — resolusi tautan publik untuk video MP4 dan audio MP3 dengan failover dua penyedia di server.
 - **Riwayat** — aktivitas lokal yang bisa dilihat dan dihapus kapan saja dari perangkat.
 - **Pengaturan & Privasi** — preferensi tema, bantuan, Tentang DockKey, dan halaman Privasi & keamanan.
-- **Pembaruan** — versi/build dari metadata aplikasi, riwayat rilis, dan pengecekan OTA.
+- **Pembaruan** — versi/build dari metadata aplikasi dan pemeriksaan versi terbaru dari situs resmi DockKey.
 - **Konfirmasi keluar** — dialog hanya saat Back Android ditekan dari halaman utama.
 
 > Ketersediaan fitur mengikuti versi aplikasi yang dirilis. Alat atau halaman berstatus **Coming Soon** belum dapat digunakan.
@@ -53,17 +53,16 @@ Versi Android yang telah diterbitkan dapat diunduh melalui halaman **GitHub Rele
 
 [**Lihat semua rilis dan unduh APK**](https://github.com/RielAkuonza99/DockKey/releases)
 
-## Pembaruan OTA
+## Rilis & Pembaruan (tanpa OTA)
 
-DockKey 2.0.0 build 6 mendukung **EAS Update**, sehingga perubahan frontend dapat dikirim tanpa membuat APK baru.
+DockKey 3.0 **tidak memakai EAS Update (OTA)**. `expo-updates` sudah dihapus dari aplikasi.
 
-- **production** — `com.dockkey.app`, untuk pengguna umum.
-- **preview** — `com.dockkey.app.preview`, untuk pengujian dan dapat terpasang berdampingan.
-- Runtime mengikuti `expo.version` (`2.0.0`).
+- APK resmi diunduh dari `https://www.dockkey.web.id`.
+- Aplikasi hanya membaca metadata rilis dari `https://www.dockkey.web.id/releases.json`
+  (versi, build, ukuran, changelog, status wajib/opsional) dan menampilkan tautan unduh.
+- Tidak ada unduhan atau pemuatan ulang otomatis.
 
-APK lama dengan build ≤ 5 belum memuat `expo-updates`; pasang APK build 6 satu kali sebagai **migration build**. Setelah itu pembaruan JS/aset berikutnya dikirim lewat channel yang sesuai.
-
-Panduan lengkap, termasuk rollback dan keamanan, ada di [docs/OTA.md](docs/OTA.md). Panduan Alur Update Patch & Otomasi DockWeb ada di [docs/PATCH_UPDATE.md](docs/PATCH_UPDATE.md). Registry build dan update uji ada di [docs/BUILDS.md](docs/BUILDS.md).
+Alur lengkap ada di [docs/OTA.md](docs/OTA.md). Panduan Alur Update Patch & Otomasi DockWeb ada di [docs/PATCH_UPDATE.md](docs/PATCH_UPDATE.md). Registry build dan rilis ada di [docs/BUILDS.md](docs/BUILDS.md).
 
 ## Status pengembangan
 

@@ -19,6 +19,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
         rateLimit: Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN),
         fastsaver: Boolean(env.FASTSAVER_API_KEY),
         interapi: Boolean(env.INTERAPI_API_KEY),
+        removebg: Boolean(env.CUOUTLABS_API || env.USEKNOCKOUT_API),
         vectorizer: Boolean(env.VECTORIZER_API_ID && env.VECTORIZER_API_SECRET)
       }
     }

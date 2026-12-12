@@ -63,6 +63,15 @@ export async function writeSvgFile(svg: string, title: string): Promise<File> {
   return file;
 }
 
+/** Writes a base64 payload (e.g. a PNG from the API) to a cache file. */
+export async function writeBase64File(base64: string, extension: string, title: string): Promise<File> {
+  const ext = extension.replace(/[^a-z0-9]/gi, "").slice(0, 5) || "png";
+  const file = new File(downloadsDir(), `${safeName(title, "dockkey")}-${Date.now()}.${ext}`);
+  file.create({ overwrite: true, intermediates: true });
+  file.write(base64, { encoding: "base64" });
+  return file;
+}
+
 export function cleanupFile(file: File | null | undefined) {
   try {
     if (file?.exists) file.delete();

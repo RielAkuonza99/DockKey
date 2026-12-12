@@ -5,6 +5,7 @@ import {
   FileImage,
   Image as ImageIcon,
   Instagram,
+  Scissors,
   Sparkles,
   Youtube,
   type LucideIcon
@@ -92,6 +93,17 @@ export const tools: Tool[] = [
     description:
       "Menyimpan foto, video, atau audio dari tautan Instagram publik. Sama seperti TikTok dan YouTube, akan tersedia pilihan video dan lagu, lengkap dengan opsi resolusi video serta kualitas suara. Belum tersedia karena belum ada jalur resmi tanpa bypass proteksi.",
     planned: ["Tempel tautan postingan publik", "Pilih video atau lagu", "Atur resolusi atau kualitas suara", "Simpan ke galeri"]
+  },
+  {
+    slug: "remove-bg",
+    title: "Hapus Latar (AI)",
+    subtitle: "Hilangkan background otomatis",
+    category: "convert",
+    icon: Scissors,
+    status: "active",
+    href: "/tools/remove-bg",
+    description: "Menghapus latar belakang foto atau produk dan menghasilkan PNG transparan lewat model AI di server.",
+    planned: ["Pilih gambar dari galeri", "Hapus latar otomatis", "Simpan PNG transparan"]
   },
   {
     slug: "img-to-svg",

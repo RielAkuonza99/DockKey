@@ -19,6 +19,14 @@ const schema = z.object({
   INTERAPI_API_KEY: z.string().default(""),
   MEDIA_PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(5000).max(90000).default(60000),
 
+  // Remove Background — Cutout Labs (primary) + useknockout (fallback).
+  CUOUTLABS_API: z.string().default(""),
+  CUOUTLABS_API_URL: z.string().url().default("https://api.cutoutlabs.com"),
+  USEKNOCKOUT_API: z.string().default(""),
+  USEKNOCKOUT_API_URL: z.string().url().default("https://useknockout--api.modal.run"),
+  REMOVEBG_MAX_IMAGE_BYTES: z.coerce.number().int().min(65536).max(10_000_000).default(3_000_000),
+  REMOVEBG_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(60000),
+
   // Vectorizer.AI
   VECTORIZER_API_ID: z.string().default(""),
   VECTORIZER_API_SECRET: z.string().default(""),

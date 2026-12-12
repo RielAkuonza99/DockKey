@@ -112,6 +112,7 @@ export default function RootLayout() {
           name="(tabs)"
           options={{ animation: reducedMotion ? "none" : "fade", animationDuration: reducedMotion ? 0 : 200 }}
         />
+        <Stack.Screen name="tools/remove-bg" options={{ animation: reducedMotion ? "none" : "slide_from_right" }} />
       </Stack>
       <DialogHost />
       <ExitConfirmation />
