@@ -87,7 +87,7 @@ async function uploadToDbbyte(file, name) {
   const baseUrl = (process.env.DBBYTE_API_URL ?? "https://api.dbbyte.com").replace(/\/+$/, "");
   const bytes = readFileSync(file);
   const form = new FormData();
-  form.append("file", new Blob([bytes], { type: "application/octet-stream" }), name);
+  form.append("file", new Blob([bytes], { type: "application/zip" }), name);
   const response = await fetch(`${baseUrl}/storage/${encodeURIComponent(bucket)}/upload?overwrite=true`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}` },

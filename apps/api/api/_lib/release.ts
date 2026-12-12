@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
-export const APK_MIME = "application/octet-stream";
+export const APK_MIME = "application/zip";
 export const MAX_APK_BYTES = 100 * 1024 * 1024; // DBbyte upload limit
 
 export const publishSchema = z
