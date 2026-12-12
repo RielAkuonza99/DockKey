@@ -10,6 +10,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getAuth } from "../_lib/auth.js";
 import { ConfigError } from "../_lib/config.js";
+import { applyCors, setSecurityHeaders } from "../_lib/http.js";
 
 function targetUrl(req: VercelRequest): string {
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
@@ -51,6 +52,9 @@ async function sendWebResponse(res: VercelResponse, response: Response) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  setSecurityHeaders(res);
+  applyCors(req, res);
+  if (req.method === "OPTIONS") return res.status(204).end();
   try {
     const auth = getAuth();
     const response = await auth.handler(await toWebRequest(req));
