@@ -1,10 +1,9 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   BookOpen,
   CreditCard,
-  DownloadCloud,
+  Download,
   Heart,
-  History,
   Info,
   MessageSquare,
   Palette,
@@ -17,8 +16,8 @@ import { Card } from "../../components/ui/Card";
 import { ListRow } from "../../components/ui/ListRow";
 import { SectionLabel } from "../../components/ui/SectionLabel";
 import { LogoHeader } from "../../components/navigation/LogoHeader";
+import { ProfileCard } from "../../components/account/ProfileCard";
 import { useThemeStore } from "../../theme/theme-store";
-import { useHistoryStore } from "../../features/history/history-store";
 import { formatAppVersion } from "../../lib/app-version";
 
 const modeLabel = { light: "Terang", dark: "Gelap", system: "Ikuti sistem" } as const;
@@ -49,7 +48,6 @@ function RowGroup({ label, rows, onPress }: { label: string; rows: Row[]; onPres
 export default function SettingsScreen() {
   const router = useRouter();
   const mode = useThemeStore((state) => state.mode);
-  const historyCount = useHistoryStore((state) => state.items.length);
 
   const go = (href: string) => router.push(href as never);
 
@@ -74,22 +72,7 @@ export default function SettingsScreen() {
     }
   ];
 
-  const history: Row[] = [
-    {
-      key: "history",
-      icon: History,
-      title: "Riwayat aktivitas",
-      subtitle: historyCount > 0 ? `${historyCount} aktivitas tersimpan` : "Belum ada aktivitas",
-      href: "/history"
-    },
-    {
-      key: "updates",
-      icon: DownloadCloud,
-      title: "Pembaruan",
-      subtitle: "Update lewat web DockKey",
-      href: "/settings/updates"
-    }
-  ];
+  const history: Row[] = [];
 
   const help: Row[] = [
     { key: "faq", icon: BookOpen, title: "FAQ", subtitle: "Pertanyaan yang sering diajukan", href: "/settings/faq" },
@@ -99,11 +82,22 @@ export default function SettingsScreen() {
   ];
 
   return (
-    <Screen header={<LogoHeader title="Settings" subtitle="Pengaturan" />}>
-      <View className="mt-2" />
+    <Screen header={<LogoHeader title="Settings" subtitle="Pengaturan" right={
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Buka riwayat aktivitas"
+        onPress={() => router.push("/history" as never)}
+        className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft"
+      >
+        <Download color="#C0432F" size={18} />
+      </Pressable>
+    } />}>
+      <View className="mt-2">
+        <ProfileCard compact />
+      </View>
       <RowGroup label="Preferensi" rows={preferences} onPress={go} />
       <RowGroup label="Akun" rows={account} onPress={go} />
-      <RowGroup label="Riwayat" rows={history} onPress={go} />
+      {history.length > 0 ? <RowGroup label="Riwayat" rows={history} onPress={go} /> : null}
       <RowGroup label="Bantuan & aplikasi" rows={help} onPress={go} />
 
       <Text className="mt-8 text-center text-[11px] font-semibold text-light-muted dark:text-dark-muted">

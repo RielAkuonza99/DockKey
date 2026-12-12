@@ -11,12 +11,14 @@ const schema = z.object({
   RATE_LIMIT_REQUESTS: z.coerce.number().int().min(1).max(100).default(5),
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
 
-  // Media providers — FastSaver (primary) + InterAPI (automatic failover).
-  // Keys are server-side only; never exposed to the mobile app.
+  // Media providers — FastSaver (primary) + InterAPI (automatic failover),
+  // APIPedia (Instagram), keys are server-side only.
   FASTSAVER_API_URL: z.string().url().default("https://api.fastsaver.io"),
   FASTSAVER_API_KEY: z.string().default(""),
   INTERAPI_API_URL: z.string().url().default("https://api.interapi.dev"),
   INTERAPI_API_KEY: z.string().default(""),
+  APIPEDIA_API: z.string().default(""),
+  APIPEDIA_API_URL: z.string().url().default("https://api.apipedia.id"),
   MEDIA_PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(5000).max(90000).default(60000),
 
   // Remove Background — Cutout Labs (primary) + useknockout (fallback).

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { ArrowDownToLine, Sparkles, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,17 +16,25 @@ export function ReleaseNotice() {
   const dismissedBuild = useReleaseStore((state) => state.dismissedBuild);
   const dismiss = useReleaseStore((state) => state.dismiss);
   const insets = useSafeAreaInsets();
+  const [opening, setOpening] = useState(false);
 
   if (!latest || !isUpdateAvailable(latest)) return null;
   if (!latest.mandatory && dismissedBuild === latest.apkBuild) return null;
 
   async function openDownload() {
+    if (opening) return;
+    setOpening(true);
     try {
       const supported = await Linking.canOpenURL(downloadPageUrl());
       if (!supported) throw new Error("Tautan tidak dapat dibuka.");
       await Linking.openURL(downloadPageUrl());
+      // Jangan tampilkan banner yang sama berulang kali setelah pengguna
+      // membuka halaman unduh.
+      if (latest && !latest.mandatory) dismiss(latest.apkBuild);
     } catch {
       notifyError("Tidak bisa membuka halaman unduh", "Periksa koneksi internet lalu coba lagi.");
+    } finally {
+      setOpening(false);
     }
   }
 

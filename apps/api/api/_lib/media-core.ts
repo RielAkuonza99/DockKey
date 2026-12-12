@@ -1,6 +1,6 @@
 /** URL allow-listing for the media endpoints. */
 
-export type MediaPlatform = "youtube" | "tiktok";
+export type MediaPlatform = "youtube" | "tiktok" | "instagram";
 
 export class MediaInputError extends Error {
   constructor(message: string) {
@@ -24,6 +24,12 @@ const TIKTOK_HOSTS = new Set([
   "m.tiktok.com",
   "vm.tiktok.com",
   "vt.tiktok.com"
+]);
+
+const INSTAGRAM_HOSTS = new Set([
+  "instagram.com",
+  "www.instagram.com",
+  "m.instagram.com"
 ]);
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
@@ -71,6 +77,11 @@ function normalizeTiktok(parsed: URL): string | null {
   return null;
 }
 
+function normalizeInstagram(parsed: URL): string | null {
+  const match = /^\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]{5,30})\/?$/.exec(parsed.pathname);
+  return match ? `https://www.instagram.com${parsed.pathname.replace(/\/+$/, "")}/` : null;
+}
+
 /**
  * Returns a canonical public URL, or throws. Only public single-post links are
  * accepted; playlists, channels, profiles, and live rooms are rejected so the
@@ -92,7 +103,13 @@ export function normalizeMediaUrl(rawUrl: string): { platform: MediaPlatform; ur
     throw new MediaInputError("Gunakan tautan video TikTok publik (bukan profil atau LIVE).");
   }
 
-  throw new MediaInputError("Hanya tautan YouTube dan TikTok yang didukung.");
+  if (INSTAGRAM_HOSTS.has(host)) {
+    const url = normalizeInstagram(parsed);
+    if (url) return { platform: "instagram", url };
+    throw new MediaInputError("Gunakan tautan Reels, video, atau post Instagram publik.");
+  }
+
+  throw new MediaInputError("Hanya tautan YouTube, TikTok, dan Instagram yang didukung.");
 }
 
 export type MediaFormat = {
@@ -131,7 +148,7 @@ export function sanitizeWorkerInfo(raw: unknown): MediaInfo {
   if (!raw || typeof raw !== "object") throw new MediaInputError("Respons layanan media tidak valid.");
   const data = raw as Record<string, unknown>;
   const platform = data.platform;
-  if (platform !== "youtube" && platform !== "tiktok") throw new MediaInputError("Platform media tidak dikenali.");
+  if (platform !== "youtube" && platform !== "tiktok" && platform !== "instagram") throw new MediaInputError("Platform media tidak dikenali.");
 
   const formatsRaw = Array.isArray(data.formats) ? data.formats : [];
   const formats: MediaFormat[] = [];

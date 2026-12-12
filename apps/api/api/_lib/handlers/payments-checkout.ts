@@ -7,6 +7,7 @@ import { getConfig } from "../config.js";
 import { errorResponse, setSecurityHeaders } from "../http.js";
 import { requireSession } from "../session.js";
 import { createCheckout } from "../doku.js";
+import { ensurePlanCatalogue } from "../plans-catalogue.js";
 
 const schema = z.object({ planCode: z.string().trim().min(1).max(40) }).strict();
 
@@ -34,6 +35,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return errorResponse(res, 400, "INVALID_REQUEST", "Pilih paket yang valid.");
+
+  await ensurePlanCatalogue(db);
 
   const [plan] = await db.select().from(plans).where(eq(plans.code, parsed.data.planCode)).limit(1);
   if (!plan || !plan.active) return errorResponse(res, 404, "PLAN_NOT_FOUND", "Paket tidak ditemukan.");

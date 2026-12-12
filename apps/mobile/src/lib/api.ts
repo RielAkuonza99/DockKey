@@ -91,7 +91,7 @@ export type VectorizeResult = { svg: string; bytes: number; mode: VectorizeMode;
 
 /** Media info returned by the DockKey service. */
 export type MediaInfo = {
-  platform: "youtube" | "tiktok";
+  platform: "youtube" | "tiktok" | "instagram";
   title: string;
   author: string;
   durationSeconds: number;
@@ -144,7 +144,7 @@ export function removeBackground(input: { image: string; filename?: string }): P
 // Account, subscription & payments
 // ---------------------------------------------------------------------------
 
-export type AccountUser = { id: string; email: string; name: string; role: string };
+export type AccountUser = { id: string; email: string; name: string; role: string; image?: string | null; createdAt?: string };
 export type Plan = {
   code: string;
   name: string;
@@ -152,6 +152,23 @@ export type Plan = {
   interval: string;
   features: string[];
   toolLimits: Record<string, number>;
+};
+export type PlanLimitKey = "activation" | "media" | "removebg" | "vectorize";
+export type UsageSnapshot = {
+  key: PlanLimitKey;
+  label: string;
+  used: number;
+  limit: number;
+  remaining: number | null;
+};
+export type Entitlement = {
+  planCode: string;
+  planName: string;
+  planStatus: string;
+  currentPeriodEnd: string | null;
+  unlimited: boolean;
+  limits: Record<PlanLimitKey, number>;
+  usage: UsageSnapshot[];
 };
 export type Payment = {
   id: string;
@@ -223,7 +240,11 @@ export function getPlans() {
 }
 
 export function getSubscription() {
-  return request<{ subscription: Subscription | null; payments: Payment[] }>("/api/v2/me/subscription");
+  return request<{ subscription: Subscription | null; payments: Payment[]; entitlement?: Entitlement }>("/api/v2/me/subscription");
+}
+
+export function getUsage() {
+  return request<Entitlement>("/api/v2/me/usage");
 }
 
 export function getMyPayments() {

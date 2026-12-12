@@ -5,6 +5,7 @@ import { applyCors, errorResponse, setSecurityHeaders } from "../http.js";
 import { enforceRateLimit } from "../rate-limit.js";
 import { VectorizerError, vectorizeImage } from "../vectorize.js";
 import { VectorizeInputError, VECTORIZE_MODES } from "../vectorize-core.js";
+import { checkDailyLimit, dailyLimitResponse, recordUsage } from "../entitlements.js";
 
 const requestSchema = z
   .object({
@@ -29,12 +30,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return errorResponse(res, 503, "VECTORIZE_MAINTENANCE", "Fitur Vector IMG/XML sedang dalam maintenance. Silakan coba lagi nanti.");
     }
 
+    const daily = await checkDailyLimit(req, "vectorize");
+    if (daily && !daily.allowed) return dailyLimitResponse(res, "vectorize", daily);
+
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) {
       return errorResponse(res, 400, "INVALID_REQUEST", "Kirim gambar PNG/JPG/WebP yang valid.");
     }
 
     const result = await vectorizeImage(parsed.data);
+    if (daily) await recordUsage(daily.user, "vectorize", daily.limit);
     return res.status(200).json({
       data: { svg: result.svg, bytes: result.bytes, mode: result.mode, format: "svg" },
       meta: { action: "vectorize", credits: result.mode === "production" ? 1 : result.mode === "preview" ? 0.2 : 0 }

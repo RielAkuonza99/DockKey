@@ -126,7 +126,7 @@ export default function UpdatesScreen() {
             title={loading ? "Memeriksa…" : "Periksa pembaruan"}
             loading={loading}
             icon={RefreshCw}
-            onPress={() => void refresh()}
+            onPress={() => void refresh({ force: true })}
           />
         </View>
       </Card>

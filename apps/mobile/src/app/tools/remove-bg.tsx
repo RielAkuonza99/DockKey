@@ -3,14 +3,14 @@ import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { File } from "expo-file-system";
-import { AlertCircle, Eraser, ImagePlus, RefreshCw, Share2, Sparkles } from "lucide-react-native";
+import { AlertCircle, Download, Eraser, ImagePlus, RefreshCw, Sparkles } from "lucide-react-native";
 import { Screen } from "../../components/ui/Screen";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { Card } from "../../components/ui/Card";
 import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import { notifyError, notifySuccess } from "../../components/feedback/dialog-store";
 import { removeBackground } from "../../lib/api";
-import { cleanupFile, formatBytes, shareFile, writeBase64File } from "../../lib/media";
+import { cleanupFile, formatBytes, saveImageToGallery, writeBase64File } from "../../lib/media";
 import { palette } from "../../theme/tokens";
 import { useThemeColors } from "../../theme/use-theme-colors";
 import type { File as ExpoFile } from "expo-file-system";
@@ -107,7 +107,7 @@ export default function RemoveBackgroundScreen() {
       setProvider(result.provider);
       setResultFile(file);
       setPhase("done");
-      notifySuccess("Latar dihapus", "Hasil PNG transparan sudah siap. Simpan lewat menu berbagi.");
+      notifySuccess("Latar dihapus", "Hasil PNG transparan sudah siap. Ketuk Simpan PNG untuk menyimpan ke galeri.");
     } catch (cause) {
       setPhase("idle");
       setError(cause instanceof Error ? cause.message : "Gambar gagal diproses.");
@@ -117,7 +117,8 @@ export default function RemoveBackgroundScreen() {
   async function save() {
     if (!resultFile) return;
     try {
-      await shareFile(resultFile, "image/png");
+      await saveImageToGallery(resultFile);
+      notifySuccess("PNG tersimpan", "Gambar transparan sudah masuk ke galeri perangkat.");
     } catch (cause) {
       notifyError("Tidak bisa menyimpan PNG", cause instanceof Error ? cause.message : "Coba lagi.");
     }
@@ -227,7 +228,7 @@ export default function RemoveBackgroundScreen() {
           </View>
           <View className="mt-4 flex-row gap-2">
             <View className="flex-1">
-              <PrimaryButton title="Simpan PNG" onPress={() => void save()} icon={Share2} />
+              <PrimaryButton title="Simpan PNG" onPress={() => void save()} icon={Download} />
             </View>
             <Pressable
               accessibilityRole="button"

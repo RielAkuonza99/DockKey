@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { asc, eq } from "drizzle-orm";
 import { getDatabase, plans } from "@dockkey/db";
 import { errorResponse, methodNotAllowed, setSecurityHeaders } from "../http.js";
+import { ensurePlanCatalogue } from "../plans-catalogue.js";
 
 /**
  * GET /api/v2/plans
@@ -13,6 +14,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const db = getDatabase();
   if (!db) return errorResponse(res, 503, "CLOUD_DISABLED", "Katalog paket belum tersedia.");
+
+  await ensurePlanCatalogue(db);
 
   const items = await db
     .select({

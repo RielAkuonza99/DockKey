@@ -85,14 +85,11 @@ export const tools: Tool[] = [
   {
     slug: "instagram",
     title: "Instagram",
-    subtitle: "Foto, video & audio publik",
+    subtitle: "Video & audio dari post publik",
     category: "media",
     icon: Instagram,
-    status: "soon",
-    href: "/tools/instagram",
-    description:
-      "Menyimpan foto, video, atau audio dari tautan Instagram publik. Sama seperti TikTok dan YouTube, akan tersedia pilihan video dan lagu, lengkap dengan opsi resolusi video serta kualitas suara. Belum tersedia karena belum ada jalur resmi tanpa bypass proteksi.",
-    planned: ["Tempel tautan postingan publik", "Pilih video atau lagu", "Atur resolusi atau kualitas suara", "Simpan ke galeri"]
+    status: "active",
+    href: "/tools/instagram"
   },
   {
     slug: "remove-bg",

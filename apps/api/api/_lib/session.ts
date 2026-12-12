@@ -37,6 +37,18 @@ export async function resolveSession(req: VercelRequest, auth: Auth = getAuth())
   };
 }
 
+/**
+ * Resolves the session for optional-auth endpoints. Missing auth configuration
+ * or an invalid token is treated as anonymous instead of failing the tool.
+ */
+export async function resolveOptionalSession(req: VercelRequest): Promise<SessionResult> {
+  try {
+    return await resolveSession(req);
+  } catch {
+    return null;
+  }
+}
+
 /** Returns the session user or writes 401 and returns null. */
 export async function requireSession(req: VercelRequest, res: VercelResponse): Promise<SessionUser | null> {
   let session: SessionResult;

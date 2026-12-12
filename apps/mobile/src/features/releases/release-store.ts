@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { fetchLatestRelease, isUpdateAvailable, type ReleaseInfo } from "./release-client";
+import { canCheckAgain, fetchLatestRelease, isUpdateAvailable, type ReleaseInfo } from "./release-client";
 
 type ReleaseState = {
   latest: ReleaseInfo | null;
@@ -23,8 +23,11 @@ export const useReleaseStore = create<ReleaseState>()(
       error: null,
       lastCheckedAt: null,
       dismissedBuild: null,
-      refresh: async () => {
+      refresh: async (options) => {
         if (get().loading) return;
+        // Cegah panggilan berulang dari tiap layar/foreground: hanya boleh
+        // memeriksa ulang setelah jeda, kecuali pengguna menekan "Periksa".
+        if (!options?.force && !canCheckAgain(get().lastCheckedAt)) return;
         set({ loading: true, error: null });
         try {
           const release = await fetchLatestRelease();
@@ -32,7 +35,8 @@ export const useReleaseStore = create<ReleaseState>()(
         } catch (error) {
           set({
             loading: false,
-            error: error instanceof Error ? error.message : "Gagal memeriksa pembaruan."
+            error: error instanceof Error ? error.message : "Gagal memeriksa pembaruan.",
+            lastCheckedAt: Date.now()
           });
         }
       },

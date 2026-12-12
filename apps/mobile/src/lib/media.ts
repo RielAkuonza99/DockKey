@@ -51,6 +51,11 @@ export async function saveVideoOrAudio(file: File): Promise<void> {
   await MediaLibrary.Asset.create(file.uri);
 }
 
+/** Saves an image (e.g. a transparent PNG) straight to the device gallery. */
+export async function saveImageToGallery(file: File): Promise<void> {
+  return saveVideoOrAudio(file);
+}
+
 export async function shareFile(file: File, mimeType: string): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error("Berbagi berkas tidak tersedia di perangkat ini.");
   await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: "Simpan atau bagikan hasil DockKey" });

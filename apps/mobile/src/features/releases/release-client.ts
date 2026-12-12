@@ -55,7 +55,8 @@ export function downloadUrl(release?: ReleaseInfo | null) {
 }
 
 export function downloadPageUrl() {
-  return `${releaseOrigin()}/#unduh`;
+  // Always send users to the public DockKey site, never the API origin.
+  return `${SITE_URL}/#unduh`;
 }
 
 /** Membaca build (versionCode) aplikasi yang terpasang. */

@@ -3,10 +3,11 @@ import { desc, eq } from "drizzle-orm";
 import { getDatabase, payments, subscriptions, plans } from "@dockkey/db";
 import { errorResponse, setSecurityHeaders } from "../http.js";
 import { requireSession } from "../session.js";
+import { getEntitlement } from "../entitlements.js";
 
 /**
  * GET /api/v2/me/subscription
- * Current subscription and recent payments for the signed-in user.
+ * Current subscription, today's entitlements and recent payments.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setSecurityHeaders(res);
@@ -41,8 +42,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     .orderBy(desc(payments.createdAt))
     .limit(10);
 
+  const entitlement = await getEntitlement(user.id);
+
   return res.status(200).json({
-    data: { subscription: subscription ?? null, payments: history },
+    data: { subscription: subscription ?? null, payments: history, entitlement },
     meta: { action: "me.subscription" }
   });
 }

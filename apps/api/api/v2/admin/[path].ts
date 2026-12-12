@@ -2,9 +2,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { applyCors, errorResponse, setSecurityHeaders, requestPath } from "../../_lib/http.js";
 import adminReleases from "../../_lib/handlers/admin-releases.js";
 import adminPayments from "../../_lib/handlers/admin-payments.js";
+import adminUsers from "../../_lib/handlers/admin-users.js";
 
 /**
  * GET /api/v2/admin/releases -> release history (admin session required)
+ * GET /api/v2/admin/users    -> user directory + daily usage
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(req, res);
@@ -15,6 +17,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const path = requestPath(req.query);
   if (path === "releases") return adminReleases(req, res);
   if (path === "payments") return adminPayments(req, res);
+  if (path === "users") return adminUsers(req, res);
   setSecurityHeaders(res);
   return errorResponse(res, 404, "NOT_FOUND", "Endpoint tidak ditemukan.");
 }

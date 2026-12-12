@@ -10,6 +10,16 @@ export type ReleaseNote = {
  */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "3.0.0",
+    title: "DockKey 3.0 Beta",
+    notes: [
+      "Instagram ditambahkan ke Downloader, lengkap dengan pilihan video dan audio.",
+      "Kuota harian per tool, dengan status langganan dan sisa pemakaian di profil.",
+      "Hapus latar kini menyimpan PNG langsung ke galeri.",
+      "Riwayat dipindah ke ikon di kanan atas; pemberitahuan pembaruan tidak lagi berulang."
+    ]
+  },
+  {
     version: "2.5.0",
     title: "Lebih banyak alat, alur lebih ringan",
     notes: [

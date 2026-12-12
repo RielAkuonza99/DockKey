@@ -1,7 +1,8 @@
 /**
  * Media provider adapter with automatic failover.
  *
- * Order: FastSaver (primary) → InterAPI (failover).
+ * Order: FastSaver (primary) → APIPedia → InterAPI (failover).
+ * Instagram uses APIPedia only.
  * A failover happens on: network error, 5xx, 402 (no credits), 429 (rate limit),
  * or provider payload that signals insufficient balance/quota.
  *
@@ -11,6 +12,7 @@
 import { ConfigError, getConfig } from "./config.js";
 import { sanitizeWorkerInfo, type MediaInfo } from "./media-core.js";
 import {
+  mapAPIPedia,
   mapFastSaverFetch,
   mapFastSaverYoutube,
   mapInterAPI,
@@ -78,6 +80,7 @@ async function providerFetch(path: string, apiKey: string, header: string, init:
 }
 
 async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
+  if (platform === "instagram") return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver tidak mendukung Instagram." };
   const key = getConfig().FASTSAVER_API_KEY;
   if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver belum dikonfigurasi." };
   const base = getConfig().FASTSAVER_API_URL.replace(/\/+$/, "");
@@ -105,6 +108,7 @@ async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: num
 }
 
 async function tryInterAPI(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
+  if (platform === "instagram") return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "InterAPI tidak mendukung Instagram." };
   const key = getConfig().INTERAPI_API_KEY;
   if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "InterAPI belum dikonfigurasi." };
   const base = getConfig().INTERAPI_API_URL.replace(/\/+$/, "");
@@ -120,21 +124,48 @@ async function tryInterAPI(platform: MediaPlatform, url: string, timeoutMs: numb
   }
 }
 
+async function tryAPIPedia(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
+  const key = getConfig().APIPEDIA_API;
+  if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "APIPedia belum dikonfigurasi." };
+  const base = getConfig().APIPEDIA_API_URL.replace(/\/+$/, "");
+  const result = await providerFetch(
+    `${base}/v1/dl/${platform}/fetch`,
+    `Bearer ${key}`,
+    "Authorization",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) },
+    timeoutMs
+  );
+  if (!result.ok) return result;
+  try {
+    const info = mapAPIPedia(result.body, platform);
+    return { ok: true, info: sanitizeWorkerInfo(info) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Respons provider tidak valid.";
+    return { ok: false, failover: true, code: "BAD_RESPONSE", message };
+  }
+}
+
 /**
  * Resolve a normalized public URL through the provider chain.
  * Throws a controlled error only when all usable providers fail.
  */
 export async function resolveWithProviders(platform: MediaPlatform, url: string): Promise<MediaInfo> {
   const config = getConfig();
-  if (!config.FASTSAVER_API_KEY && !config.INTERAPI_API_KEY) {
+  const hasInstagram = Boolean(config.APIPEDIA_API);
+  const hasLegacy = Boolean(config.FASTSAVER_API_KEY || config.INTERAPI_API_KEY);
+  if (platform === "instagram" ? !hasInstagram : !hasLegacy && !hasInstagram) {
     throw new ConfigError("Belum ada penyedia media yang dikonfigurasi di server.");
   }
 
   const timeout = config.MEDIA_PROVIDER_TIMEOUT_MS;
-  const chain: Array<{ name: string; run: () => Promise<FetchResult> }> = [
-    { name: "FastSaver", run: () => tryFastSaver(platform, url, timeout) },
-    { name: "InterAPI", run: () => tryInterAPI(platform, url, timeout) }
-  ];
+  const chain: Array<{ name: string; run: () => Promise<FetchResult> }> =
+    platform === "instagram"
+      ? [{ name: "APIPedia", run: () => tryAPIPedia(platform, url, timeout) }]
+      : [
+          { name: "FastSaver", run: () => tryFastSaver(platform, url, timeout) },
+          { name: "APIPedia", run: () => tryAPIPedia(platform, url, timeout) },
+          { name: "InterAPI", run: () => tryInterAPI(platform, url, timeout) }
+        ];
 
   const failures: string[] = [];
   for (const provider of chain) {
@@ -145,11 +176,15 @@ export async function resolveWithProviders(platform: MediaPlatform, url: string)
       throw new MediaProviderError(
         result.code === "MEDIA_NOT_FOUND" ? 404 : result.code === "PROVIDER_AUTH" ? 502 : 422,
         result.code,
-        result.message,
+        result.code === "MEDIA_NOT_FOUND"
+          ? "Konten tidak ditemukan atau sudah dihapus."
+          : "Konten tidak dapat diproses. Pastikan tautan publik dan masih tersedia.",
         provider.name
       );
     }
   }
 
-  throw new MediaProviderError(502, "ALL_PROVIDERS_FAILED", `Semua penyedia gagal. ${failures.join(" | ")}`, "chain");
+  // Detail provider hanya untuk log server, tidak pernah dikirim ke klien.
+  console.warn(`[media] semua penyedia gagal untuk ${platform}: ${failures.join(" | ")}`);
+  throw new MediaProviderError(502, "ALL_PROVIDERS_FAILED", "Konten belum bisa diambil saat ini. Coba lagi nanti.", "chain");
 }

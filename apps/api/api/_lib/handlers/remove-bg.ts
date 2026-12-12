@@ -4,6 +4,7 @@ import { ConfigError } from "../config.js";
 import { applyCors, errorResponse, setSecurityHeaders } from "../http.js";
 import { enforceRateLimit } from "../rate-limit.js";
 import { removeBackground, RemoveBgInputError, RemoveBgProviderError } from "../removebg.js";
+import { checkDailyLimit, dailyLimitResponse, recordUsage } from "../entitlements.js";
 
 const requestSchema = z
   .object({
@@ -23,12 +24,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (!(await enforceRateLimit(req, res, { prefix: "remove-bg", limit: 6, windowSeconds: 60 }))) return;
 
+    const daily = await checkDailyLimit(req, "removebg");
+    if (daily && !daily.allowed) return dailyLimitResponse(res, "removebg", daily);
+
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) {
       return errorResponse(res, 400, "INVALID_REQUEST", "Kirim gambar PNG/JPG/WebP yang valid.");
     }
 
     const result = await removeBackground(parsed.data);
+    if (daily) await recordUsage(daily.user, "removebg", daily.limit);
     return res.status(200).json({
       data: { image: result.image, bytes: result.bytes, format: result.format, provider: result.provider },
       meta: { action: "remove-bg" }

@@ -1,5 +1,7 @@
-import { Linking, Text, View } from "react-native";
-import { Heart } from "lucide-react-native";
+import { useEffect } from "react";
+import { Linking, Pressable, Text, View } from "react-native";
+import { Download, Heart } from "lucide-react-native";
+import { useRouter } from "expo-router";
 import { Screen } from "../../components/ui/Screen";
 import { Card } from "../../components/ui/Card";
 import { HeroCard } from "../../components/ui/HeroCard";
@@ -8,12 +10,15 @@ import { SectionLabel } from "../../components/ui/SectionLabel";
 import { PressableScale } from "../../components/ui/PressableScale";
 import { LogoHeader } from "../../components/navigation/LogoHeader";
 import { RillkuLogo } from "../../components/branding/Logo";
+import { ProfileCard } from "../../components/account/ProfileCard";
 import { notifyError } from "../../components/feedback/dialog-store";
 import { palette } from "../../theme/tokens";
 import { tools, type Tool } from "../../features/tools/catalog";
 import { useToolLaunch } from "../../features/tools/use-tool-launch";
 import { useToolUsageStore } from "../../features/usage/tool-usage-store";
 import { isPersonalPick, selectFeaturedTool } from "../../features/usage/select-featured-tool";
+import { useAccountStore } from "../../features/account/account-store";
+import { useEntitlementStore } from "../../features/account/entitlement-store";
 
 const DONATE_URL = "https://teer.id/riel_akuonza";
 
@@ -21,7 +26,8 @@ const DONATE_URL = "https://teer.id/riel_akuonza";
 const gridTone: Record<string, GridTone> = {
   "am-generator": "dark",
   tiktok: "coral",
-  youtube: "light"
+  youtube: "light",
+  instagram: "light"
 };
 
 function rows<T>(items: T[]): T[][] {
@@ -31,9 +37,16 @@ function rows<T>(items: T[]): T[][] {
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
   const launch = useToolLaunch();
   const counts = useToolUsageStore((state) => state.counts);
   const lastUsedAt = useToolUsageStore((state) => state.lastUsedAt);
+  const user = useAccountStore((state) => state.user);
+  const refreshEntitlement = useEntitlementStore((state) => state.refresh);
+
+  useEffect(() => {
+    if (user) void refreshEntitlement();
+  }, [user, refreshEntitlement]);
 
   const featured = selectFeaturedTool(counts, lastUsedAt);
   const personal = isPersonalPick(featured, counts);
@@ -50,7 +63,16 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen header={<LogoHeader title="DockKey" subtitle="by RillKU" />}>
+    <Screen header={<LogoHeader title="DockKey" subtitle="by RillKU" right={
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Buka riwayat aktivitas"
+        onPress={() => router.push("/history" as never)}
+        className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft"
+      >
+        <Download color={palette.coral} size={18} />
+      </Pressable>
+    } />}>
       <Text className="mt-2 text-[30px] font-extrabold leading-[36px] text-brand-burgundy dark:text-dark-text">
         Tool kecil,{"\n"}kerja lebih ringan.
       </Text>
@@ -94,6 +116,11 @@ export default function HomeScreen() {
           </View>
         </Card>
       </PressableScale>
+
+      <View className="mt-6">
+        <SectionLabel>Profil</SectionLabel>
+        <ProfileCard />
+      </View>
 
       <View className="mt-8 items-center">
         <RillkuLogo width={96} />

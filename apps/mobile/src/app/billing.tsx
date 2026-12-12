@@ -7,7 +7,7 @@ import { AppHeader } from "../components/ui/AppHeader";
 import { PrimaryButton } from "../components/ui/PrimaryButton";
 import { notifyError } from "../components/feedback/dialog-store";
 import { useAccountStore } from "../features/account/account-store";
-import { createCheckout, getMyPayments, getPlans, getSubscription, type Payment, type Plan, type Subscription } from "../lib/api";
+import { createCheckout, getMyPayments, getPlans, getSubscription, type Entitlement, type Payment, type Plan, type Subscription } from "../lib/api";
 import { palette } from "../theme/tokens";
 
 const statusLabel: Record<string, string> = {
@@ -20,6 +20,16 @@ const statusLabel: Record<string, string> = {
 
 function rupiah(value: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
+}
+
+function intervalLabel(interval: string) {
+  if (interval === "week") return "minggu";
+  if (interval === "month") return "bulan";
+  return interval;
+}
+
+function limitLabel(limit: number) {
+  return limit < 0 ? "∞" : String(limit);
 }
 
 function formatDate(value: string | null | undefined) {
@@ -142,6 +152,7 @@ export default function BillingScreen() {
 
   const [plans, setPlans] = useState<Plan[]>([]);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyPlan, setBusyPlan] = useState("");
@@ -160,6 +171,7 @@ export default function BillingScreen() {
   useEffect(() => {
     if (!user) {
       setSubscription(null);
+      setEntitlement(null);
       setPayments([]);
       return;
     }
@@ -169,6 +181,7 @@ export default function BillingScreen() {
       .then(([subscriptionData, paymentsData]) => {
         if (!active) return;
         setSubscription(subscriptionData.subscription);
+        setEntitlement(subscriptionData.entitlement ?? null);
         setPayments(paymentsData?.items ?? subscriptionData.payments ?? []);
       })
       .catch((err) => {
@@ -237,9 +250,32 @@ export default function BillingScreen() {
             <Text className="text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Akun</Text>
             <Text className="mt-1 text-[15px] font-extrabold text-light-text dark:text-dark-text">{user.email}</Text>
             <Text className="mt-1 text-xs text-light-muted dark:text-dark-muted">
-              Status: {subscription ? `${subscription.planName} · ${statusLabel[subscription.status] ?? subscription.status}` : "Belum berlangganan"}
+              Status: {subscription ? `${subscription.planName} · ${statusLabel[subscription.status] ?? subscription.status}` : "Free · belum berlangganan"}
             </Text>
           </Card>
+
+          {entitlement ? (
+            <Card className="mt-3">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">
+                  Kuota harian · {entitlement.planName}
+                </Text>
+                {entitlement.unlimited ? (
+                  <Text className="text-[10px] font-extrabold text-brand-coral">Tanpa batas</Text>
+                ) : null}
+              </View>
+              <View className="mt-2 gap-2">
+                {entitlement.usage.map((item) => (
+                  <View key={item.key} className="flex-row items-center justify-between">
+                    <Text className="text-xs text-light-muted dark:text-dark-muted">{item.label}</Text>
+                    <Text className="text-xs font-bold text-light-text dark:text-dark-text">
+                      {item.used}/{limitLabel(item.limit)} hari ini
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </Card>
+          ) : null}
 
           {notice ? (
             <View className="mt-4 rounded-control bg-brand-coralSoft p-3">
@@ -259,7 +295,7 @@ export default function BillingScreen() {
                       <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">{plan.name}</Text>
                       <Text className="mt-1 text-xl font-extrabold text-brand-coral">
                         {free ? "Gratis" : rupiah(plan.priceIdr)}
-                        {!free ? <Text className="text-xs font-bold text-light-muted dark:text-dark-muted">/{plan.interval === "month" ? "bulan" : plan.interval}</Text> : null}
+                        {!free ? <Text className="text-xs font-bold text-light-muted dark:text-dark-muted">/{intervalLabel(plan.interval)}</Text> : null}
                       </Text>
                     </View>
                     {active ? (
@@ -276,6 +312,19 @@ export default function BillingScreen() {
                       </View>
                     ))}
                   </View>
+                  {plan.toolLimits ? (
+                    <Text className="mt-2 text-[10px] leading-4 text-light-muted dark:text-dark-muted">
+                      Harian:{" "}
+                      {[
+                        ["activation", "aktivasi"],
+                        ["media", "downloader"],
+                        ["removebg", "hapus latar"],
+                        ["vectorize", "vektor"]
+                      ]
+                        .map(([key, label]) => `${limitLabel(plan.toolLimits[key] ?? 0)} ${label}`)
+                        .join(" · ")}
+                    </Text>
+                  ) : null}
                   <PrimaryButton
                     title={active ? "Paket aktif" : free ? "Termasuk" : "Pilih paket"}
                     icon={CreditCard}

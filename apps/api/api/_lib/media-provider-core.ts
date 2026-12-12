@@ -15,7 +15,7 @@
 
 import type { MediaInfo, MediaFormat } from "./media-core.js";
 
-export type MediaPlatform = "youtube" | "tiktok";
+export type MediaPlatform = "youtube" | "tiktok" | "instagram";
 
 export class ProviderResponseError extends Error {
   constructor(message: string) {
@@ -132,6 +132,51 @@ export function mapInterAPI(raw: unknown, platform: MediaPlatform): MediaInfo {
     author: (str(r.author) || "Tidak diketahui").slice(0, 120),
     durationSeconds: Math.round((num(r.duration_sec) ?? 0)),
     thumbnail: https(r.thumbnail),
+    formats: formats.slice(0, 12)
+  };
+}
+
+/** APIPedia: media downloader (POST /v1/dl/:platform/fetch). */
+export function mapAPIPedia(raw: unknown, fallbackPlatform: MediaPlatform): MediaInfo {
+  const r = record(raw);
+  if (r.is_success === false) {
+    throw new ProviderResponseError("Konten belum bisa diambil saat ini. Coba lagi nanti.");
+  }
+  const data = record(r.data);
+  const platformValue = str(data.platform);
+  const platform: MediaPlatform =
+    platformValue === "youtube" || platformValue === "tiktok" || platformValue === "instagram"
+      ? platformValue
+      : fallbackPlatform;
+  const formats: MediaFormat[] = [];
+  const source = Array.isArray(data.formats) ? data.formats : [];
+  for (const item of source) {
+    const format = record(item);
+    const url = https(format.url);
+    if (!url) continue;
+    const hasVideo = format.has_video === true;
+    const hasAudio = format.has_audio === true;
+    const kind = hasVideo ? "video" : hasAudio ? "audio" : null;
+    if (!kind) continue;
+    const height = num(format.height);
+    addFormat(formats, {
+      id: str(format.format_id) || `${kind}-${formats.length + 1}`,
+      kind,
+      label: str(format.quality_label) || (height ? `${height}p` : kind === "audio" ? "Audio" : "Video"),
+      ext: str(format.ext) || (kind === "audio" ? "m4a" : "mp4"),
+      height,
+      sizeBytes: num(format.filesize_bytes),
+      url
+    });
+  }
+  if (formats.length === 0) throw new ProviderResponseError("Tidak ada format unduhan yang tersedia untuk konten ini.");
+
+  return {
+    platform,
+    title: (str(data.title) || str(data.id) || "Video").slice(0, 200),
+    author: (str(data.uploader) || "Tidak diketahui").slice(0, 120),
+    durationSeconds: num(data.duration_seconds) ?? 0,
+    thumbnail: https(data.thumbnail),
     formats: formats.slice(0, 12)
   };
 }
