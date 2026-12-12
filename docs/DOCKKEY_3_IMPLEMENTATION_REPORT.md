@@ -183,3 +183,14 @@ Nilai secret tidak ditampilkan di laporan ini.
 2. Setelah DOKU aktif: isi kredensial, uji checkout sandbox → produksi, lalu aktifkan per-user quota.
 3. Integrasi APIPedia/FastSaver (media), iLoveAPI (image/document), Music Module setelah endpoint resmi tersedia.
 4. Untuk iOS: butuh Apple Developer Program + credentials EAS; konfigurasi `ios.bundleIdentifier` sudah ada (`com.dockkey.app`).
+
+---
+
+## 11. Status rilis 3.0 Beta (build 24)
+
+- **APK terbit:** `DockKey-v3.0.0-build24.apk`, 50,14 MB, `versionCode 24`, SHA-256 `02fff97fe71e03489e9d040b6c6896f27d8780ff545e85907e6ff771fe134f90`, unduh lewat `https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build24.apk` dan tombol di `https://www.dockkey.web.id/#unduh`.
+- **Katalog paket aktif:** Free (Rp0), Premium (Rp5.000/minggu), Member Sultan (Rp35.000/bulan), Donatur Sultan (Rp50.000/bulan, tanpa batas). Katalog di-upsert otomatis saat pertama dipakai, jadi basis data baru tidak perlu SQL manual.
+- **Kuota harian:** `activation`, `media`, `removebg`, `vectorize`; dihitung per pengguna per hari (UTC), gagal di penyedia tidak memotong kuota, dan batas habis dibalas `429 DAILY_LIMIT` dengan pesan "Coba lagi besok".
+- **Media:** urutan penyedia FastSaver → APIPedia → InterAPI. Instagram dilayani APIPedia; saat ini APIPedia membatasi akses tanpa login (`Instagram is currently restricting logged-out access from our server`), sehingga sebagian post Instagram gagal dengan pesan ramah "Konten belum bisa diambil saat ini."
+- **Web:** halaman langganan publik dihapus (redirect 308 ke beranda), `support.dockkey.web.id` dialihkan 308 ke `www.dockkey.web.id`, dashboard admin tetap di `https://www.dockkey.web.id/admin` dengan tab rilis, pembayaran, dan pengguna/penggunaan hari ini.
+- **Belum selesai (butuh kredensial):** DOKU (checkout/pembayaran, saat ini 503), Google Sign-In (perlu client secret + Android OAuth client/SHA-1 + redirect), iLoveAPI (kompresi dokumen), iOS (Apple Developer Program).
