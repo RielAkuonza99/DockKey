@@ -6,6 +6,12 @@
     "api/v1/[...path].ts": {
       "maxDuration": 300
     },
+    "api/v1/admin/[path].ts": {
+      "maxDuration": 30
+    },
+    "api/v1/media/[path].ts": {
+      "maxDuration": 300
+    },
     "api/auth/[...all].ts": {
       "maxDuration": 30
     },
