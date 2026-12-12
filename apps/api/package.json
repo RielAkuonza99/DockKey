@@ -16,7 +16,7 @@
     "@upstash/ratelimit": "^2.0.5",
     "@upstash/redis": "^1.35.3",
     "better-auth": "1.7.30",
-    "drizzle-orm": "^0.44.0",
+    "drizzle-orm": "0.45.4",
     "nodemailer": "7.0.13",
     "zod": "^4.1.0"
   },

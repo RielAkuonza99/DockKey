@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
-    "drizzle-orm": "^0.44.0"
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
