@@ -1,24 +1,28 @@
-name: Release APK to DockWeb
+name: Release APK
 
-# Manual release pipeline: EAS production build -> validate APK -> sync the
-# artifact and release metadata into the DockWeb repository.
+# Pipeline: push (tag/manual) -> EAS build -> validate -> upload to DBbyte ->
+# register metadata in the DockKey backend -> publish -> DockWeb shows it.
 #
 # Required repository configuration:
-#   secrets.EXPO_TOKEN     Expo/EAS access token
-#   secrets.DOCKWEB_TOKEN  GitHub token with write access to RielAkuonza99/DockWeb
-#   vars.API_BASE_URL      HTTPS origin of the DockKey API (health gate)
+#   secrets.EXPO_TOKEN             Expo/EAS access token
+#   secrets.DBBYTE_API_KEY         DBbyte API key (write+read on the APK bucket)
+#   secrets.RELEASE_PUBLISH_TOKEN  Bearer token for POST /api/v2/releases
+#   vars.API_BASE_URL              https://dockkeybackend.vercel.app
+#   vars.DBBYTE_BUCKET            (optional) bucket slug, default "dockkey"
 on:
   workflow_dispatch:
     inputs:
       notes:
-        description: Release notes shown on DockWeb
+        description: Release notes shown in the app and on DockWeb
         required: true
         default: Pembaruan DockKey.
-      profile:
-        description: EAS build profile
-        type: choice
-        options: [production]
-        default: production
+      mandatory:
+        description: Force the update (cannot be dismissed)
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "release-v*"
 
 permissions:
   contents: read
@@ -29,6 +33,7 @@ jobs:
     timeout-minutes: 120
     env:
       API_BASE_URL: ${{ vars.API_BASE_URL }}
+      DBBYTE_BUCKET: ${{ vars.DBBYTE_BUCKET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,12 +45,14 @@ jobs:
       - name: Validate prerequisites
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          DOCKWEB_TOKEN: ${{ secrets.DOCKWEB_TOKEN }}
+          DBBYTE_API_KEY: ${{ secrets.DBBYTE_API_KEY }}
+          RELEASE_PUBLISH_TOKEN: ${{ secrets.RELEASE_PUBLISH_TOKEN }}
         run: |
           set -euo pipefail
           test -f package-lock.json || { echo "::error::package-lock.json missing"; exit 1; }
           [ -n "$EXPO_TOKEN" ] || { echo "::error::EXPO_TOKEN secret is not set"; exit 1; }
-          [ -n "$DOCKWEB_TOKEN" ] || { echo "::error::DOCKWEB_TOKEN secret is not set"; exit 1; }
+          [ -n "$DBBYTE_API_KEY" ] || { echo "::error::DBBYTE_API_KEY secret is not set"; exit 1; }
+          [ -n "$RELEASE_PUBLISH_TOKEN" ] || { echo "::error::RELEASE_PUBLISH_TOKEN secret is not set"; exit 1; }
           [ -n "$API_BASE_URL" ] || { echo "::error::API_BASE_URL repository variable is not set"; exit 1; }
           case "$API_BASE_URL" in https://*) ;; *) echo "::error::API_BASE_URL must be https"; exit 1;; esac
 
@@ -55,7 +62,8 @@ jobs:
           body=$(curl --fail --silent --show-error --max-time 20 "${API_BASE_URL%/}/api/v1/health")
           echo "$body" | node -e "
             const d=JSON.parse(require('fs').readFileSync(0,'utf8')).data;
-            if(d?.status!=='ok'||!d.configured?.provider||!d.configured?.rateLimit){console.error('Backend not ready:',JSON.stringify(d));process.exit(1)}
+            if(d?.status!=='ok'){console.error('Backend unhealthy:',JSON.stringify(d));process.exit(1)}
+            if(!d.configured?.database||!d.configured?.storage){console.error('Backend missing database/storage:',JSON.stringify(d.configured));process.exit(1)}
             console.log('Backend healthy, mode:',d.mode)"
 
       - uses: expo/expo-github-action@v8
@@ -71,7 +79,7 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          eas build --platform android --profile "${{ inputs.profile }}" --non-interactive --json > "$RUNNER_TEMP/build.json"
+          eas build --platform android --profile production --non-interactive --json > "$RUNNER_TEMP/build.json"
           node -e "
             const fs=require('fs');
             const raw=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/build.json','utf8'));
@@ -90,25 +98,17 @@ jobs:
           curl --fail --silent --show-error --location --max-time 600 "$url" -o "$RUNNER_TEMP/dockkey.apk"
           ls -la "$RUNNER_TEMP/dockkey.apk"
 
-      - name: Clone DockWeb
+      - name: Publish release (upload -> metadata -> verify)
         env:
-          DOCKWEB_TOKEN: ${{ secrets.DOCKWEB_TOKEN }}
-        run: |
-          set -euo pipefail
-          git clone --depth 1 "https://x-access-token:${DOCKWEB_TOKEN}@github.com/RielAkuonza99/DockWeb.git" "$RUNNER_TEMP/DockWeb"
-
-      - name: Sync APK and release metadata
+          DBBYTE_API_KEY: ${{ secrets.DBBYTE_API_KEY }}
+          RELEASE_PUBLISH_TOKEN: ${{ secrets.RELEASE_PUBLISH_TOKEN }}
         run: |
           set -euo pipefail
           version=$(node -e "console.log(require('./apps/mobile/app.json').expo.version)")
           build=$(cat "$RUNNER_TEMP/build-number.txt")
-          git -C "$RUNNER_TEMP/DockWeb" config user.name "github-actions[bot]"
-          git -C "$RUNNER_TEMP/DockWeb" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node scripts/release.mjs \
             --apk "$RUNNER_TEMP/dockkey.apk" \
             --version "$version" \
-            --apk-version "$version" \
             --build "$build" \
-            --notes "${{ inputs.notes }}" \
-            --dockweb "$RUNNER_TEMP/DockWeb" \
-            --push
+            --notes "${{ inputs.notes || 'Pembaruan DockKey.' }}" \
+            ${{ inputs.mandatory && '--mandatory' || '' }}

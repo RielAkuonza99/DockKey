@@ -1,0 +1,106 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft, LogOut, Package, RefreshCw, ShieldCheck } from "lucide-react";
+import { api } from "../utils/api";
+
+function formatDate(value) {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+  } catch {
+    return value;
+  }
+}
+
+/**
+ * Admin dashboard: account summary and release history.
+ * Access is enforced by the backend (`/api/v2/admin/*` requires admin role and
+ * an allow-listed email); this page only renders what the API returns.
+ */
+export default function AdminDashboard({ user, onSignedOut }) {
+  const [state, setState] = useState({ loading: true, error: "", items: [] });
+
+  async function load() {
+    setState((current) => ({ ...current, loading: true, error: "" }));
+    try {
+      const body = await api.releases();
+      setState({ loading: false, error: "", items: body?.data?.items ?? [] });
+    } catch (error) {
+      setState({ loading: false, error: error.message, items: [] });
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function signOut() {
+    try {
+      await api.signOut();
+    } finally {
+      onSignedOut();
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-ink text-paper">
+      <header className="border-b border-paper/10">
+        <div className="container-x flex h-16 items-center justify-between">
+          <a href="#beranda" className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/50 transition-colors hover:text-paper">
+            <ArrowLeft className="h-3.5 w-3.5" /> DockKey
+          </a>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-[12px] text-paper/50 sm:inline">{user?.email}</span>
+            <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-2 text-[12px] font-semibold hover:border-paper/40">
+              <LogOut className="h-3.5 w-3.5" /> Keluar
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="container-x py-10">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-coral/15 text-coral">
+            <ShieldCheck className="h-5 w-5" />
+          </span>
+          <div>
+            <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em]">Dashboard admin</h1>
+            <p className="text-[13px] text-paper/50">Kelola rilis DockKey.</p>
+          </div>
+        </div>
+
+        <section className="mt-8 rounded-[24px] border border-paper/10 bg-paper/[0.04]">
+          <div className="flex items-center justify-between border-b border-paper/10 px-5 py-4">
+            <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
+              <Package className="h-4 w-4 text-coral" /> Riwayat rilis
+            </h2>
+            <button type="button" onClick={load} disabled={state.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
+              <RefreshCw className={`h-3 w-3 ${state.loading ? "animate-spin" : ""}`} /> Muat ulang
+            </button>
+          </div>
+          {state.error ? (
+            <p className="px-5 py-6 text-[13px] text-red-300">{state.error}</p>
+          ) : state.loading ? (
+            <p className="px-5 py-6 text-[13px] text-paper/50">Memuat…</p>
+          ) : state.items.length === 0 ? (
+            <p className="px-5 py-6 text-[13px] text-paper/50">Belum ada rilis.</p>
+          ) : (
+            <ul className="divide-y divide-paper/10">
+              {state.items.map((item) => (
+                <li key={item.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-display text-[14px] font-bold">
+                      v{item.version} <span className="text-paper/40">· build {item.build}</span>
+                      {item.mandatory && <span className="ml-2 rounded-full bg-coral/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-coral">Wajib</span>}
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-paper/45">{item.fileName} · {(item.bytes / 1_000_000).toFixed(2)} MB · {formatDate(item.publishedAt)}</p>
+                  </div>
+                  <code className="truncate font-mono text-[10px] text-paper/30">{item.sha256.slice(0, 16)}…</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}

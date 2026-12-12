@@ -1,0 +1,36 @@
+{
+  "name": "DockKey",
+  "short_name": "DockKey",
+  "description": "Aplikasi Android multi-tools dari RillKU: AM Generator, unduhan YouTube/TikTok, dan konversi gambar ke SVG.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF3E4",
+  "theme_color": "#4E0D16",
+  "categories": ["utilities", "productivity"],
+  "related_applications": [
+    { "platform": "play", "id": "com.dockkey.app" }
+  ],
+  "prefer_related_applications": true,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

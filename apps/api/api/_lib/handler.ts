@@ -7,6 +7,20 @@ import { callAmApi, ProviderError } from "./provider.js";
 
 const requestSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), magicLink: z.string().trim().url().optional() }).strict();
 
+/**
+ * Reads the exact request body. Vercel parses JSON bodies by default, in which
+ * case `req.body` is already an object and is re-serialized; secrets are never
+ * echoed back, so only the shape can differ from the original bytes.
+ */
+export async function readRawBody(req: VercelRequest): Promise<string> {
+  if (typeof req.body === "string") return req.body;
+  if (Buffer.isBuffer(req.body)) return req.body.toString("utf8");
+  if (req.body !== undefined && req.body !== null) return JSON.stringify(req.body);
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 export async function generatorHandler(req: VercelRequest, res: VercelResponse, action: "send" | "verify") {
   setSecurityHeaders(res);
   applyCors(req, res);

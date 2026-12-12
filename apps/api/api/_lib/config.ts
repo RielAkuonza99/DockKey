@@ -27,6 +27,30 @@ const schema = z.object({
   REMOVEBG_MAX_IMAGE_BYTES: z.coerce.number().int().min(65536).max(10_000_000).default(3_000_000),
   REMOVEBG_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(60000),
 
+  // Auth (Better Auth) + admin email OTP (Resend).
+  BETTER_AUTH_SECRET: z.string().default(""),
+  BETTER_AUTH_URL: z.string().default(""),
+  DOCKKEY_APP_ORIGIN: z.string().default(""),
+  ADMIN_EMAILS: z.string().default("rielakuonza3@gmail.com"),
+  RESEND_API_KEY: z.string().default(""),
+  RESEND_FROM: z.string().default(""),
+  OTP_EXPIRES_SECONDS: z.coerce.number().int().min(60).max(1800).default(300),
+  OTP_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+  OTP_COOLDOWN_SECONDS: z.coerce.number().int().min(10).max(600).default(60),
+
+  // APK hosting (DBbyte object storage). Keys are server-side only.
+  DBBYTE_API_KEY: z.string().default(""),
+  DBBYTE_API_URL: z.string().url().default("https://api.dbbyte.com"),
+  DBBYTE_BUCKET: z.string().default("dockkey"),
+  DBBYTE_PUBLIC_BASE_URL: z.string().default(""),
+  RELEASE_PUBLISH_TOKEN: z.string().default(""),
+
+  // Payments (DOKU). Values are filled once the merchant registration is active.
+  DOKU_CLIENT_ID: z.string().default(""),
+  DOKU_SECRET_KEY: z.string().default(""),
+  DOKU_BASE_URL: z.string().url().default("https://api.doku.com"),
+  DOKU_IS_PRODUCTION: z.enum(["true", "false"]).default("true"),
+
   // Vectorizer.AI
   VECTORIZER_API_ID: z.string().default(""),
   VECTORIZER_API_SECRET: z.string().default(""),

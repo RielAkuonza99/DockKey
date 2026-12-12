@@ -1,0 +1,14 @@
+{
+  "catalogVersion": "2.5.0",
+  "apkVersion": "2.5.0",
+  "apkBuild": 19,
+  "apkFile": "DockKey-v2.5.0.apk",
+  "apkSize": "51,70 MB",
+  "apkBytes": 51700725,
+  "sha256": "a715d0effe3072f24c8308806c4b56972a03a591a73a8fe7ca950c9d5bf96ea4",
+  "publishedAt": "2026-12-10T14:15:56.616Z",
+  "minSdk": 24,
+  "targetSdk": 35,
+  "mandatory": false,
+  "notes": "Phase 0 3.0: pin SDK/izin Android, minify release, config rilis otomatis."
+}

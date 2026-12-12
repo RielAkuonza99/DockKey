@@ -1,11 +1,11 @@
 import { getAppVersion } from "../../lib/app-version";
 
 /**
- * Release metadata sekarang berasal dari situs resmi DockWeb
- * (`/releases.json`), bukan dari EAS OTA. Endpoint ini sudah ada dan
- * dihasilkan oleh `scripts/release.mjs`.
+ * Release metadata berasal dari backend DockKey (`/api/v2/releases/latest`),
+ * yang meneruskan URL unduhan APK resmi (DBbyte/CDN atau proxy backend).
+ * `EXPO_PUBLIC_RELEASE_URL` bisa menimpa alamat untuk pengujian.
  */
-const DEFAULT_MANIFEST_URL = "https://www.dockkey.web.id/releases.json";
+const DEFAULT_MANIFEST_URL = "https://dockkeybackend.vercel.app/api/v2/releases/latest";
 export const MANIFEST_URL = process.env.EXPO_PUBLIC_RELEASE_URL?.trim() || DEFAULT_MANIFEST_URL;
 export const SITE_URL = "https://www.dockkey.web.id";
 
@@ -25,6 +25,7 @@ export type ReleaseInfo = {
   targetSdk?: number;
   notes?: string;
   mandatory: boolean;
+  url?: string;
 };
 
 export class ReleaseError extends Error {
@@ -47,7 +48,9 @@ export function releaseOrigin() {
   }
 }
 
-export function downloadUrl() {
+export function downloadUrl(release?: ReleaseInfo | null) {
+  // Prefer the URL published by the backend; fall back to the DockWeb asset.
+  if (release?.url && isHttps(release.url)) return release.url;
   return `${releaseOrigin()}/assets/source/dockkey.apk`;
 }
 
@@ -106,7 +109,8 @@ export async function fetchLatestRelease(signal?: AbortSignal): Promise<ReleaseI
       minSdk: raw.minSdk,
       targetSdk: raw.targetSdk,
       notes: raw.notes,
-      mandatory: raw.mandatory === true
+      mandatory: raw.mandatory === true,
+      url: typeof raw.url === "string" ? raw.url : undefined
     };
   } catch (error) {
     if (error instanceof ReleaseError) throw error;

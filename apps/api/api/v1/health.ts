@@ -12,7 +12,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     data: {
       status: "ok",
       service: "dockkey-api",
-      version: "2.5.0",
+      version: "3.0.0-beta",
       mode: env.APP_MODE === "central" ? "central" : "selfhost",
       configured: {
         provider: Boolean(env.AM_API_KEY),
@@ -20,7 +20,12 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
         fastsaver: Boolean(env.FASTSAVER_API_KEY),
         interapi: Boolean(env.INTERAPI_API_KEY),
         removebg: Boolean(env.CUOUTLABS_API || env.USEKNOCKOUT_API),
-        vectorizer: Boolean(env.VECTORIZER_API_ID && env.VECTORIZER_API_SECRET)
+        vectorizer: Boolean(env.VECTORIZER_API_ID && env.VECTORIZER_API_SECRET),
+        database: Boolean(env.DATABASE_URL),
+        auth: Boolean(env.BETTER_AUTH_SECRET && env.DATABASE_URL),
+        emailOtp: Boolean(env.RESEND_API_KEY),
+        storage: Boolean(env.DBBYTE_API_KEY),
+        payments: Boolean(env.DOKU_CLIENT_ID && env.DOKU_SECRET_KEY)
       }
     }
   });

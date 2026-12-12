@@ -1,0 +1,83 @@
+import release from "../../release.json";
+
+// `import.meta.env` is the only env object Vite exposes to browser code.
+// `process.env` is undefined in the bundle, which previously made every
+// runtime override silently fall back to hardcoded values.
+const env = import.meta.env;
+
+export const SITE = {
+  name: "DockKey",
+  brand: "RillKU",
+  developer: "Riel Akuonza",
+  // Release metadata comes from release.json (updated by scripts/release.mjs)
+  // and can still be overridden at build time through VITE_APP_* variables.
+  version: env.VITE_APP_VERSION ?? release.catalogVersion,
+  apkVersion: env.VITE_APP_APK_VERSION ?? release.apkVersion,
+  apkBuild: String(env.VITE_APP_APK_BUILD ?? release.apkBuild),
+  apkFile: env.VITE_APP_APK_FILE ?? release.apkFile,
+  apkSize: env.VITE_APP_APK_SIZE ?? release.apkSize,
+  apkBytes: Number(env.VITE_APP_APK_BYTES ?? release.apkBytes),
+  apkUrl: "/assets/source/dockkey.apk",
+  sha256: env.VITE_APP_SHA256 ?? release.sha256,
+  repo: "https://github.com/RielAkuonza99/DockKey",
+  readme: "https://github.com/RielAkuonza99/DockKey/blob/main/README.md",
+  releases: "https://github.com/RielAkuonza99/DockKey/releases",
+  releaseUrl: "https://github.com/RielAkuonza99/DockKey/releases",
+  email: "rielakuonza3@gmail.com",
+  donate: "https://teer.id/riel_akuonza",
+};
+
+export const NAV = [
+  { name: "Tools", href: "#tools" },
+  { name: "Download", href: "#unduh" },
+  { name: "Keamanan", href: "#keamanan" },
+  { name: "FAQ", href: "#faq" },
+];
+
+export const TOOLS = [
+  {
+    slug: "am-generator",
+    name: "AM Generator",
+    tagline: "Verifikasi email dan magic link",
+    status: "active",
+    href: null,
+    note: "Akses di aplikasi mobile DockKey",
+  },
+  {
+    slug: "youtube",
+    name: "YouTube",
+    tagline: "Simpan video MP4 atau audio MP3 dari tautan publik",
+    status: "active",
+    href: null,
+    note: "Fitur di aplikasi DockKey",
+  },
+  {
+    slug: "tiktok",
+    name: "TikTok",
+    tagline: "Simpan video tanpa watermark atau ekstrak audionya",
+    status: "active",
+    href: null,
+    note: "Fitur di aplikasi DockKey",
+  },
+  {
+    slug: "vectorize",
+    name: "Vector IMG → SVG",
+    tagline: "Ubah gambar raster menjadi SVG yang tetap tajam",
+    status: "maintenance",
+    href: null,
+    note: "Maintenance - akses di aplikasi",
+  },
+  {
+    slug: "instagram",
+    name: "Instagram",
+    tagline: "Menunggu jalur resmi yang sesuai ketentuan platform",
+    status: "soon",
+    href: null,
+    note: "Akan hadir di aplikasi",
+  },
+];
+
+export const RELEASES = [
+  { version: "2.5.0", label: "Katalog aktif", detail: "Tool YouTube dan TikTok, failover penyedia, UI disederhanakan, tema tersinkron" },
+  { version: SITE.apkVersion, label: "APK stabil", detail: `build ${SITE.apkBuild} · ${SITE.apkSize}` },
+];

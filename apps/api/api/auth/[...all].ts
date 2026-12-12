@@ -1,0 +1,62 @@
+/**
+ * Better Auth handler.
+ *
+ * Mounted at /api/auth/* (email OTP sign-in, session, sign-out). Vercel parses
+ * JSON bodies automatically and re-serializes them, so the handler forwards the
+ * parsed body as a fresh request instead of relying on the raw stream.
+ */
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { getAuth } from "../_lib/auth.js";
+import { ConfigError } from "../_lib/config.js";
+
+function targetUrl(req: VercelRequest): string {
+  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
+  const proto = req.headers["x-forwarded-proto"] ?? "https";
+  const path = req.url ?? "/api/auth";
+  return `${proto}://${host}${path}`;
+}
+
+async function toWebRequest(req: VercelRequest): Promise<Request> {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (Array.isArray(value)) value.forEach((item) => headers.append(key, item));
+    else if (value !== undefined) headers.set(key, value);
+  }
+  const method = req.method ?? "GET";
+  const hasBody = method !== "GET" && method !== "HEAD";
+  let body: string | undefined;
+  if (hasBody) {
+    body = typeof req.body === "string" ? req.body : req.body == null ? undefined : JSON.stringify(req.body);
+    headers.delete("content-length");
+  }
+  return new Request(targetUrl(req), { method, headers, body });
+}
+
+async function sendWebResponse(res: VercelResponse, response: Response) {
+  res.status(response.status);
+  response.headers.forEach((value, key) => {
+    if (key.toLowerCase() === "set-cookie") return;
+    res.setHeader(key, value);
+  });
+  const cookies = response.headers.getSetCookie?.() ?? [];
+  if (cookies.length) res.setHeader("Set-Cookie", cookies);
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (buffer.byteLength) res.end(buffer);
+  else res.end();
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  try {
+    const auth = getAuth();
+    const response = await auth.handler(await toWebRequest(req));
+    return sendWebResponse(res, response);
+  } catch (error) {
+    if (error instanceof ConfigError || (error instanceof Error && /DATABASE_URL|BETTER_AUTH_SECRET/.test(error.message))) {
+      return res.status(503).json({
+        error: { code: "AUTH_NOT_CONFIGURED", message: "Autentikasi belum dikonfigurasi di server." }
+      });
+    }
+    console.error("[auth] handler failed:", error instanceof Error ? error.message : error);
+    return res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Terjadi kesalahan internal." } });
+  }
+}

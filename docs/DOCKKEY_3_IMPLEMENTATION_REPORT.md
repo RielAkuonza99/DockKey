@@ -1,147 +1,169 @@
 # DockKey 3.0 — Implementation Report
 
 - **Tanggal:** 2026-12-12
-- **Commit awal sesi:** `58956ab` (Phase 1a). **HEAD saat ini:** lihat `git log -1`.
-- **Fokus sesi:** Phase 1B (Mobile Foundation) + awal Phase 1C (provider Remove Background).
+- **Backend produksi:** `https://dockkeybackend.vercel.app`
+- **Fokus sesi terakhir:** admin Email OTP, hosting APK DBbyte, API rilis, pipeline rilis, folder `web/`, integrasi DOKU.
 
 ---
 
 ## 1. Fitur selesai
 
-### Phase 1B — Mobile Foundation
-- **OTA dihapus total.** `expo-updates` dihapus dari dependency; konfigurasi `updates` +
-  `runtimeVersion` di `app.json` dan `channel` di `eas.json` dihapus. Semua file OTA
-  (update-service, use-update-checker, use-update-status, update-prompt-store, update-badge-store,
-  use-recent-update-badge, release-history-store, UpdateBanner, UpdatePrompt) dihapus.
-  Tidak ada referensi OTA tersisa di `apps/mobile`.
-- **Pembaruan lewat DockWeb.** Aplikasi membaca `https://www.dockkey.web.id/releases.json`:
-  - `features/releases/release-client.ts` (fetch + timeout 12s + pesan error ramah)
-  - `features/releases/release-store.ts` (zustand persist: `lastCheckedAt`, `dismissedBuild`)
-  - `features/releases/use-release-check.ts` (cek saat start + foreground, throttle 6 jam)
-  - `components/feedback/ReleaseNotice.tsx` (banner non-modal; `mandatory` tidak bisa ditutup)
-  - `app/settings/updates.tsx` (versi terpasang, versi terbaru, changelog, build, ukuran,
-    status wajib/opsional, tombol unduh, tombol periksa ulang)
-- **Manifest `mandatory`** ditambahkan ke `scripts/release.mjs` dan DockWeb `release.json`.
-- **Stabilitas lokal:** semua fitur inti tetap berjalan tanpa Neon; kegagalan jaringan rilis
-  ditangani senyap (tidak memblokir aplikasi).
+### Fondasi mobile (Phase 1B)
+- **OTA dihapus total** (`expo-updates`, config `updates`/`runtimeVersion`/`channel`, 9 file OTA).
+- **Pembaruan lewat backend/DockWeb**: `features/releases/*`, banner `ReleaseNotice`, halaman Pembaruan.
+- Manifest rilis sekarang dibaca dari **`GET /api/v2/releases/latest`** (fallback `EXPO_PUBLIC_RELEASE_URL`), dan URL unduhan diambil dari metadata backend (`url`), dengan fallback ke aset DockWeb.
 
-### Phase 1C — Remove Background (selesai end-to-end)
-- Backend:
-  - `api/_lib/removebg-core.ts` — decode base64, parse respons (JSON `result_b64` / biner PNG),
-    pemetaan error + keputusan failover.
-  - `api/_lib/removebg.ts` — rantai **Cutout Labs → useknockout** dengan failover terkendali.
-  - `api/v1/remove-bg.ts` — `POST`, rate limit 6/menit, batas gambar 3 MB, maxDuration 60s.
-  - `health.ts` melaporkan `removebg`.
-- Mobile:
-  - `lib/api.ts` `removeBackground()`, `lib/media.ts` `writeBase64File()`.
-  - `app/tools/remove-bg.tsx` — pilih gambar, hapus latar, preview PNG transparan, simpan via share.
-  - Katalog: tool **Hapus Latar (AI)** aktif (`/tools/remove-bg`).
+### Remove Background (Phase 1C)
+- Rantai **Cutout Labs → useknockout** dengan failover hanya pada kuota/5xx/timeout/jaringan.
+- Endpoint `POST /api/v1/remove-bg` (rate limit 6/menit, maks 3 MB) + tool mobile **Hapus Latar (AI)**.
+
+### Admin authentication (Email OTP) — `apps/api`
+- **Better Auth 1.7.30** + plugin `emailOTP`, `admin`, `bearer`, adapter Drizzle.
+- Handler `/api/auth/*` (`api/auth/[...all].ts`).
+- Endpoint `POST /api/v1/admin/otp`:
+  - hanya email di **`ADMIN_EMAILS`** (default `rielakuonza3@gmail.com`) yang menerima OTP;
+  - respons seragam untuk email lain (tidak membocorkan allow-list);
+  - rate limit per IP (3/menit) + rate limit Better Auth.
+- OTP: 6 digit, **kedaluwarsa 300 detik**, maksimal **3 percobaan**, disimpan **hashed**.
+- Email dikirim via **Resend HTTP API** (`RESEND_API_KEY`, `RESEND_FROM`); kegagalan dikembalikan sebagai error 502, bukan diklaim sukses.
+- Bootstrap role: saat user admin pertama dibuat lewat OTP, `databaseHooks.user.create` memberi role `admin`. Endpoint admin memerlukan **role admin + email allow-list**.
+- Session cookie `HttpOnly; Secure; SameSite=None` (dibutuhkan dashboard di domain DockWeb), umur 7 hari.
+- **Login Google TIDAK dipakai** untuk admin; Google OAuth hanya opsional untuk web, bukan aplikasi Android.
+
+### Hosting APK (DBbyte) — `apps/api`
+- Klien `api/_lib/storage.ts` untuk `https://api.dbbyte.com` (`Authorization: Bearer`), upload `multipart/form-data`, batas **100 MB**, overwrite eksplisit, hapus semua versi.
+- Endpoint publik unduhan **`GET /api/v2/releases/download/{file}`** mem-stream APK dari DBbyte tanpa mengekspos API key (atau memakai CDN publik bila `DBBYTE_PUBLIC_BASE_URL` diisi).
+- API key DBbyte hanya di environment server-side.
+
+### API rilis
+- `POST /api/v2/releases` — mendaftarkan metadata setelah APK ada di penyimpanan; **memverifikasi ukuran + SHA-256** objek tersimpan sebelum rilis dipublikasikan. Otorisasi: sesi admin atau `Authorization: Bearer <RELEASE_PUBLISH_TOKEN>` (CI).
+- `GET /api/v2/releases/latest` — manifest publik (kompatibel dengan klien mobile/DockWeb).
+- `GET /api/v2/admin/releases` — riwayat rilis (admin).
+
+### Pipeline rilis
+- `scripts/release.mjs`: validasi APK (ZIP/manifest/dex/SHA-256/ABI) → upload DBbyte → registrasi metadata → **verifikasi URL unduhan** (HTTP 200, ukuran, SHA) → publish.
+- `.github/workflows/release.yml`: manual atau tag `release-v*` → EAS build → validasi → upload → metadata → publish. Tidak ada metadata yang dipublikasikan sebelum upload berhasil dan URL tervalidasi.
+
+### Web (`web/`)
+- DockWeb dipindahkan ke dalam repo DockKey sebagai folder `web/`.
+- Halaman admin **`#/admin`**: login email OTP, dashboard riwayat rilis. API client memakai cookie sesi (`credentials: "include"`), tanpa secret di frontend.
+- APK tidak lagi disimpan di repo web; tombol unduh diarahkan ke aset yang dipublikasikan lewat pipeline.
+
+### Pembayaran (DOKU) — siap produksi
+- `api/_lib/doku.ts`: signature DOKU Checkout (`Digest` SHA-256 base64 + HMAC-SHA256), verifikasi notifikasi, pemetaan status.
+- `POST /api/v2/payments/checkout` (user login) → membuat checkout DOKU + catatan `pending`.
+- `POST /api/v2/payments/notify` → verifikasi signature, **idempoten** (`payment_events.eventKey` unik), update pembayaran/subscription, audit log.
+- `GET /api/v2/me/subscription` → status langganan + riwayat pembayaran.
+- Selama kredensial DOKU kosong, endpoint menjawab **503** (bukan sukses palsu). Setelah akun merchant aktif, cukup isi `DOKU_CLIENT_ID`/`DOKU_SECRET_KEY`.
 
 ---
 
 ## 2. Fitur belum selesai
-- **Music Module** — belum diimplementasikan (lihat §4, BLOCKED).
-- **Media Downloader APIPedia + FastSaver** — dokumentasi terverifikasi, integrasi belum ditulis.
-  Kode lama masih memakai FastSaver + InterAPI.
-- **Image & Document Processing (iLoveAPI)** — endpoint utama sudah diketahui, integrasi belum ditulis.
-- **HD Image Enhancer / Upscale** — ditunda sesuai instruksi.
-- **Phase 1D Authentication** — belum diimplementasikan (kredensial sudah tersedia, lihat §5).
-- **Per-user quota**, admin dashboard, DOKU — belum.
+- **Music Module** — BLOCKED (tidak ada endpoint pencarian resmi dari provider yang disetujui).
+- **Media Downloader APIPedia + FastSaver** — integrasi belum ditulis (kode lama masih memakai InterAPI).
+- **Image & Document Processing (iLoveAPI)** — integrasi belum ditulis.
+- **HD Image Enhancer / Upscale** — ditunda.
+- **Per-user quota** untuk tool AI, dan pembayaran **live** (menunggu pendaftaran DOKU).
+- **Uji end-to-end OTP** (email sungguhan) dan uji unduh APK dari DBbyte di perangkat.
 
 ---
 
 ## 3. Provider yang berhasil diintegrasikan
 | Provider | Kegunaan | Endpoint terverifikasi | Status |
 |---|---|---|---|
-| Cutout Labs (`CUOUTLABS_API`) | Remove BG (primer) | `POST https://api.cutoutlabs.com/v1.0/removebg` (`X-Api-Key`) | **Terintegrasi** |
-| useknockout (`USEKNOCKOUT_API`) | Remove BG (fallback) | `POST https://useknockout--api.modal.run/remove` (`Authorization: Bearer`) | **Terintegrasi** |
-
-Failover hanya pada 402/429/5xx/timeout/jaringan; **tidak** pada 401/403 (auth) atau 400/413/422
-(gambar tidak valid).
+| Cutout Labs (`CUOUTLABS_API`) | Remove BG primer | `POST https://api.cutoutlabs.com/v1.0/removebg` (`X-Api-Key`) | **Terintegrasi** |
+| useknockout (`USEKNOCKOUT_API`) | Remove BG fallback | `POST https://useknockout--api.modal.run/remove` (Bearer) | **Terintegrasi** |
+| DBbyte (`DBBYTE_API`) | Hosting APK | `https://api.dbbyte.com/storage/{slug}/upload` (Bearer, maks 100 MB) | **Terintegrasi** |
+| Resend (`REESEND_EMAIL`) | Email OTP | `POST https://api.resend.com/emails` | **Terintegrasi** |
+| DOKU (`DOKU_*`) | Pembayaran | Checkout HMAC-SHA256 + notifikasi | **Siap, menunggu kredensial** |
 
 ---
 
 ## 4. Provider yang belum tersedia dokumentasinya / belum selesai
 | Provider | Kegunaan | Temuan | Status |
 |---|---|---|---|
-| APIPedia (`APIPEDIA_API`) | Downloader + Remove BG | `https://api.apipedia.id/v1`; `POST /dl/{platform}/info|fetch` (youtube, instagram, tiktok, facebook, x, threads); `POST /vision/background/remove` | **Docs OK, integrasi pending** |
-| FastSaver (`FASTSEVER_API`) | Downloader | `https://api.fastsaver.io/v1`; `GET /fetch`, `GET /youtube/info`, `GET /youtube/download` (`X-Api-Key`) | **Docs OK, integrasi pending** |
-| iLoveAPI (`ILOVE_ID`/`ILOVE_TOKEN`) | Image & Document | Alur auth `public_key` + `secret_key` (api.iloveimg.com / api.ilovepdf.com) | **Belum diverifikasi detail endpoint** |
-| Music search (APIPedia/FastSaver) | Music Module | Tidak ada endpoint pencarian judul yang terverifikasi (APIPedia hanya fetch by URL; FastSaver hanya `/youtube/info` per URL) | **BLOCKED** |
+| APIPedia (`APIPEDIA_API`) | Downloader + Remove BG | `https://api.apipedia.id/v1`; `/dl/{platform}/info|fetch`; `/vision/background/remove` | Docs OK, integrasi pending |
+| FastSaver (`FASTSEVER_API`) | Downloader | `https://api.fastsaver.io/v1`; `/fetch`, `/youtube/info`, `/youtube/download` | Docs OK, integrasi pending |
+| iLoveAPI (`ILOVE_ID`/`ILOVE_TOKEN`) | Image & Document | Auth `public_key` + `secret_key` | Belum diverifikasi detail |
+| Music search | Music Module | Tidak ada endpoint pencarian resmi | **BLOCKED** |
 
-**Catatan kepatuhan provider:** kode lama masih memuat **InterAPI** sebagai failover media,
-padahal InterAPI **tidak ada** di daftar provider resmi. Tidak dihapus agar tidak merusak build;
-perlu keputusan apakah diganti APIPedia. `AUDIUS_*` dan `CLOUDCONVERT_API` ada di env tetapi
-**tidak dipakai** karena tidak termasuk daftar resmi.
+Catatan kepatuhan: kode media lama masih memakai **InterAPI** (tidak ada di daftar resmi) dan **belum dihapus** agar build tidak rusak. `AUDIUS_*` dan `CLOUDCONVERT_API` ada di env tetapi tidak dipakai.
 
 ---
 
 ## 5. Environment yang dibutuhkan
-Sudah disediakan pengguna (via `env.txt`, tidak disimpan ke source):
-`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `GOOGLE_CLIENT_ID`, `BETTER_AUTH_SECRET`,
-`BETTER_AUTH_URL`, `DOCKKEY_APP_ORIGIN`, `CUOUTLABS_API`, `USEKNOCKOUT_API`, `APIPEDIA_API`,
-`FASTSEVER_API`, `ILOVE_ID`, `ILOVE_TOKEN`, `EXPO_TOKEN`, `GH_TOKEN`, `VERCEL_TOKEN`.
+Nilai secret tidak ditampilkan di laporan ini.
 
-**Perlu koreksi/konfirmasi:**
-- `BETTER_AUTH_URL` bernilai `https://dockkeybackend.vercel.app/apps/api/` — seharusnya origin
-  API tanpa path, mis. `https://dockkeybackend.vercel.app`.
-- `DOCKWEB_TOKEN` kosong; `GOOGLE_CLIENT_SECRET` tidak ada di env.txt (hanya Client ID).
-- Backend butuh `CUOUTLABS_API` / `USEKNOCKOUT_API` di Vercel env agar remove-bg aktif.
+| Variabel | Status | Catatan |
+|---|---|---|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Tersedia | Neon. Wajib untuk auth/rilis/pembayaran. |
+| `BETTER_AUTH_SECRET` | Tersedia | Wajib. |
+| `BETTER_AUTH_URL` | **Perlu dikoreksi** | Harus `https://dockkeybackend.vercel.app` (tanpa `/apps/api/`). |
+| `DOCKKEY_APP_ORIGIN` | Tersedia | `https://www.dockkey.web.id`. |
+| `DOCKKEY_ALLOWED_ORIGINS` | **Perlu diisi** | `https://www.dockkey.web.id` agar CORS + cookie admin bekerja. |
+| `ADMIN_EMAILS` | Default | `rielakuonza3@gmail.com`. |
+| `RESEND_API_KEY` | Tersedia (nama lama `REESEND_EMAIL`) | Kirim dengan nama baru. Domain `dockkey.web.id` perlu diverifikasi di Resend untuk `RESEND_FROM`. |
+| `RESEND_FROM` | **Perlu diisi** | Dikonfirmasi pengguna: `rillkuofficial@gmail.com`. Catatan: Resend biasanya menolak pengirim Gmail; gunakan alamat domain terverifikasi bila pengiriman gagal. |
+| `DBBYTE_API_KEY` | Tersedia (nama lama `DBBYTE_API`) | API key valid (diuji `/health`). |
+| `DBBYTE_BUCKET` | **Perlu dibuat** | Akun belum punya bucket (`GET /buckets` kosong). |
+| `DBBYTE_PUBLIC_BASE_URL` | Opsional | Kosong = unduh via proxy backend. |
+| `RELEASE_PUBLISH_TOKEN` | **Perlu dibuat** | Token acak untuk CI rilis. |
+| `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY` | Belum | Diisi setelah pendaftaran DOKU selesai. |
+| `GOOGLE_CLIENT_ID`/`SECRET` | Tidak dipakai admin | Hanya opsional web. |
+| `VERCEL_TOKEN`, `GH_TOKEN`, `EXPO_TOKEN` | Tersedia | Rotasi karena pernah dibagikan. |
+| `DOCKWEB_TOKEN` | Kosong | Tidak lagi dibutuhkan pipeline baru (DockWeb ada di repo DockKey). |
+| `NEON_API_KEY` | Tidak dipakai runtime | Opsional. |
 
 ---
 
 ## 6. Error dan kendala
-1. **Repo GitHub DockWeb 404.** `RielAkuonza99/DockWeb` tidak lagi terlihat oleh `GH_TOKEN`
-   (daftar repo owner hanya DockKey, BirthdayGress, buktam, RielAkuonza99, simas). Commit
-   lokal DockWeb `628d9f6` **belum ter-push**. Situs Vercel tetap hidup dan sudah di-deploy
-   (termasuk `mandatory`). Workflow rilis otomatis (clone DockWeb) akan gagal sampai URL/token benar.
-2. **Push DockKey** berhasil dengan kredensial tersimpan (`e4b6582`).
-3. **`hermesc` Termux** tetap crash (`SIGILL`); validasi bundle memakai `expo export --no-bytecode`.
-4. **Vercel body limit ~4,5 MB** membatasi base64; remove-bg dibatasi 3 MB di server.
+1. **Domain addendum salah ketik** (`dockkey_backend.vercel.app` dengan underscore) → `DEPLOYMENT_NOT_FOUND`. Domain yang benar dan aktif: **`dockkeybackend.vercel.app`**.
+2. **Backend produksi masih versi lama** (`2.5.0`): belum memuat remove-bg, auth, rilis, dan pembayaran. Perlu redeploy setelah merge.
+3. **`/api/v2/status` di produksi mengembalikan 500** (`FUNCTION_INVOCATION_FAILED`) pada deployment lama.
+4. **Repo DockWeb terpisah sudah tidak diperlukan**; folder `web/` sekarang di repo DockKey. Project Vercel web perlu diarahkan ke `web/`.
+5. **`hermesc` crash (SIGILL)** di host ini; validasi bundle memakai `expo export --no-bytecode`.
+6. Uji perangkat Android asli belum bisa dilakukan (tidak ada adb di environment).
 
 ---
 
 ## 7. Hasil testing
-- `npm run typecheck` (3 workspace: api, mobile, db) — lolos.
-- `npm test` (API) — **46 tes lolos** (naik dari 38; +8 tes removebg core & gating).
-- `npx expo export --platform android --no-bytecode` — **lolos** (bundle 4,5 MB).
-- Tidak ada referensi OTA tersisa: `grep expo-updates` = kosong.
-- DockWeb `npm run build` — lolos; `/releases.json` live memuat `mandatory`.
-- **Lint** belum tersedia di repo (tidak ada ESLint/script lint) — dicatat sebagai gap.
+- `npm run typecheck` (api, mobile, db) — lolos.
+- `npm test` (API) — **68 tes lolos** (sebelumnya 46; +22 tes rilis, DOKU, email/OTP).
+- `npx expo export --platform android --no-bytecode` — lolos.
+- `web/ npm run build` — lolos.
+- DBbyte `/health` dengan API key pengguna — `200 ok` (diuji read-only).
+- Domain backend `dockkeybackend.vercel.app/api/v1/health` — `200 ok`.
+- **Belum diuji:** pengiriman OTP sungguhan, verifikasi cookie admin lintas domain di produksi, unduh APK 51 MB dari DBbyte, notifikasi DOKU nyata. Ini tidak diklaim berfungsi sampai diuji.
 
 ---
 
 ## 8. File yang diubah (ringkas)
-- **Mobile:** `app.json`, `app.config.js` (tidak berubah), `eas.json`, `package.json`, `.env.example`,
-  `src/app/_layout.tsx`, `src/app/settings/updates.tsx`, `src/app/tools/remove-bg.tsx` (baru),
-  `src/components/feedback/ReleaseNotice.tsx` (baru), `src/features/releases/*` (baru),
-  `src/features/tools/catalog.ts`, `src/lib/api.ts`, `src/lib/media.ts`. Dihapus: 7 file `features/updates/*`
-  + `UpdateBanner.tsx` + `UpdatePrompt.tsx`.
-- **API:** `api/_lib/config.ts`, `api/_lib/removebg-core.ts` (baru), `api/_lib/removebg.ts` (baru),
-  `api/v1/remove-bg.ts` (baru), `api/v1/health.ts`, `vercel.json`, `.env.example`,
-  `tests/removebg-core.test.ts` (baru).
-- **Scripts:** `scripts/release.mjs` (field `mandatory`).
-- **Docs:** `docs/OTA.md` (ditulis ulang), `docs/DEPLOYMENT.md`, `docs/PATCH_UPDATE.md`,
-  `docs/ANDROID.md`, `docs/BUILDS.md`, `README.md`, `docs/DOCKKEY_3_IMPLEMENTATION_REPORT.md` (baru).
-- **DockWeb (belum ter-push):** `release.json`, `public/releases.json` (field `mandatory`).
+- **API baru:** `_lib/auth.ts`, `_lib/email.ts`, `_lib/session.ts`, `_lib/storage.ts`, `_lib/release.ts`, `_lib/releases-store.ts`, `_lib/doku.ts`; `api/auth/[...all].ts`, `api/v1/admin/otp.ts`, `api/v2/releases/{index,latest}.ts`, `api/v2/releases/download/[file].ts`, `api/v2/admin/releases.ts`, `api/v2/payments/{checkout,notify}.ts`, `api/v2/me/subscription.ts`.
+- **API diubah:** `_lib/config.ts`, `_lib/http.ts`, `_lib/handler.ts`, `api/v1/health.ts`, `vercel.json`, `.env.example`, `package.json`.
+- **Tes baru:** `tests/release.test.ts`, `tests/doku.test.ts`, `tests/email.test.ts`.
+- **Mobile:** `features/releases/release-client.ts` (manifest backend + URL unduhan dari metadata).
+- **Scripts:** `scripts/release.mjs` (upload DBbyte → metadata → verifikasi → publish).
+- **CI:** `.github/workflows/release.yml`.
+- **Web:** seluruh DockWeb dipindah ke `web/`, plus `src/pages/AdminLogin.jsx`, `AdminDashboard.jsx`, `AdminPage.jsx`, `src/utils/api.js`, `vite.config.js`, `vercel.json`, `README.md`.
+- **Dokumen:** file ini, `docs/API.md`.
 
 ---
 
 ## 9. Risiko keamanan
-- Token (Vercel/GitHub/EAS) dan `BETTER_AUTH_SECRET` pernah dibagikan lewat chat → **rotasi**.
-- Kunci provider (Cutout Labs, useknockout, APIPedia, FastSaver, iLove) hanya boleh di env server.
-- Remove-bg mengirim gambar ke pihak ketiga; halaman privasi perlu menyebut hal ini.
-- `mandatory` update bisa memaksa pengguna; gunakan hanya bila benar-benar perlu.
-- InterAPI masih dipakai sebagai failover media meski tidak ada di daftar resmi — tinjau kepatuhan.
+- Token Vercel/GitHub/EAS dan `BETTER_AUTH_SECRET` pernah dibagikan di chat → **rotasi**.
+- API key DBbyte, Resend, DOKU, dan provider AI hanya boleh berada di environment server-side; jangan pernah di `VITE_*`.
+- OTP: 6 digit, 5 menit, 3 percobaan, hashed, rate-limited; hanya allow-list admin.
+- Dashboard admin bergantung pada `SameSite=None` + CORS allow-list; pastikan `DOCKKEY_ALLOWED_ORIGINS` tepat.
+- APK diunduh dari penyimpanan pihak ketiga; manifest menyertakan SHA-256 agar pengguna bisa memverifikasi.
+- Notifikasi DOKU diverifikasi dengan signature; event idempoten.
+- `mandatory` update bisa memaksa pengguna; gunakan hati-hati.
 
 ---
 
 ## 10. Langkah lanjutan
-1. **Perbaiki blocker DockWeb**: beri URL/token repo yang benar agar commit `628d9f6` ter-push.
-2. **Phase 1C lanjutan**: integrasi APIPedia + FastSaver untuk YouTube/TikTok (ganti/dukung InterAPI),
-   lalu iLoveAPI (compress/resize/crop/convert/rotate + PDF) setelah verifikasi endpoint auth.
-3. **Music Module**: BLOCKED — perlu endpoint pencarian resmi dari APIPedia/FastSaver.
-4. **Phase 1D Auth**: Better Auth + Google OAuth + roles + halaman akun + per-user quota,
-   setelah `BETTER_AUTH_URL`/`GOOGLE_CLIENT_SECRET` dikoreksi.
-5. Tambah **ESLint** agar validasi “lint” tersedia.
-6. Deploy API produksi dengan env remove-bg; uji `/api/v1/remove-bg` dengan gambar nyata.
+1. Isi environment produksi (lihat §5), koreksi `BETTER_AUTH_URL`, lalu **redeploy backend**.
+2. Buat bucket DBbyte, lalu jalankan pipeline rilis pertama.
+3. Uji OTP end-to-end (kirim email sungguhan) sebelum mengklaim login admin berfungsi.
+4. Arahkan project Vercel web ke `web/` dan set `VITE_API_BASE_URL`.
+5. Integrasi APIPedia/FastSaver (media), iLoveAPI (image/document), Music Module setelah endpoint resmi tersedia.
+6. Setelah DOKU aktif: isi kredensial, uji checkout sandbox → produksi, lalu aktifkan per-user quota.

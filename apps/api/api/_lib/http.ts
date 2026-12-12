@@ -13,10 +13,15 @@ export function applyCors(req: VercelRequest, res: VercelResponse) {
   // Native Android clients generally do not send Origin. Web origins can be
   // restricted through DOCKKEY_ALLOWED_ORIGINS (comma-separated).
   const allowed = (process.env.DOCKKEY_ALLOWED_ORIGINS ?? "").split(",").map(v => v.trim()).filter(Boolean);
-  if (origin && allowed.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
+  if (origin && allowed.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    // Required for the admin dashboard's cross-site session cookie.
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+  }
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Request-ID");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Request-ID, Authorization");
+  res.setHeader("Access-Control-Expose-Headers", "Set-Auth-Token, X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After");
 }
 
 export function methodNotAllowed(res: VercelResponse, allowed: string[]) {
