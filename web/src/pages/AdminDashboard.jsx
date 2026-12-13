@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, CreditCard, LogOut, Package, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { api } from "../utils/api";
 
+const MB = "\u00A0MB";
+
 function formatDate(value) {
   if (!value) return "—";
   try {
@@ -11,17 +13,21 @@ function formatDate(value) {
   }
 }
 
-/**
- * Admin dashboard: account summary and release history.
- * Access is enforced by the backend (`/api/v2/admin/*` requires admin role and
- * an allow-listed email); this page only renders what the API returns.
- */
 function formatRupiah(value) {
   if (value == null) return "—";
   try {
     return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
   } catch {
     return `Rp${value}`;
+  }
+}
+
+function formatMegabytes(bytes) {
+  if (bytes == null) return "—";
+  try {
+    return `${new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(bytes / 1_000_000)}${MB}`;
+  } catch {
+    return `${(bytes / 1_000_000).toFixed(2)}${MB}`;
   }
 }
 
@@ -33,6 +39,74 @@ const paymentStatusLabel = {
   canceled: "Dibatalkan"
 };
 
+const paymentStatusTone = {
+  paid: "bg-moss/15 text-moss-deep",
+  pending: "bg-coral-soft text-ink",
+  failed: "bg-coral-deep text-paper",
+  expired: "bg-ink/10 text-ink-soft",
+  canceled: "bg-ink/10 text-ink-soft"
+};
+
+/**
+ * The API client throws `ApiError` (with a backend message) for HTTP failures,
+ * but a network failure surfaces as a bare browser `TypeError`.
+ */
+function humanError(error) {
+  return error?.status ? error.message : "Tidak bisa terhubung ke server.";
+}
+
+/** Section card: content sits on a slightly deeper paper than the cream shell. */
+function Panel({ icon, title, meta, action, loading, error, isEmpty, emptyText, children }) {
+  return (
+    <section className="rounded-[28px] border border-ink/10 bg-paper-deep/50 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
+        <h2 className="inline-flex items-center gap-2.5 font-display text-[15px] font-bold tracking-[-0.01em]">
+          <span className="text-coral-deep" aria-hidden="true">
+            {icon}
+          </span>
+          {title}
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          {meta}
+          {action}
+        </div>
+      </div>
+
+      {error ? (
+        <div className="py-6" role="alert">
+          <p className="rounded-2xl bg-coral-soft px-4 py-3 text-[13px] leading-5 text-ink">{error}</p>
+          <p className="mt-2 text-[13px] text-ink-soft">Periksa koneksi lalu coba muat ulang.</p>
+        </div>
+      ) : loading ? (
+        <p className="py-6 text-[13px] text-ink-soft" role="status" aria-live="polite">
+          Memuat…
+        </p>
+      ) : isEmpty ? (
+        <p className="py-6 text-[13px] text-ink-soft">{emptyText}</p>
+      ) : (
+        children
+      )}
+    </section>
+  );
+}
+
+function RefreshButton({ onClick, disabled, label = "Muat ulang" }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="chip disabled:opacity-50">
+      <RefreshCw className={`h-3.5 w-3.5 ${disabled ? "animate-spin" : ""}`} aria-hidden="true" />
+      {label}
+    </button>
+  );
+}
+
+const usageKeys = ["activation", "media", "removebg", "vectorize"];
+const usageHeadings = ["Aktivasi", "Downloader", "Hapus latar", "Vektor"];
+
+/**
+ * Admin dashboard: account summary and release history.
+ * Access is enforced by the backend (`/api/v2/admin/*` requires admin role and
+ * an allow-listed email); this page only renders what the API returns.
+ */
 export default function AdminDashboard({ user, onSignedOut }) {
   const [state, setState] = useState({ loading: true, error: "", items: [] });
   const [payments, setPayments] = useState({ loading: true, error: "", items: [], totals: null });
@@ -50,7 +124,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
         period: body?.data?.period ?? ""
       });
     } catch (error) {
-      setUsers({ loading: false, error: error.message, items: [], totals: null, period: "" });
+      setUsers({ loading: false, error: humanError(error), items: [], totals: null, period: "" });
     }
   }
 
@@ -65,7 +139,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
         totals: body?.data?.totals ?? null
       });
     } catch (error) {
-      setPayments({ loading: false, error: error.message, items: [], totals: null });
+      setPayments({ loading: false, error: humanError(error), items: [], totals: null });
     }
   }
 
@@ -75,7 +149,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
       const body = await api.releases();
       setState({ loading: false, error: "", items: body?.data?.items ?? [] });
     } catch (error) {
-      setState({ loading: false, error: error.message, items: [] });
+      setState({ loading: false, error: humanError(error), items: [] });
     }
   }
 
@@ -94,188 +168,207 @@ export default function AdminDashboard({ user, onSignedOut }) {
   }
 
   return (
-    <div className="min-h-screen bg-ink text-paper">
-      <header className="border-b border-paper/10">
-        <div className="container-x flex h-16 items-center justify-between">
-          <a href="#beranda" className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/50 transition-colors hover:text-paper">
-            <ArrowLeft className="h-3.5 w-3.5" /> DockKey
+    <div className="min-h-screen bg-shell px-3 py-4 sm:px-5 sm:py-6">
+      <div className="mx-auto max-w-[1080px]">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <a href="/" className="chip transition-colors hover:border-ink/40 hover:text-ink">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> DockKey
           </a>
           <div className="flex items-center gap-3">
-            <span className="hidden text-[12px] text-paper/50 sm:inline">{user?.email}</span>
-            <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-2 text-[12px] font-semibold hover:border-paper/40">
-              <LogOut className="h-3.5 w-3.5" /> Keluar
+            <span className="hidden text-[13px] text-ink-soft sm:inline">{user?.email}</span>
+            <button type="button" onClick={signOut} className="chip">
+              <LogOut className="h-4 w-4" aria-hidden="true" /> Keluar
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="container-x py-10">
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-coral/15 text-coral">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em]">Dashboard admin</h1>
-            <p className="text-[13px] text-paper/50">Kelola rilis DockKey.</p>
-          </div>
-        </div>
-
-        <section className="mt-8 rounded-[24px] border border-paper/10 bg-paper/[0.04]">
-          <div className="flex items-center justify-between border-b border-paper/10 px-5 py-4">
-            <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
-              <Package className="h-4 w-4 text-coral" /> Riwayat rilis
-            </h2>
-            <button type="button" onClick={load} disabled={state.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
-              <RefreshCw className={`h-3 w-3 ${state.loading ? "animate-spin" : ""}`} /> Muat ulang
-            </button>
-          </div>
-          {state.error ? (
-            <p className="px-5 py-6 text-[13px] text-red-300">{state.error}</p>
-          ) : state.loading ? (
-            <p className="px-5 py-6 text-[13px] text-paper/50">Memuat…</p>
-          ) : state.items.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-paper/50">Belum ada rilis.</p>
-          ) : (
-            <ul className="divide-y divide-paper/10">
-              {state.items.map((item) => (
-                <li key={item.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-display text-[14px] font-bold">
-                      v{item.version} <span className="text-paper/40">· build {item.build}</span>
-                      {item.mandatory && <span className="ml-2 rounded-full bg-coral/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-coral">Wajib</span>}
-                    </p>
-                    <p className="mt-0.5 text-[12px] text-paper/45">{item.fileName} · {(item.bytes / 1_000_000).toFixed(2)} MB · {formatDate(item.publishedAt)}</p>
-                  </div>
-                  <code className="truncate font-mono text-[10px] text-paper/30">{item.sha256.slice(0, 16)}…</code>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="mt-8 rounded-[24px] border border-paper/10 bg-paper/[0.04]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 px-5 py-4">
-            <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
-              <Users className="h-4 w-4 text-coral" /> Pengguna &amp; penggunaan hari ini
-            </h2>
-            <div className="flex items-center gap-3">
-              {users.totals && (
-                <span className="text-[11px] text-paper/45">
-                  {users.totals.totalUsers} pengguna · {users.totals.admins} admin
-                  {users.period ? ` · ${users.period}` : ""}
-                </span>
-              )}
-              <button type="button" onClick={loadUsers} disabled={users.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
-                <RefreshCw className={`h-3 w-3 ${users.loading ? "animate-spin" : ""}`} /> Muat ulang
-              </button>
+        <main className="mt-8 pb-10">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-coral/20 text-coral-deep">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em]">Dashboard admin</h1>
+              <p className="text-[13px] text-ink-soft">Kelola rilis DockKey.</p>
             </div>
           </div>
-          {users.error ? (
-            <p className="px-5 py-6 text-[13px] text-red-300">{users.error}</p>
-          ) : users.loading ? (
-            <p className="px-5 py-6 text-[13px] text-paper/50">Memuat…</p>
-          ) : users.items.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-paper/50">Belum ada pengguna.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-[12px]">
-                <thead className="text-[10px] uppercase tracking-[0.12em] text-paper/35">
-                  <tr className="border-b border-paper/10">
-                    <th className="px-5 py-3 font-semibold">Pengguna</th>
-                    <th className="px-5 py-3 font-semibold">Paket</th>
-                    <th className="px-5 py-3 font-semibold">Aktivasi</th>
-                    <th className="px-5 py-3 font-semibold">Downloader</th>
-                    <th className="px-5 py-3 font-semibold">Hapus latar</th>
-                    <th className="px-5 py-3 font-semibold">Vektor</th>
-                    <th className="px-5 py-3 font-semibold">Terdaftar</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-paper/10">
-                  {users.items.map((item) => (
-                    <tr key={item.id}>
-                      <td className="px-5 py-3">
-                        <p className="font-semibold text-paper">{item.name || item.email}</p>
-                        <p className="text-[10px] text-paper/35">
-                          {item.email}
-                          {item.role === "admin" ? " · admin" : ""}
-                        </p>
-                      </td>
-                      <td className="px-5 py-3">
-                        <span className="rounded-full bg-paper/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper/70">
-                          {item.planName ?? item.planCode ?? "Free"}
-                        </span>
-                      </td>
-                      {["activation", "media", "removebg", "vectorize"].map((key) => (
-                        <td key={key} className="px-5 py-3 font-mono text-[11px] text-paper/65">
-                          {item.usage?.[key] ?? 0}
-                        </td>
+
+          <div className="mt-7 space-y-6">
+            <Panel
+              icon={<Package className="h-4 w-4" />}
+              title="Riwayat rilis"
+              loading={state.loading}
+              error={state.error}
+              isEmpty={state.items.length === 0}
+              emptyText="Belum ada rilis."
+              action={<RefreshButton onClick={load} disabled={state.loading} />}
+            >
+              <ul className="divide-y divide-ink/10">
+                {state.items.map((item) => (
+                  <li key={item.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="font-display text-[14px] font-bold">
+                        v{item.version}{" "}
+                        <span className="font-mono text-[12px] font-medium text-ink-soft">build {item.build}</span>
+                        {item.mandatory && (
+                          <span className="ml-2 rounded-full bg-coral-soft px-2 py-0.5 text-[11px] font-bold text-burgundy">Wajib</span>
+                        )}
+                      </p>
+                      <p className="mt-0.5 break-words text-[12px] text-ink-soft">
+                        {item.fileName} · <span className="tabular-nums">{formatMegabytes(item.bytes)}</span> ·{" "}
+                        <span className="tabular-nums">{formatDate(item.publishedAt)}</span>
+                      </p>
+                    </div>
+                    <code className="shrink-0 truncate font-mono text-[11px] text-ink-soft">
+                      {item.sha256 ? `${item.sha256.slice(0, 16)}…` : "—"}
+                    </code>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+
+            <Panel
+              icon={<Users className="h-4 w-4" />}
+              title="Pengguna & penggunaan hari ini"
+              loading={users.loading}
+              error={users.error}
+              isEmpty={users.items.length === 0}
+              emptyText="Belum ada pengguna."
+              action={<RefreshButton onClick={loadUsers} disabled={users.loading} />}
+              meta={
+                users.totals && (
+                  <span className="text-[12px] text-ink-soft">
+                    <span className="tabular-nums">{users.totals.totalUsers}</span> pengguna ·{" "}
+                    <span className="tabular-nums">{users.totals.admins}</span> admin
+                    {users.period ? ` · ${users.period}` : ""}
+                  </span>
+                )
+              }
+            >
+              <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+                <table className="w-full min-w-[720px] text-left text-[12px]">
+                  <caption className="sr-only">Daftar pengguna dan pemakaian hari ini</caption>
+                  <thead className="text-[12px] text-ink-soft">
+                    <tr className="border-b border-ink/10">
+                      <th scope="col" className="py-3 pr-4 font-semibold">
+                        Pengguna
+                      </th>
+                      <th scope="col" className="py-3 pr-4 font-semibold">
+                        Paket
+                      </th>
+                      {usageHeadings.map((heading) => (
+                        <th key={heading} scope="col" className="py-3 pr-4 text-right font-semibold">
+                          {heading}
+                        </th>
                       ))}
-                      <td className="px-5 py-3 text-paper/45">{formatDate(item.createdAt)}</td>
+                      <th scope="col" className="py-3 font-semibold">
+                        Terdaftar
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                  </thead>
+                  <tbody className="divide-y divide-ink/10">
+                    {users.items.map((item) => (
+                      <tr key={item.id}>
+                        <td className="py-3 pr-4">
+                          <p className="font-semibold text-ink">{item.name || item.email}</p>
+                          {item.name && (
+                            <p className="break-all text-[11px] text-ink-soft">
+                              {item.email}
+                              {item.role === "admin" ? " · admin" : ""}
+                            </p>
+                          )}
+                          {!item.name && item.role === "admin" && <p className="text-[11px] text-ink-soft">admin</p>}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span className="whitespace-nowrap rounded-full bg-ink/10 px-2 py-0.5 text-[11px] font-bold text-ink">
+                            {item.planName ?? item.planCode ?? "Free"}
+                          </span>
+                        </td>
+                        {usageKeys.map((key) => (
+                          <td key={key} className="py-3 pr-4 text-right font-mono text-[12px] tabular-nums text-ink">
+                            {item.usage?.[key] ?? 0}
+                          </td>
+                        ))}
+                        <td className="whitespace-nowrap py-3 text-ink-soft tabular-nums">{formatDate(item.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-[11px] text-ink-soft md:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+            </Panel>
 
-        <section className="mt-8 rounded-[24px] border border-paper/10 bg-paper/[0.04]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-paper/10 px-5 py-4">
-            <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
-              <CreditCard className="h-4 w-4 text-coral" /> Riwayat pembayaran
-            </h2>
-            <div className="flex items-center gap-3">
-              {payments.totals && (
-                <span className="text-[11px] text-paper/45">
-                  {payments.totals.paidCount} lunas · {formatRupiah(payments.totals.paidIdr)} · {payments.totals.pendingCount} menunggu
-                </span>
-              )}
-              <button type="button" onClick={loadPayments} disabled={payments.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
-                <RefreshCw className={`h-3 w-3 ${payments.loading ? "animate-spin" : ""}`} /> Muat ulang
-              </button>
-            </div>
-          </div>
-          {payments.error ? (
-            <p className="px-5 py-6 text-[13px] text-red-300">{payments.error}</p>
-          ) : payments.loading ? (
-            <p className="px-5 py-6 text-[13px] text-paper/50">Memuat…</p>
-          ) : payments.items.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-paper/50">Belum ada pembayaran.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-[12px]">
-                <thead className="text-[10px] uppercase tracking-[0.12em] text-paper/35">
-                  <tr className="border-b border-paper/10">
-                    <th className="px-5 py-3 font-semibold">Pengguna</th>
-                    <th className="px-5 py-3 font-semibold">Paket</th>
-                    <th className="px-5 py-3 font-semibold">Jumlah</th>
-                    <th className="px-5 py-3 font-semibold">Status</th>
-                    <th className="px-5 py-3 font-semibold">Tanggal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-paper/10">
-                  {payments.items.map((payment) => (
-                    <tr key={payment.id}>
-                      <td className="px-5 py-3">
-                        <p className="font-semibold text-paper">{payment.email ?? "—"}</p>
-                        <p className="text-[10px] text-paper/35">{payment.providerRef}</p>
-                      </td>
-                      <td className="px-5 py-3 text-paper/65">{payment.planName ?? payment.planCode ?? "—"}</td>
-                      <td className="px-5 py-3 font-semibold">{formatRupiah(payment.amountIdr)}</td>
-                      <td className="px-5 py-3">
-                        <span className="rounded-full bg-paper/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper/70">
-                          {paymentStatusLabel[payment.status] ?? payment.status}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 text-paper/45">{formatDate(payment.paidAt ?? payment.createdAt)}</td>
+            <Panel
+              icon={<CreditCard className="h-4 w-4" />}
+              title="Riwayat pembayaran"
+              loading={payments.loading}
+              error={payments.error}
+              isEmpty={payments.items.length === 0}
+              emptyText="Belum ada pembayaran."
+              action={<RefreshButton onClick={loadPayments} disabled={payments.loading} />}
+              meta={
+                payments.totals && (
+                  <span className="text-[12px] text-ink-soft">
+                    <span className="tabular-nums">{payments.totals.paidCount}</span> lunas ·{" "}
+                    <span className="tabular-nums">{formatRupiah(payments.totals.paidIdr)}</span> ·{" "}
+                    <span className="tabular-nums">{payments.totals.pendingCount}</span> menunggu
+                  </span>
+                )
+              }
+            >
+              <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+                <table className="w-full min-w-[620px] text-left text-[12px]">
+                  <caption className="sr-only">Riwayat pembayaran</caption>
+                  <thead className="text-[12px] text-ink-soft">
+                    <tr className="border-b border-ink/10">
+                      <th scope="col" className="py-3 pr-4 font-semibold">
+                        Pengguna
+                      </th>
+                      <th scope="col" className="py-3 pr-4 font-semibold">
+                        Paket
+                      </th>
+                      <th scope="col" className="py-3 pr-4 text-right font-semibold">
+                        Jumlah
+                      </th>
+                      <th scope="col" className="py-3 pr-4 font-semibold">
+                        Status
+                      </th>
+                      <th scope="col" className="py-3 font-semibold">
+                        Tanggal
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </main>
+                  </thead>
+                  <tbody className="divide-y divide-ink/10">
+                    {payments.items.map((payment) => (
+                      <tr key={payment.id}>
+                        <td className="py-3 pr-4">
+                          <p className="font-semibold text-ink">{payment.email ?? "—"}</p>
+                          <p className="break-all text-[11px] text-ink-soft">{payment.providerRef}</p>
+                        </td>
+                        <td className="py-3 pr-4 text-ink">{payment.planName ?? payment.planCode ?? "—"}</td>
+                        <td className="py-3 pr-4 text-right font-semibold tabular-nums">{formatRupiah(payment.amountIdr)}</td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                              paymentStatusTone[payment.status] ?? "bg-ink/10 text-ink-soft"
+                            }`}
+                          >
+                            {paymentStatusLabel[payment.status] ?? payment.status}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap py-3 text-ink-soft tabular-nums">
+                          {formatDate(payment.paidAt ?? payment.createdAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-[11px] text-ink-soft md:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+            </Panel>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

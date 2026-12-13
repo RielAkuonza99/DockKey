@@ -28,8 +28,13 @@ export default function AdminPage() {
 
   if (session.loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-ink text-paper">
-        <Loader2 className="h-6 w-6 animate-spin text-coral" />
+      <div className="grid min-h-screen place-items-center bg-shell px-4">
+        <div className="shell grid place-items-center gap-4 py-24 text-center">
+          <Loader2 className="h-7 w-7 animate-spin text-coral-deep" aria-hidden="true" />
+          <p className="text-[14px] text-ink-soft" role="status" aria-live="polite">
+            Memuat dashboard…
+          </p>
+        </div>
       </div>
     );
   }

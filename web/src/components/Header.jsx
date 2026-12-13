@@ -44,7 +44,10 @@ export default function Header() {
           <span className="font-display text-[20px] font-extrabold tracking-[-0.03em]" translate="no">
             DockKey
           </span>
-          <span className="hidden border-l border-line pl-2.5 text-[12px] font-semibold text-ink-soft sm:block" translate="no">
+          <span
+            className="hidden border-l border-line pl-2.5 text-[12px] font-semibold text-ink-soft sm:block md:hidden lg:block"
+            translate="no"
+          >
             RillKU
           </span>
         </a>
