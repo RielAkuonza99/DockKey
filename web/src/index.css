@@ -10,10 +10,17 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply bg-shell font-sans text-ink antialiased;
   }
 
   ::selection {
@@ -33,8 +40,13 @@
   }
 
   :focus-visible {
-    outline: 3px solid #f2705b;
+    outline: 3px solid #b84332;
     outline-offset: 3px;
+  }
+
+  /* Kontrol di atas blok gelap butuh cincin fokus terang. */
+  .on-dark :focus-visible {
+    outline-color: #f2705b;
   }
 }
 
@@ -43,32 +55,49 @@
     @apply mx-auto w-full max-w-[1120px] px-5 sm:px-8;
   }
 
+  /* Cangkang: satu kartu krem mengambang di latar pasir. */
+  .shell {
+    @apply mx-auto w-full max-w-[1240px] rounded-[32px] border border-line bg-paper p-2.5 shadow-shell sm:p-4;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink px-5 py-3 font-display text-[15px] font-semibold leading-none transition-[transform,background-color,border-color,color] duration-200 active:translate-y-px;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 px-6 py-3.5 font-display text-[15px] font-semibold leading-none transition-[transform,background-color,border-color,color] duration-200 active:translate-y-px;
   }
 
   .btn-primary {
-    @apply btn bg-coral text-ink hover:bg-coral-deep;
+    @apply btn border-ink bg-coral text-ink hover:bg-coral-deep hover:text-paper;
   }
 
   .btn-dark {
     @apply btn border-burgundy bg-burgundy text-paper hover:bg-burgundy-deep;
   }
 
-  .btn-coral {
-    @apply btn-primary;
-  }
-
   .btn-ghost {
-    @apply btn border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-paper-deep;
+    @apply btn border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-paper-deep;
   }
 
-  .section-label {
-    @apply text-[12px] font-bold uppercase tracking-[0.18em] text-coral-deep;
+  .btn-light {
+    @apply btn border-paper bg-paper text-ink hover:bg-paper-deep;
   }
 
-  .rule {
-    @apply border-t border-line;
+  .btn-outline-light {
+    @apply btn border-paper/40 bg-transparent text-paper hover:border-paper hover:bg-paper/10;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper px-4 py-2 text-[13px] font-semibold text-ink-soft;
+  }
+
+  .nav-pill {
+    @apply rounded-full px-4 py-2 text-[14px] font-semibold text-ink-soft transition-colors hover:bg-paper hover:text-ink;
+  }
+
+  .link {
+    @apply font-semibold underline decoration-ink/30 underline-offset-4 transition-colors hover:text-coral-deep hover:decoration-coral-deep;
+  }
+
+  .link-light {
+    @apply font-semibold underline decoration-paper/30 underline-offset-4 transition-colors hover:text-coral hover:decoration-coral;
   }
 }
 

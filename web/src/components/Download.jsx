@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowDownToLine, Check, Copy, ExternalLink, Github } from "lucide-react";
 import { useInstallAction } from "../hooks/use-install-action";
-import { SITE } from "../utils/constants";
+import { SITE, nbsp } from "../utils/constants";
 
 export default function Download() {
   const [copied, setCopied] = useState(false);
@@ -17,29 +17,36 @@ export default function Download() {
     }
   }
 
+  const specs = [
+    { label: "Versi APK", value: SITE.apkVersion },
+    { label: "Build", value: SITE.apkBuild },
+    { label: "Ukuran", value: nbsp(SITE.apkSize) },
+    { label: "Android", value: "7–15" },
+  ];
+
   return (
-    <section id="unduh" className="py-8 sm:py-12">
+    <section id="unduh" className="py-8 sm:py-10">
       <div className="container-x">
-        <div className="rounded-[28px] bg-burgundy px-6 py-10 text-paper sm:px-10 sm:py-12">
-          <div className="grid gap-10 lg:grid-cols-[1fr_0.85fr] lg:items-end">
+        <div className="on-dark rounded-[28px] bg-burgundy px-6 py-11 text-paper sm:px-10 sm:py-14">
+          <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             <div>
-              <p className="text-[13px] font-bold text-coral">Unduhan resmi</p>
-              <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-tight tracking-[-0.035em]">
+              <h2 className="max-w-[20ch] text-[clamp(2rem,3.4vw,3rem)] font-extrabold leading-[1.04] tracking-[-0.04em]">
                 Pasang satu APK, dapatkan semua tool.
               </h2>
-              <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-paper/75">
-                Ini adalah rilis stabil {SITE.apkVersion} build {SITE.apkBuild}. Versi katalog saat ini {SITE.version}.
-                Halaman ini menyesuaikan tombolnya dengan kondisi DockKey di perangkatmu.
+              <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-paper/75">
+                Rilis stabil {SITE.apkVersion} build {SITE.apkBuild}, katalog {SITE.version}. Halaman ini
+                menyesuaikan tombolnya dengan kondisi DockKey di perangkatmu.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 {action.primaryHref ? (
-                  <a href={action.primaryHref} download={action.primaryDownload} className="btn !border-paper !bg-paper !text-ink hover:!bg-paper-deep">
-                    <ArrowDownToLine className="h-4 w-4" />
+                  <a href={action.primaryHref} download={action.primaryDownload} className="btn-light">
+                    <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
                     {action.primaryLabel}
                   </a>
                 ) : (
-                  <button type="button" onClick={action.onPrimary} className="btn !border-paper !bg-paper !text-ink hover:!bg-paper-deep">
-                    <ExternalLink className="h-4 w-4" />
+                  <button type="button" onClick={action.onPrimary} className="btn-light">
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     {action.primaryLabel}
                   </button>
                 )}
@@ -48,55 +55,46 @@ export default function Download() {
                     href={SITE.releases}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn !border-paper/40 !text-paper hover:!border-paper hover:!bg-paper/10"
+                    className="btn-outline-light"
                   >
-                    <Github className="h-4 w-4" />
+                    <Github className="h-4 w-4" aria-hidden="true" />
                     Riwayat rilis
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={action.openApp}
-                    className="btn !border-paper/40 !text-paper hover:!border-paper hover:!bg-paper/10"
-                  >
-                    <ExternalLink className="h-4 w-4" />
+                  <button type="button" onClick={action.openApp} className="btn-outline-light">
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     Buka aplikasi
                   </button>
                 )}
               </div>
-              <p className="mt-4 max-w-lg text-[12px] leading-5 text-paper/60" aria-live="polite">
+
+              <p className="mt-5 max-w-lg text-[13px] leading-5 text-paper/65" aria-live="polite">
                 {action.note}
               </p>
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-paper/15 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">Versi APK</dt>
-                <dd className="mt-1.5 font-display text-xl font-bold">{SITE.apkVersion}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">Build</dt>
-                <dd className="mt-1.5 font-display text-xl font-bold">{SITE.apkBuild}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">Ukuran</dt>
-                <dd className="mt-1.5 font-display text-xl font-bold">{SITE.apkSize}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">Sistem</dt>
-                <dd className="mt-1.5 font-display text-xl font-bold">Android 7–15</dd>
-              </div>
-              <div className="col-span-2">
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">SHA-256</dt>
-                <dd className="mt-1.5 flex items-start gap-2 font-mono text-[11px] leading-5 text-paper/80">
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-6 self-start border-t border-paper/20 pt-8 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+              {specs.map((spec) => (
+                <div key={spec.label}>
+                  <dt className="text-[13px] font-semibold text-paper/55">{spec.label}</dt>
+                  <dd className="mt-1.5 whitespace-nowrap font-display text-2xl font-bold tabular-nums">{spec.value}</dd>
+                </div>
+              ))}
+              <div className="sm:col-span-2">
+                <dt className="text-[13px] font-semibold text-paper/55">SHA-256</dt>
+                <dd className="mt-2 flex items-start gap-3 rounded-2xl bg-paper/10 px-4 py-3 font-mono text-[12px] leading-5 text-paper/85">
                   <span className="min-w-0 flex-1 break-all">{SITE.sha256}</span>
                   <button
                     type="button"
                     onClick={() => void copyHash()}
-                    className="shrink-0 rounded-md border border-paper/25 p-1.5 transition-colors hover:bg-paper/10"
+                    className="shrink-0 rounded-full border border-paper/30 p-1.5 transition-colors hover:bg-paper/15"
                     aria-label="Salin SHA-256"
                   >
-                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                   </button>
                 </dd>
                 <p className="sr-only" aria-live="polite">{copied ? "SHA-256 tersalin" : ""}</p>

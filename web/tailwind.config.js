@@ -4,6 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        shell: "#EFE2CB",
         paper: {
           DEFAULT: "#FFF8EC",
           deep: "#F4E7D5",
@@ -23,6 +24,7 @@ export default {
           soft: "#FBE3DE",
         },
         moss: "#2E8B78",
+        "moss-deep": "#1F6B5B",
         line: "#E8DCCB",
       },
       fontFamily: {
@@ -33,6 +35,7 @@ export default {
       boxShadow: {
         soft: "0 1px 2px rgba(42, 32, 36, 0.05), 0 12px 32px rgba(42, 32, 36, 0.07)",
         lift: "0 2px 4px rgba(42, 32, 36, 0.07), 0 24px 48px rgba(42, 32, 36, 0.11)",
+        shell: "0 32px 64px -44px rgba(42, 32, 36, 0.55)",
       },
     },
   },

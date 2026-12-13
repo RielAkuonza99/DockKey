@@ -47,6 +47,11 @@ export const NAV = [
   { name: "FAQ", href: "#faq" },
 ];
 
+/** Spasi tak terputus untuk satuan (MB, versi) agar tidak patah di akhir baris. */
+export function nbsp(value) {
+  return String(value).replace(/ /g, "\u00A0");
+}
+
 export const TOOLS = [
   {
     slug: "am-generator",
@@ -61,7 +66,7 @@ export const TOOLS = [
     name: "YouTube",
     tagline: "Simpan video MP4 atau audio MP3 dari tautan publik",
     status: "active",
-    href: null,
+    href: "/tools/youtube",
     note: "Fitur di aplikasi DockKey",
   },
   {
@@ -69,7 +74,7 @@ export const TOOLS = [
     name: "TikTok",
     tagline: "Simpan video tanpa watermark atau ekstrak audionya",
     status: "active",
-    href: null,
+    href: "/tools/tiktok",
     note: "Fitur di aplikasi DockKey",
   },
   {
@@ -93,7 +98,7 @@ export const TOOLS = [
     name: "Vector IMG → SVG",
     tagline: "Ubah gambar raster menjadi SVG yang tetap tajam",
     status: "maintenance",
-    href: null,
+    href: "/tools/vectorize",
     note: "Maintenance - akses di aplikasi",
   },
 ];
