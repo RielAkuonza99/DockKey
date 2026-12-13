@@ -63,17 +63,6 @@ Build 18 membawa `expo-updates`, URL `https://u.expo.dev/88f3bef4-be16-4125-8ee7
 | Pesan | `release: migration build 2.0.0 + OTA` |
 | Permalink | https://u.expo.dev/update/01a23a7d-43c4-744e-9821-cb46783c48a3 |
 
-## Update production
-
-| Item | Nilai |
-|------|-------|
-| Group ID | `f208f7c5-10b5-49e5-a5d1-5b62fee7e757` |
-| Update Android | `01a23a7d-43c4-744e-9821-cb46783c48a3` |
-| Branch | `production` |
-| Runtime | `2.0.0` |
-| Launch asset hash | `ywhF4Elq_AnOEqFiuUf9y-Hd7ldkLr28daL72ZzNQt0` |
-| Pesan | `release: migration build 2.0.0 + OTA` |
-
 Update production dipublikasikan dari Termux dengan `--no-bytecode` karena `hermesc` x86_64 crash (`SIGILL`). Bundle tetap berisi kode final (hash sama dengan hasil export lokal). Untuk rilis production berikutnya, publish dari CI/mesin x86_64 agar memakai Hermes bytecode.
 
 ## Update tema 2.5.0 (runtime baru)
@@ -137,3 +126,45 @@ eas build:view 07195250-dbe4-4139-ba28-62f1df53a909
 # Hash APK
 sha256sum assets/source/dockkey.apk
 ```
+
+---
+
+## Rilis 3.0.0 stabil (Android 9–15)
+
+Versi aplikasi tetap **3.0.0** (tanpa label beta). Dukungan perangkat diperbarui
+menjadi **Android 9 (API 28) – Android 15 (API 35)**; `compileSdk` tetap 36 agar
+sesuai persyaratan Expo SDK 56.
+
+| Item | Nilai |
+|------|-------|
+| Versi | `3.0.0` |
+| APK terbit saat ini | build 24 (`DockKey-v3.0.0-build24.apk`) |
+| minSdk / targetSdk | 28 / 35 |
+| SHA-1 sertifikat rilis | `90:3D:CE:88:9A:B1:C1:38:3F:C5:B9:A3:04:F4:6D:16:E0:70:ED:F9` |
+| SHA-256 sertifikat rilis | `C7:51:AC:BA:55:16:A0:61:6C:6A:2B:40:D3:13:33:2F:2A:DB:7C:00:68:45:4B:5B:28:92:E2:94:A2:A1:2A:C9` |
+
+### Kendala build (per 13 Des 2026)
+
+Kuota build Android paket **Free** akun Expo sudah habis untuk bulan ini dan baru
+reset **1 Jan 2027**. Perintah build cloud gagal dengan pesan kuota meski unggahan
+proyek berhasil, jadi APK 3.0.0 berikutnya menunggu kuota atau upgrade akun.
+
+Pilihan saat kuota tersedia:
+
+```bash
+# 1) Build cloud (butuh kuota/plan)
+cd apps/mobile && eas build --platform android --profile production --non-interactive
+
+# 2) Publikasikan APK hasil build (unggah DBbyte -> metadata -> verifikasi)
+DBBYTE_API_KEY=... API_BASE_URL=https://dockkeybackend.vercel.app \
+RELEASE_PUBLISH_TOKEN=... node scripts/release.mjs \
+  --apk /path/DockKey.apk --version 3.0.0 --build <versionCode> \
+  --notes "DockKey 3.0.0: Kompres Dokumen, login Google, Android 9–15"
+
+# 3) Build lokal di mesin dengan JDK 17 + Android SDK (tanpa kuota cloud)
+cd apps/mobile && eas build --local --platform android --profile production
+```
+
+`scripts/release.mjs` membaca `minSdk`/`targetSdk` dari `apps/mobile/app.json`,
+memverifikasi ukuran + SHA-256 berkas di penyimpanan sebelum menerbitkan, dan
+menolak publikasi bila salah satu tidak cocok.
