@@ -93,7 +93,7 @@ export default function Header() {
         </nav>
         <a href={apkHref} download={SITE.apkFile} onClick={() => setOpen(false)} className="btn-primary mt-5 w-full">
           <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
-          Unduh APK stabil {SITE.apkVersion}
+          Unduh APK
         </a>
       </div>
     </header>

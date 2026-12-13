@@ -1,4 +1,4 @@
-import { ArrowUpRight, Image as ImageIcon, Instagram, Layers, Music2, Sparkles, Youtube } from "lucide-react";
+import { ArrowUpRight, FileText, Image as ImageIcon, Instagram, Layers, ListMusic, Music2, Sparkles, Youtube } from "lucide-react";
 import { TOOLS } from "../utils/constants";
 
 const toolIcons = {
@@ -8,6 +8,8 @@ const toolIcons = {
   instagram: Instagram,
   "remove-bg": Layers,
   vectorize: ImageIcon,
+  "tiktok-to-preset": ListMusic,
+  "document-compressor": FileText,
 };
 
 /** Blok warna bergantian: satu-satunya gerakan berani di halaman. */
@@ -17,8 +19,13 @@ const TONES = [
   { card: "bg-paper-deep text-ink", icon: "bg-paper text-ink" },
   { card: "bg-moss/10 text-ink", icon: "bg-paper text-moss" },
   { card: "bg-paper text-ink ring-1 ring-ink/10", icon: "bg-paper-deep text-ink" },
-  { card: "bg-paper text-ink border-2 border-dashed border-ink/25", icon: "bg-paper-deep text-ink" },
 ];
+
+/** Kartu khusus tool yang sedang maintenance — jangan tercampur ke rotasi warna. */
+const MAINTENANCE = {
+  card: "bg-paper text-ink border-2 border-dashed border-ink/25",
+  icon: "bg-paper-deep text-ink",
+};
 
 export default function Tools() {
   return (
@@ -29,16 +36,15 @@ export default function Tools() {
             Fitur di aplikasi DockKey
           </h2>
           <p className="mt-5 text-[16px] leading-relaxed text-ink-soft">
-            Semua tool di bawah ini tersedia di aplikasi mobile. Halaman unduh menyesuaikan tombolnya dengan
-            kondisi DockKey di perangkatmu.
+            Delapan tool, satu aplikasi. Semuanya jalan offline di ponselmu tanpa akun.
           </p>
         </div>
 
         <ul className="mt-11 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOOLS.map((tool, index) => {
             const Icon = toolIcons[tool.slug] ?? Sparkles;
-            const tone = TONES[index % TONES.length];
             const available = tool.status === "active";
+            const tone = available ? TONES[index % TONES.length] : MAINTENANCE;
             const dark = tone.card.includes("burgundy");
             const body = (
               <>

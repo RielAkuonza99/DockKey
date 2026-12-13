@@ -3,40 +3,32 @@ import { getAppLaunchUrl, isOlderVersion } from "../utils/app-link";
 import { useInstalledApp } from "./use-installed-app";
 
 /**
- * Satu keputusan UI untuk Hero dan bagian unduhan:
- * - terpasang & versi sesuai -> buka aplikasi (OTA dicek aplikasi saat dibuka)
- * - terpasang & versi lama -> unduh APK terbaru
- * - belum terdeteksi -> unduh APK, dengan tombol buka aplikasi sebagai fallback
+ * Satu keputusan UI untuk Hero dan bagian unduhan. Halaman web hanya menawarkan
+ * unduhan — membuka aplikasi tetap tanggung jawab aplikasi itu sendiri:
+ * - terpasang & versi lama -> "Perbarui aplikasi"
+ * - selainnya -> "Unduh APK" (tanpa versi di label; versi ada di informasi aplikasi)
  */
 export function useInstallAction() {
-  const { checked, app } = useInstalledApp();
+  const { app } = useInstalledApp();
   const installed = Boolean(app);
   const outdated = installed && isOlderVersion(app.version, SITE.apkVersion);
-
-  function openApp() {
-    window.location.href = getAppLaunchUrl();
-  }
 
   const downloadUrl = SITE.apkUrl || "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey.apk";
 
   return {
-    ready: checked,
     installed,
     outdated,
     version: app?.version ?? null,
-    primaryLabel: outdated
-      ? `Perbarui ke ${SITE.apkVersion}`
-      : installed
-        ? "Buka DockKey"
-        : `Unduh APK ${SITE.apkVersion}`,
-    primaryHref: !installed || outdated ? downloadUrl : null,
-    primaryDownload: !installed || outdated ? SITE.apkFile : null,
-    onPrimary: installed && !outdated ? openApp : null,
-    openApp,
+    primaryLabel: outdated ? "Perbarui aplikasi" : "Unduh APK",
+    primaryHref: downloadUrl,
+    primaryDownload: SITE.apkFile,
     note: outdated
-      ? `Versi ${app.version} terdeteksi. Pasang APK ${SITE.apkVersion} untuk mendapatkan versi terbaru.`
+      ? `Versi ${app.version} terdeteksi. Pasang versi terbaru ${SITE.apkVersion}.`
       : installed
-        ? "DockKey terpasang. Versi terbaru selalu tersedia di halaman ini; buka aplikasi untuk mulai memakai fitur."
-        : "DockKey belum terdeteksi di browser ini. Unduh APK resmi, atau buka aplikasi bila sudah terpasang.",
+        ? "DockKey sudah terpasang di perangkat ini."
+        : "Unduh APK resmi. Tanpa akun, tanpa iklan.",
+    openApp: () => {
+      window.location.href = getAppLaunchUrl();
+    },
   };
 }

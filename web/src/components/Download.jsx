@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDownToLine, Check, Copy, ExternalLink, Github } from "lucide-react";
+import { ArrowDownToLine, Check, Copy } from "lucide-react";
 import { useInstallAction } from "../hooks/use-install-action";
 import { SITE, nbsp } from "../utils/constants";
 
@@ -34,38 +34,14 @@ export default function Download() {
                 Pasang satu APK, dapatkan semua tool.
               </h2>
               <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-paper/75">
-                Rilis stabil {SITE.apkVersion} build {SITE.apkBuild}, katalog {SITE.version}. Halaman ini
-                menyesuaikan tombolnya dengan kondisi DockKey di perangkatmu.
+                Semua tool DockKey ada di satu APK — gratis, tanpa akun, tanpa iklan.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                {action.primaryHref ? (
-                  <a href={action.primaryHref} download={action.primaryDownload} className="btn-light">
-                    <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
-                    {action.primaryLabel}
-                  </a>
-                ) : (
-                  <button type="button" onClick={action.onPrimary} className="btn-light">
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    {action.primaryLabel}
-                  </button>
-                )}
-                {action.installed ? (
-                  <a
-                    href={SITE.releases}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-outline-light"
-                  >
-                    <Github className="h-4 w-4" aria-hidden="true" />
-                    Riwayat rilis
-                  </a>
-                ) : (
-                  <button type="button" onClick={action.openApp} className="btn-outline-light">
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    Buka aplikasi
-                  </button>
-                )}
+                <a href={action.primaryHref} download={action.primaryDownload} className="btn-light">
+                  <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
+                  {action.primaryLabel}
+                </a>
               </div>
 
               <p className="mt-5 max-w-lg text-[13px] leading-5 text-paper/65" aria-live="polite">
