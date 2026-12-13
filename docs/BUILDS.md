@@ -149,6 +149,13 @@ Kuota build Android paket **Free** akun Expo sudah habis untuk bulan ini dan bar
 reset **1 Jan 2027**. Perintah build cloud gagal dengan pesan kuota meski unggahan
 proyek berhasil, jadi APK 3.0.0 berikutnya menunggu kuota atau upgrade akun.
 
+Akun development baru (`rillku-development`) sudah disiapkan, tetapi belum
+memiliki akses ke proyek EAS lama (`@rillku/dockkey`). Token robot akun tersebut
+ditolak dengan `Entity Not Authorized` saat `eas project:info`, dan undangan via
+GraphQL juga ditolak (`Not authorized`). Pemilik akun `rillku` harus menambahkan
+`rillku-development` sebagai member/project collaborator di dashboard Expo sebelum
+build dengan akun baru dapat dijalankan.
+
 Pilihan saat kuota tersedia:
 
 ```bash
