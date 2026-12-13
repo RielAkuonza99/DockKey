@@ -37,6 +37,56 @@ export default function AdminDashboard({ user, onSignedOut }) {
   const [state, setState] = useState({ loading: true, error: "", items: [] });
   const [payments, setPayments] = useState({ loading: true, error: "", items: [], totals: null });
   const [users, setUsers] = useState({ loading: true, error: "", items: [], totals: null, period: "" });
+  const [plans, setPlans] = useState([]);
+  const [planDraft, setPlanDraft] = useState({});
+  const [planBusy, setPlanBusy] = useState("");
+  const [planNotice, setPlanNotice] = useState({ id: "", text: "", error: false });
+  const [releaseOpen, setReleaseOpen] = useState(false);
+  const [releaseBusy, setReleaseBusy] = useState(false);
+  const [releaseMessage, setReleaseMessage] = useState({ text: "", error: false });
+  const [releaseDraft, setReleaseDraft] = useState({
+    version: "",
+    build: "",
+    fileName: "",
+    bytes: "",
+    sha256: "",
+    minSdk: "24",
+    notes: "",
+    mandatory: false
+  });
+
+  /**
+   * Registers a release whose APK is already in DBbyte storage. The backend
+   * verifies the stored file size and SHA-256 before publishing, so a typo can
+   * never point users to a broken download.
+   */
+  async function submitRelease(event) {
+    event.preventDefault();
+    setReleaseBusy(true);
+    setReleaseMessage({ text: "", error: false });
+    try {
+      const meta = {
+        platform: "android",
+        version: releaseDraft.version.trim(),
+        build: Number(releaseDraft.build),
+        fileName: releaseDraft.fileName.trim(),
+        bytes: Number(releaseDraft.bytes),
+        sha256: releaseDraft.sha256.trim().toLowerCase(),
+        minSdk: Number(releaseDraft.minSdk) || 24,
+        notes: releaseDraft.notes.trim() || undefined,
+        mandatory: releaseDraft.mandatory === true
+      };
+      await api.publishRelease(meta);
+      setReleaseMessage({ text: `Rilis v${meta.version} build ${meta.build} terdaftar.`, error: false });
+      setReleaseOpen(false);
+      setReleaseDraft({ version: "", build: "", fileName: "", bytes: "", sha256: "", minSdk: "24", notes: "", mandatory: false });
+      await load();
+    } catch (error) {
+      setReleaseMessage({ text: error.message, error: true });
+    } finally {
+      setReleaseBusy(false);
+    }
+  }
 
   async function loadUsers() {
     setUsers((current) => ({ ...current, loading: true, error: "" }));
@@ -51,6 +101,41 @@ export default function AdminDashboard({ user, onSignedOut }) {
       });
     } catch (error) {
       setUsers({ loading: false, error: error.message, items: [], totals: null, period: "" });
+    }
+  }
+
+  async function loadPlans() {
+    try {
+      const body = await api.plans();
+      setPlans(body?.data?.items ?? []);
+    } catch {
+      setPlans([]);
+    }
+  }
+
+  /**
+   * Manual plan grant: the fallback for transfers and donations while the DOKU
+   * merchant account is inactive. Limits follow the plan catalogue.
+   */
+  async function savePlan(item) {
+    const planCode = planDraft[item.id] ?? item.planCode ?? "free";
+    setPlanBusy(item.id);
+    setPlanNotice({ id: item.id, text: "", error: false });
+    try {
+      const body = await api.adminSetUserPlan({ userId: item.id, planCode });
+      const data = body?.data;
+      setPlanNotice({
+        id: item.id,
+        text: data?.currentPeriodEnd
+          ? `${data.planName} aktif sampai ${formatDate(data.currentPeriodEnd)}`
+          : "Kembali ke paket Free",
+        error: false
+      });
+      await loadUsers();
+    } catch (error) {
+      setPlanNotice({ id: item.id, text: error.message, error: true });
+    } finally {
+      setPlanBusy("");
     }
   }
 
@@ -83,6 +168,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
     load();
     loadPayments();
     loadUsers();
+    loadPlans();
   }, []);
 
   async function signOut() {
@@ -125,10 +211,75 @@ export default function AdminDashboard({ user, onSignedOut }) {
             <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
               <Package className="h-4 w-4 text-coral" /> Riwayat rilis
             </h2>
-            <button type="button" onClick={load} disabled={state.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
-              <RefreshCw className={`h-3 w-3 ${state.loading ? "animate-spin" : ""}`} /> Muat ulang
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setReleaseOpen((open) => !open)}
+                className="rounded-xl border border-coral/40 px-3 py-1.5 text-[11px] font-bold text-coral hover:border-coral"
+              >
+                {releaseOpen ? "Tutup" : "Daftarkan rilis"}
+              </button>
+              <button type="button" onClick={load} disabled={state.loading} className="inline-flex items-center gap-2 rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold hover:border-paper/40 disabled:opacity-50">
+                <RefreshCw className={`h-3 w-3 ${state.loading ? "animate-spin" : ""}`} /> Muat ulang
+              </button>
+            </div>
           </div>
+          {releaseOpen ? (
+            <form onSubmit={(event) => void submitRelease(event)} className="border-b border-paper/10 px-5 py-4">
+              <p className="text-[12px] text-paper/50">
+                Unggah APK ke penyimpanan lebih dulu, lalu daftarkan metadatanya. Ukuran dan SHA-256 diperiksa ulang oleh server.
+              </p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {[
+                  { key: "version", label: "Versi", placeholder: "3.1.0", required: true },
+                  { key: "build", label: "Build", placeholder: "25", required: true },
+                  { key: "fileName", label: "Nama berkas", placeholder: "DockKey-v3.1.0-build25.apk", required: true },
+                  { key: "bytes", label: "Ukuran (byte)", placeholder: "50141500", required: true },
+                  { key: "sha256", label: "SHA-256", placeholder: "02fff97f…", required: true },
+                  { key: "minSdk", label: "Min SDK", placeholder: "24" }
+                ].map((field) => (
+                  <label key={field.key} className="flex flex-col gap-1">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">{field.label}</span>
+                    <input
+                      value={releaseDraft[field.key]}
+                      onChange={(event) => setReleaseDraft((current) => ({ ...current, [field.key]: event.target.value }))}
+                      placeholder={field.placeholder}
+                      required={field.required}
+                      className="rounded-xl border border-paper/15 bg-ink px-3 py-2 font-mono text-[11px] text-paper placeholder:text-paper/25"
+                    />
+                  </label>
+                ))}
+              </div>
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">Catatan rilis</span>
+                <textarea
+                  value={releaseDraft.notes}
+                  onChange={(event) => setReleaseDraft((current) => ({ ...current, notes: event.target.value }))}
+                  rows={2}
+                  placeholder="Perubahan pada rilis ini"
+                  className="rounded-xl border border-paper/15 bg-ink px-3 py-2 text-[12px] text-paper placeholder:text-paper/25"
+                />
+              </label>
+              <div className="mt-3 flex flex-wrap items-center gap-4">
+                <label className="inline-flex items-center gap-2 text-[12px] text-paper/70">
+                  <input
+                    type="checkbox"
+                    checked={releaseDraft.mandatory}
+                    onChange={(event) => setReleaseDraft((current) => ({ ...current, mandatory: event.target.checked }))}
+                  />
+                  Update wajib (tidak bisa ditutup pengguna)
+                </label>
+                <button type="submit" disabled={releaseBusy} className="rounded-xl border border-coral/50 bg-coral/15 px-4 py-2 text-[12px] font-bold text-coral hover:border-coral disabled:opacity-50">
+                  {releaseBusy ? "Mendaftarkan…" : "Terbitkan rilis"}
+                </button>
+                {releaseMessage.text ? (
+                  <span className={releaseMessage.error ? "text-[11px] text-red-300" : "text-[11px] text-emerald-300"}>
+                    {releaseMessage.text}
+                  </span>
+                ) : null}
+              </div>
+            </form>
+          ) : null}
           {state.error ? (
             <p className="px-5 py-6 text-[13px] text-red-300">{state.error}</p>
           ) : state.loading ? (
@@ -201,9 +352,38 @@ export default function AdminDashboard({ user, onSignedOut }) {
                         </p>
                       </td>
                       <td className="px-5 py-3">
-                        <span className="rounded-full bg-paper/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper/70">
-                          {item.planName ?? item.planCode ?? "Free"}
-                        </span>
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={planDraft[item.id] ?? item.planCode ?? "free"}
+                              onChange={(event) => setPlanDraft((current) => ({ ...current, [item.id]: event.target.value }))}
+                              className="rounded-lg border border-paper/15 bg-ink px-2 py-1 text-[11px] font-semibold text-paper"
+                            >
+                              {(plans.length ? plans : [{ code: "free", name: "Free" }]).map((plan) => (
+                                <option key={plan.code} value={plan.code}>
+                                  {plan.name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => void savePlan(item)}
+                              disabled={planBusy === item.id}
+                              className="rounded-lg border border-coral/40 px-2 py-1 text-[11px] font-bold text-coral hover:border-coral disabled:opacity-50"
+                            >
+                              {planBusy === item.id ? "…" : "Simpan"}
+                            </button>
+                          </div>
+                          {planNotice.id === item.id && planNotice.text ? (
+                            <span className={planNotice.error ? "text-[10px] text-red-300" : "text-[10px] text-emerald-300"}>
+                              {planNotice.text}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-paper/35">
+                              {item.planCode === "free" ? "Tanpa langganan aktif" : `Aktif: ${item.planName}`}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       {["activation", "media", "removebg", "vectorize"].map((key) => (
                         <td key={key} className="px-5 py-3 font-mono text-[11px] text-paper/65">

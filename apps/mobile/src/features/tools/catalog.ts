@@ -134,13 +134,12 @@ export const tools: Tool[] = [
   },
   {
     slug: "document-compressor",
-    title: "Document Compressor",
-    subtitle: "PDF, DOCX, TXT, MD",
+    title: "Kompres Dokumen",
+    subtitle: "Perkecil ukuran PDF",
     category: "document",
     icon: FileArchive,
-    status: "soon",
-    description: "Memperkecil ukuran dokumen PDF, DOCX, TXT, dan MD tanpa merusak isi.",
-    planned: ["Pilih dokumen dari penyimpanan", "Pilih tingkat kompresi", "Simpan hasil ke perangkat"]
+    status: "active",
+    href: "/tools/document-compressor"
   }
 ];
 

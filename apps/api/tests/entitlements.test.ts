@@ -23,8 +23,14 @@ describe("entitlements", () => {
   });
 
   it("detects fully unlimited plans", () => {
-    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1 }), true);
-    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: 5 }), false);
+    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1, document: -1 }), true);
+    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1, document: 5 }), false);
+  });
+
+  it("charges the document family with its own limit", () => {
+    assert.equal(FREE_LIMITS.document, 1);
+    assert.equal(normalizeLimits({ document: 10 }).document, 10);
+    assert.equal(normalizeLimits({}).document, FREE_LIMITS.document);
   });
 
   it("never reports negative remaining usage", () => {

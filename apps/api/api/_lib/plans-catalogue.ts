@@ -27,7 +27,7 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     name: "Free",
     priceIdr: 0,
     interval: "month",
-    toolLimits: { activation: 3, media: 3, removebg: 2, vectorize: 1 },
+    toolLimits: { activation: 3, media: 3, removebg: 2, vectorize: 1, document: 1 },
     features: ["Akses semua tool dasar", "Kuota harian terbatas", "Riwayat lokal di perangkat"],
     active: true
   },
@@ -37,8 +37,8 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     name: "Premium",
     priceIdr: 5000,
     interval: "week",
-    toolLimits: { activation: 20, media: 20, removebg: 15, vectorize: 5 },
-    features: ["Kuota harian lebih besar", "Semua tool downloader", "Hapus latar & vektor", "Dukungan prioritas"],
+    toolLimits: { activation: 20, media: 20, removebg: 15, vectorize: 5, document: 10 },
+    features: ["Kuota harian lebih besar", "Semua tool downloader", "Hapus latar, vektor, kompres dokumen", "Dukungan prioritas"],
     active: true
   },
   {
@@ -47,8 +47,8 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     name: "Member Sultan",
     priceIdr: 35000,
     interval: "month",
-    toolLimits: { activation: 100, media: 100, removebg: 60, vectorize: 20 },
-    features: ["Kuota harian tinggi", "Semua tool aktif", "Prioritas antrean", "Dukungan prioritas"],
+    toolLimits: { activation: 100, media: 100, removebg: 60, vectorize: 20, document: 50 },
+    features: ["Kuota harian tinggi", "Semua tool aktif", "Kompres dokumen lebih banyak", "Dukungan prioritas"],
     active: true
   },
   {
@@ -57,7 +57,7 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     name: "Donatur Sultan",
     priceIdr: 50000,
     interval: "month",
-    toolLimits: { activation: -1, media: -1, removebg: -1, vectorize: -1 },
+    toolLimits: { activation: -1, media: -1, removebg: -1, vectorize: -1, document: -1 },
     features: ["Tanpa batas harian", "Semua tool aktif", "Akses API web (segera)", "Dukungan proyek DockKey"],
     active: true
   }

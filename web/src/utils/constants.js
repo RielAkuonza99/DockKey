@@ -89,6 +89,14 @@ export const TOOLS = [
     note: "Fitur di aplikasi DockKey",
   },
   {
+    slug: "document-compressor",
+    name: "Kompres Dokumen",
+    tagline: "Perkecil ukuran PDF langsung dari ponsel",
+    status: "active",
+    href: null,
+    note: "Fitur di aplikasi DockKey",
+  },
+  {
     slug: "vectorize",
     name: "Vector IMG → SVG",
     tagline: "Ubah gambar raster menjadi SVG yang tetap tajam",

@@ -10,6 +10,16 @@ export type ReleaseNote = {
  */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "3.1.0",
+    title: "DockKey 3.1",
+    notes: [
+      "Tool baru Kompres Dokumen: PDF jadi lebih ringan tanpa mengubah isi.",
+      "Masuk dengan Google untuk profil, foto, dan status langganan.",
+      "Hapus latar punya penyedia cadangan tambahan agar lebih jarang gagal.",
+      "Kuota harian kini mencakup Kompres Dokumen, dengan batas berbeda per paket."
+    ]
+  },
+  {
     version: "3.0.0",
     title: "DockKey 3.0 Beta",
     notes: [

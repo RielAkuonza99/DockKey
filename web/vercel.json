@@ -92,6 +92,11 @@
   ],
   "redirects": [
     {
+      "source": "/assets/source/dockkey.apk",
+      "destination": "https://dockkeybackend.vercel.app/api/v2/releases/download/latest",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

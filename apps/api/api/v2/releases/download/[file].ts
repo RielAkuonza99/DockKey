@@ -17,21 +17,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return errorResponse(res, 405, "METHOD_NOT_ALLOWED", "Gunakan GET untuk endpoint ini.");
   }
 
-  const file = String(req.query.file ?? "");
-  if (!/^[A-Za-z0-9._-]+\.apk$/.test(file)) {
+  const requested = String(req.query.file ?? "");
+  // "latest" is a stable alias so /assets/source/dockkey.apk on the site keeps
+  // working across releases without editing the redirect target.
+  const wantsLatest = requested === "latest";
+  if (!wantsLatest && !/^[A-Za-z0-9._-]+\.apk$/.test(requested)) {
     return errorResponse(res, 400, "INVALID_FILE", "Nama file tidak valid.");
   }
 
   try {
     // Only the currently published APK is served.
     const release = await latestRelease();
-    if (!release || release.fileName !== file) {
+    if (!release) {
+      return errorResponse(res, 404, "NOT_FOUND", "Belum ada rilis yang dipublikasikan.");
+    }
+    const file = wantsLatest ? release.fileName : requested;
+    if (file !== release.fileName) {
       return errorResponse(res, 404, "NOT_FOUND", "Rilis tidak ditemukan.");
     }
     const object = await openObject(file);
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", `attachment; filename="${file}"`);
-    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.setHeader("Cache-Control", wantsLatest ? "public, max-age=300" : "public, max-age=3600");
     if (object.size) res.setHeader("Content-Length", String(object.size));
     if (req.method === "HEAD") return res.status(200).end();
     const nodeStream = Readable.fromWeb(object.stream as Parameters<typeof Readable.fromWeb>[0]);
