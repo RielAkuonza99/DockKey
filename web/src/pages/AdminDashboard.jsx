@@ -25,6 +25,16 @@ function formatRupiah(value) {
   }
 }
 
+/** Daily usage families, mirroring the API's UsageKey list. */
+const USAGE_COLUMNS = [
+  ["activation", "Aktivasi"],
+  ["media", "Downloader"],
+  ["removebg", "Hapus latar"],
+  ["vectorize", "Vektor"],
+  ["document", "Kompres"],
+  ["preset", "Preset AM"]
+];
+
 const paymentStatusLabel = {
   paid: "Lunas",
   pending: "Menunggu",
@@ -382,7 +392,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
             <p className="px-5 py-6 text-[13px] text-paper/50">Belum ada pengguna.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-[12px]">
+              <table className="w-full min-w-[980px] text-left text-[12px]">
                 <thead className="text-[10px] uppercase tracking-[0.12em] text-paper/35">
                   <tr className="border-b border-paper/10">
                     <th className="px-5 py-3 font-semibold">Pengguna</th>
@@ -391,6 +401,8 @@ export default function AdminDashboard({ user, onSignedOut }) {
                     <th className="px-5 py-3 font-semibold">Downloader</th>
                     <th className="px-5 py-3 font-semibold">Hapus latar</th>
                     <th className="px-5 py-3 font-semibold">Vektor</th>
+                    <th className="px-5 py-3 font-semibold">Kompres</th>
+                    <th className="px-5 py-3 font-semibold">Preset AM</th>
                     <th className="px-5 py-3 font-semibold">Terdaftar</th>
                   </tr>
                 </thead>
@@ -438,7 +450,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
                           )}
                         </div>
                       </td>
-                      {["activation", "media", "removebg", "vectorize"].map((key) => (
+                      {USAGE_COLUMNS.map(([key]) => (
                         <td key={key} className="px-5 py-3 font-mono text-[11px] text-paper/65">
                           {item.usage?.[key] ?? 0}
                         </td>
