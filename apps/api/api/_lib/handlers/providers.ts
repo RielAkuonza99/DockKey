@@ -35,7 +35,8 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
         media,
         removebg: Boolean(config.CUOUTLABS_API || config.USEKNOCKOUT_API || ilove),
         vectorize: config.VECTORIZE_MAINTENANCE !== "true",
-        document: ilove || Boolean(config.CLOUDCONVERT_API.trim())
+        document: ilove || Boolean(config.CLOUDCONVERT_API.trim()),
+        preset: media
       }
     },
     meta: { action: "providers" }

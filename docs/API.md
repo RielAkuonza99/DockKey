@@ -170,7 +170,7 @@ Only booleans and the (public) Google OAuth client ID are exposed — never keys
     "auth": { "emailOtp": true, "google": true },
     "googleClientId": "....apps.googleusercontent.com",
     "payments": false,
-    "tools": { "media": true, "removebg": true, "vectorize": false, "document": true }
+    "tools": { "media": true, "removebg": true, "vectorize": false, "document": true, "preset": true }
   },
   "meta": { "action": "providers" }
 }
