@@ -71,7 +71,7 @@ Removes the background of an image and returns a transparent PNG. Provider keys 
 ```
 
 - `image` — PNG, JPG, or WebP; maximum 3 MB after decoding (Vercel body limit applies).
-- Provider chain: Cutout Labs (primary) → useknockout (failover only on quota/5xx/timeout).
+- Provider chain: Cutout Labs → useknockout → iLoveAPI `removebackgroundimage` (failover only on quota/5xx/timeout/network).
 - Rate limit: 6 requests per minute per IP.
 
 Response:
@@ -97,10 +97,11 @@ Request body:
 
 Only single public video URLs are accepted. Playlists, channels, profiles,
 LIVE rooms, non-HTTPS links, and unknown hosts are rejected with `422`.
-The backend calls FastSaver (`https://api.fastsaver.io`) as the primary
-provider and automatically switches to InterAPI (`https://api.interapi.dev`)
-when FastSaver is out of credits, rate-limited, or unavailable. Provider keys
-are server-side only.
+Instagram Reels/video posts (`/reel/`, `/reels/`, `/p/`, `/tv/`) are supported
+through APIPedia. The backend tries FastSaver, then APIPedia, then InterAPI, and
+switches automatically when a provider runs out of credits, is rate-limited, or
+is unavailable. Provider keys are server-side only. The responding provider is
+returned in `meta.provider`.
 
 Successful response:
 
@@ -116,7 +117,62 @@ Successful response:
       { "id": "video-best", "kind": "video", "label": "MP4", "ext": "mp4", "url": "https://..." }
     ]
   },
-  "meta": { "action": "media-resolve" }
+  "meta": { "action": "media-resolve", "provider": "FastSaver" }
+}
+```
+
+### Compress a PDF
+
+`POST /api/v1/document`
+
+Request body:
+
+```json
+{
+  "file": "<base64 PDF>",
+  "filename": "laporan.pdf",
+  "level": "recommended"
+}
+```
+
+`level` is one of `low`, `recommended` (default), or `extreme`. Payloads are
+limited to `DOCUMENT_MAX_BYTES` (3 MB by default) because the body is base64
+JSON. iLoveAPI compresses first; CloudConvert (`optimize`, profile `web`) is the
+automatic fallback when iLoveAPI is out of credits, rate-limited, or down.
+Charged once to the `document` daily family, even when the chain fails over.
+
+Successful response:
+
+```json
+{
+  "data": {
+    "data": "<base64 PDF>",
+    "format": "pdf",
+    "inputBytes": 13264,
+    "outputBytes": 9792,
+    "provider": "iLoveAPI",
+    "level": "recommended"
+  },
+  "meta": { "action": "document.compress", "provider": "iLoveAPI" }
+}
+```
+
+### Provider capability flags
+
+`GET /api/v1/providers`
+
+Returns which login methods and tool families are enabled on this deployment.
+Only booleans and the (public) Google OAuth client ID are exposed — never keys.
+
+```json
+{
+  "data": {
+    "auth": { "emailOtp": true, "google": true },
+    "googleClientId": "....apps.googleusercontent.com",
+    "payments": false,
+    "tools": { "media": true, "removebg": true, "vectorize": false, "document": true }
+  },
+  "meta": { "action": "providers" }
 }
 ```
 
