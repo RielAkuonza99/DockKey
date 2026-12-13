@@ -22,6 +22,7 @@ Sertifikat production sama untuk semua build, sehingga APK baru dapat dipasang d
 
 | Varian | Build ID | Version code | Package | Channel | Ukuran | SHA-256 |
 |--------|----------|-------------|---------|---------|--------|---------|
+| Production (akun rillku-development) | `1dbdfee4-6a1f-420c-a811-fedbf3a18bf2` | 26 | `com.dockkey.app` | `production` | 59.968.005 byte | `19515b126a8560c998d87f5be5861bf27b30a32432b8fb0cf5f34d62f34ff1e1` |
 | Production (Phase 0 3.0) | `1040768b-fc69-47a6-9aa1-b529d292f18c` | 19 | `com.dockkey.app` | `production` | 51.700.725 byte | `a715d0effe3072f24c8308806c4b56972a03a591a73a8fe7ca950c9d5bf96ea4` |
 | Production (perbaikan tema) | `d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851` | 18 | `com.dockkey.app` | `production` | 51.700.477 byte | `f6433847dbc37627a3a8b134aaa4b128bc119f07c1c44e5dda3125a0d6e31c79` |
 | Production | `fb7b517c-8d94-4778-a431-7a5606f6afb1` | 6 | `com.dockkey.app` | `production` | 36.516.574 byte | `ed8bae8cd4b9abb87d968670f6acbda1af5a3f5305751f8fab4fba47b61dc84a` |
@@ -29,6 +30,7 @@ Sertifikat production sama untuk semua build, sehingga APK baru dapat dipasang d
 
 Tautan:
 
+- Build 26 (3.0.0 final): https://expo.dev/accounts/rillku-development/projects/dockkey/builds/1dbdfee4-6a1f-420c-a811-fedbf3a18bf2
 - Production build 19 (Phase 0): https://expo.dev/accounts/rillku/projects/dockkey/builds/1040768b-fc69-47a6-9aa1-b529d292f18c
 - Production APK 19: https://expo.dev/artifacts/eas/CDDSBDcbHqiey_Js5Jv_US4j3hS3NBLgrhJhvTkhAVY.apk
 - Production build (tema): https://expo.dev/accounts/rillku/projects/dockkey/builds/d3eb7b37-ed68-42b2-a3f8-d9d9d3ed5851
@@ -139,7 +141,7 @@ sesuai persyaratan Expo SDK 56.
 | Item | Nilai |
 |------|-------|
 | Versi | `3.0.0` |
-| APK terbit saat ini | build 24 (`DockKey-v3.0.0-build24.apk`) |
+| APK terbit saat ini | build 26 (`DockKey-v3.0.0-build26.apk`) |
 | minSdk / targetSdk | 28 / 35 |
 | SHA-1 sertifikat rilis | `90:3D:CE:88:9A:B1:C1:38:3F:C5:B9:A3:04:F4:6D:16:E0:70:ED:F9` |
 | SHA-256 sertifikat rilis | `C7:51:AC:BA:55:16:A0:61:6C:6A:2B:40:D3:13:33:2F:2A:DB:7C:00:68:45:4B:5B:28:92:E2:94:A2:A1:2A:C9` |

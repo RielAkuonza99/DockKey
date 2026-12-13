@@ -1,15 +1,15 @@
 {
   "catalogVersion": "3.0.0",
   "apkVersion": "3.0.0",
-  "apkBuild": 24,
-  "apkFile": "DockKey-v3.0.0-build24.apk",
-  "apkSize": "50,14 MB",
-  "apkBytes": 50141500,
-  "sha256": "02fff97fe71e03489e9d040b6c6896f27d8780ff545e85907e6ff771fe134f90",
-  "publishedAt": "2026-12-12T18:13:43.973Z",
-  "minSdk": 24,
+  "apkBuild": 26,
+  "apkFile": "DockKey-v3.0.0-build26.apk",
+  "apkSize": "59,97 MB",
+  "apkBytes": 59968005,
+  "sha256": "19515b126a8560c998d87f5be5861bf27b30a32432b8fb0cf5f34d62f34ff1e1",
+  "publishedAt": "2026-12-13T08:50:24.041Z",
+  "minSdk": 28,
   "targetSdk": 35,
   "mandatory": false,
-  "notes": "DockKey 3.0 (build 24): Instagram di Downloader, kuota harian per tool, profil akun dengan status langganan, hapus latar simpan PNG ke galeri, riwayat di kanan atas, notifikasi pembaruan tidak berulang.",
-  "url": "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build24.apk"
+  "notes": "DockKey 3.0 (build 26): Kompres Dokumen, TikTok → Preset AM, Vector IMG → SVG aktif, login Google, kuota harian per tool, Android 9–15.",
+  "url": "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build26.apk"
 }
