@@ -54,6 +54,19 @@ export default function AdminDashboard({ user, onSignedOut }) {
     notes: "",
     mandatory: false
   });
+  const [releaseEdit, setReleaseEdit] = useState({ build: 0, notes: "", saving: false, message: "" });
+
+  /** Edits the notes of an already published release (artifact stays as-is). */
+  async function saveReleaseNotes(build) {
+    setReleaseEdit((current) => ({ ...current, saving: true, message: "" }));
+    try {
+      await api.updateRelease({ build, notes: releaseEdit.notes.trim() || null });
+      setReleaseEdit({ build: 0, notes: "", saving: false, message: "" });
+      await load();
+    } catch (error) {
+      setReleaseEdit((current) => ({ ...current, saving: false, message: error.message }));
+    }
+  }
 
   /**
    * Registers a release whose APK is already in DBbyte storage. The backend
@@ -296,8 +309,48 @@ export default function AdminDashboard({ user, onSignedOut }) {
                       {item.mandatory && <span className="ml-2 rounded-full bg-coral/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-coral">Wajib</span>}
                     </p>
                     <p className="mt-0.5 text-[12px] text-paper/45">{item.fileName} · {(item.bytes / 1_000_000).toFixed(2)} MB · {formatDate(item.publishedAt)}</p>
+                    {item.notes ? <p className="mt-1 max-w-[52ch] text-[11px] leading-5 text-paper/35">{item.notes}</p> : null}
                   </div>
-                  <code className="truncate font-mono text-[10px] text-paper/30">{item.sha256.slice(0, 16)}…</code>
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <code className="truncate font-mono text-[10px] text-paper/30">{item.sha256.slice(0, 16)}…</code>
+                    {releaseEdit.build === item.build ? (
+                      <div className="flex w-full flex-col gap-2 sm:w-[320px]">
+                        <textarea
+                          value={releaseEdit.notes}
+                          onChange={(event) => setReleaseEdit((current) => ({ ...current, notes: event.target.value }))}
+                          rows={2}
+                          placeholder="Catatan rilis"
+                          className="rounded-xl border border-paper/15 bg-ink px-3 py-2 text-[12px] text-paper placeholder:text-paper/25"
+                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={releaseEdit.saving}
+                            onClick={() => void saveReleaseNotes(item.build)}
+                            className="rounded-xl border border-coral/50 bg-coral/15 px-3 py-1.5 text-[11px] font-bold text-coral hover:border-coral disabled:opacity-50"
+                          >
+                            {releaseEdit.saving ? "Menyimpan…" : "Simpan catatan"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setReleaseEdit({ build: 0, notes: "", saving: false, message: "" })}
+                            className="rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold text-paper/70 hover:border-paper/40"
+                          >
+                            Batal
+                          </button>
+                          {releaseEdit.message ? <span className="text-[10px] text-red-300">{releaseEdit.message}</span> : null}
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setReleaseEdit({ build: item.build, notes: item.notes ?? "", saving: false, message: "" })}
+                        className="rounded-xl border border-paper/15 px-3 py-1.5 text-[11px] font-semibold text-paper/70 hover:border-paper/40"
+                      >
+                        Ubah catatan
+                      </button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

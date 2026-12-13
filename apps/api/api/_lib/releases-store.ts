@@ -79,6 +79,35 @@ export async function findReleaseByBuild(build: number): Promise<ReleaseRecord |
 }
 
 /**
+ * Updates the editable metadata of a published release (notes and the mandatory
+ * flag). The artifact itself is immutable: build, file name and SHA-256 stay.
+ */
+export async function updateReleaseMeta(
+  build: number,
+  patch: { notes?: string | null; mandatory?: boolean },
+  actorId: string | null
+): Promise<ReleaseRecord | null> {
+  const db = requireDb();
+  const [row] = await db
+    .update(releases)
+    .set({
+      ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
+      ...(patch.mandatory !== undefined ? { mandatory: patch.mandatory } : {})
+    })
+    .where(eq(releases.build, build))
+    .returning();
+  if (!row) return null;
+
+  await db.insert(auditLogs).values({
+    actorId,
+    action: "release.update",
+    target: `android:${build}`,
+    metadata: { notes: patch.notes ?? null, mandatory: patch.mandatory ?? null }
+  });
+  return toRecord(row);
+}
+
+/**
  * Verifies that the APK uploaded to DBbyte matches the metadata (size and
  * SHA-256) before registering the release row. Throws when the object is
  * missing or does not match.
