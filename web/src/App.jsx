@@ -100,23 +100,25 @@ export default function App() {
   void SITE;
 
   return (
-    <div className="min-h-screen">
-      <a
-        href="#konten"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:border-2 focus:border-ink focus:bg-paper focus:px-4 focus:py-2.5 focus:font-display focus:text-sm focus:font-semibold focus:text-ink focus:shadow-soft"
-      >
-        Lewati ke konten
-      </a>
-      <Header />
-      <main id="konten" tabIndex={-1}>
-        <Hero />
-        <Tools />
-        <Download />
-        <Security />
-        <Faq />
-        <Support />
-      </main>
-      <Footer />
+    <div className="min-h-screen px-2.5 py-2.5 sm:px-4 sm:py-4">
+      <div className="shell">
+        <a
+          href="#konten"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:border-2 focus:border-ink focus:bg-paper focus:px-4 focus:py-2.5 focus:font-display focus:text-sm focus:font-semibold focus:text-ink focus:shadow-soft"
+        >
+          Lewati ke konten
+        </a>
+        <Header />
+        <main id="konten" tabIndex={-1}>
+          <Hero />
+          <Tools />
+          <Download />
+          <Security />
+          <Faq />
+          <Support />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }
