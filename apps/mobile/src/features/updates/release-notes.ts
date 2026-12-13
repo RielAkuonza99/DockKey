@@ -10,23 +10,14 @@ export type ReleaseNote = {
  */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: "3.1.0",
-    title: "DockKey 3.1",
+    version: "3.0.0",
+    title: "DockKey 3.0",
     notes: [
       "Tool baru Kompres Dokumen: PDF jadi lebih ringan tanpa mengubah isi.",
       "Masuk dengan Google untuk profil, foto, dan status langganan.",
-      "Hapus latar punya penyedia cadangan tambahan agar lebih jarang gagal.",
-      "Kuota harian kini mencakup Kompres Dokumen, dengan batas berbeda per paket."
-    ]
-  },
-  {
-    version: "3.0.0",
-    title: "DockKey 3.0 Beta",
-    notes: [
-      "Instagram ditambahkan ke Downloader, lengkap dengan pilihan video dan audio.",
-      "Kuota harian per tool, dengan status langganan dan sisa pemakaian di profil.",
-      "Hapus latar kini menyimpan PNG langsung ke galeri.",
-      "Riwayat dipindah ke ikon di kanan atas; pemberitahuan pembaruan tidak lagi berulang."
+      "Instagram ditambahkan ke Downloader, lengkap kuota harian per tool.",
+      "Hapus latar menyimpan PNG ke galeri, dengan penyedia cadangan tambahan.",
+      "Riwayat dipindah ke ikon kanan atas; notifikasi pembaruan tidak berulang."
     ]
   },
   {

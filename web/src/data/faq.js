@@ -27,7 +27,7 @@ export const FAQ = [
   },
   {
     q: "Android versi apa yang didukung?",
-    a: "DockKey mendukung Android 7 sampai Android 15. Build tersedia untuk perangkat 64-bit dan 32-bit agar tetap kompatibel dengan perangkat lama.",
+    a: "DockKey mendukung Android 9 sampai Android 15. Build tersedia untuk perangkat 64-bit dan 32-bit agar tetap kompatibel dengan perangkat lama.",
   },
   {
     q: "Apakah sumber kode DockKey tersedia?",

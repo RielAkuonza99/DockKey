@@ -10,6 +10,6 @@
   "minSdk": 24,
   "targetSdk": 35,
   "mandatory": false,
-  "notes": "DockKey 3.0 Beta (build 24): Instagram di Downloader, kuota harian per tool, profil akun dengan status langganan, hapus latar simpan PNG ke galeri, riwayat di kanan atas, notifikasi pembaruan tidak berulang.",
+  "notes": "DockKey 3.0 (build 24): Instagram di Downloader, kuota harian per tool, profil akun dengan status langganan, hapus latar simpan PNG ke galeri, riwayat di kanan atas, notifikasi pembaruan tidak berulang.",
   "url": "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build24.apk"
 }

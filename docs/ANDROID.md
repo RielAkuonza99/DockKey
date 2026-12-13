@@ -6,7 +6,7 @@ DockKey 2.5.0 keeps the 2.0.0 visual identity while adding media downloads and v
 
 | Item | Value |
 |---|---|
-| Minimum SDK | 24 (Android 7.0) |
+| Minimum SDK | 28 (Android 9) |
 | Target SDK | 35 (Android 15) |
 | Compile SDK | 36 |
 | React Native | 0.85.3 |
@@ -59,7 +59,7 @@ All are Expo modules compatible with SDK 56 and do not require custom native cod
 
 Test on at least:
 
-- Android 7 / API 24 (armv7 build)
+- Android 9 / API 28 (armv7 build)
 - Android 10 / API 29 (arm64 build)
 - Android 13 / API 33 (notification/media permissions)
 - Android 15 / API 35 (latest behavior changes)

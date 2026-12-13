@@ -154,6 +154,12 @@ console.log(`[release] sha256   ${digest}`);
 console.log(`[release] ABI      ${abis.length ? abis.join(", ") : "unknown"}`);
 console.log(`[release] version  ${version} build ${build}`);
 
+const appConfig = JSON.parse(readFileSync(new URL("../apps/mobile/app.json", import.meta.url), "utf8"));
+const buildProperties = (appConfig.expo?.plugins ?? []).find(
+  (plugin) => Array.isArray(plugin) && plugin[0] === "expo-build-properties"
+);
+const androidConfig = buildProperties?.[1]?.android ?? {};
+
 const meta = {
   platform: "android",
   version,
@@ -161,7 +167,7 @@ const meta = {
   fileName,
   bytes: size,
   sha256: digest,
-  minSdk: 24,
+  minSdk: androidConfig.minSdkVersion ?? 28,
   notes,
   mandatory
 };

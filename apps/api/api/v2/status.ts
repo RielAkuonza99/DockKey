@@ -35,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     data: {
       status: "ok",
       service: "dockkey-api",
-      version: "3.0.0-beta",
+      version: "3.0.0",
       cloud,
       database
     },

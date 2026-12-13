@@ -24,7 +24,7 @@ dari situs DockKey; aplikasi hanya **memeriksa metadata versi** dari web.
   "apkBytes": 51700725,
   "sha256": "…",
   "publishedAt": "2026-12-10T14:15:56.616Z",
-  "minSdk": 24,
+  "minSdk": 28,
   "targetSdk": 35,
   "mandatory": false,
   "notes": "Ringkasan changelog."

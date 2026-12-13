@@ -1,7 +1,7 @@
 # DockKey 3.0 — Implementation Report
 
 - **Tanggal:** 2026-12-12
-- **Backend produksi:** `https://dockkeybackend.vercel.app` (live, versi `3.0.0-beta`)
+- **Backend produksi:** `https://dockkeybackend.vercel.app` (live, versi `3.0.0`)
 - **Web produksi:** `https://www.dockkey.web.id` (utama) dan `https://support.dockkey.web.id` — project Vercel `dockkey-web`, folder `web/`
 - **Halaman admin:** `https://www.dockkey.web.id/admin` (juga `/#/admin`)
 - **Fokus sesi terakhir:** admin Email OTP, hosting APK DBbyte, API rilis, pipeline rilis, folder `web/`, integrasi DOKU.
@@ -186,7 +186,7 @@ Nilai secret tidak ditampilkan di laporan ini.
 
 ---
 
-## 11. Status rilis 3.0 Beta (build 24)
+## 11. Status rilis 3.0 (build 24)
 
 - **APK terbit:** `DockKey-v3.0.0-build24.apk`, 50,14 MB, `versionCode 24`, SHA-256 `02fff97fe71e03489e9d040b6c6896f27d8780ff545e85907e6ff771fe134f90`, unduh lewat `https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build24.apk` dan tombol di `https://www.dockkey.web.id/#unduh`.
 - **Katalog paket aktif:** Free (Rp0), Premium (Rp5.000/minggu), Member Sultan (Rp35.000/bulan), Donatur Sultan (Rp50.000/bulan, tanpa batas). Katalog di-upsert otomatis saat pertama dipakai, jadi basis data baru tidak perlu SQL manual.

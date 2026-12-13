@@ -385,9 +385,11 @@ export default function BillingScreen() {
                         ["activation", "aktivasi"],
                         ["media", "downloader"],
                         ["removebg", "hapus latar"],
-                        ["vectorize", "vektor"]
+                        ["vectorize", "vektor"],
+                        ["document", "kompres dokumen"]
                       ]
-                        .map(([key, label]) => `${limitLabel(plan.toolLimits[key] ?? 0)} ${label}`)
+                        .filter(([key]) => plan.toolLimits?.[key] !== undefined)
+                        .map(([key, label]) => `${limitLabel(plan.toolLimits?.[key] ?? 0)} ${label}`)
                         .join(" · ")}
                     </Text>
                   ) : null}

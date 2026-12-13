@@ -50,7 +50,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
     fileName: "",
     bytes: "",
     sha256: "",
-    minSdk: "24",
+    minSdk: "28",
     notes: "",
     mandatory: false
   });
@@ -72,14 +72,14 @@ export default function AdminDashboard({ user, onSignedOut }) {
         fileName: releaseDraft.fileName.trim(),
         bytes: Number(releaseDraft.bytes),
         sha256: releaseDraft.sha256.trim().toLowerCase(),
-        minSdk: Number(releaseDraft.minSdk) || 24,
+        minSdk: Number(releaseDraft.minSdk) || 28,
         notes: releaseDraft.notes.trim() || undefined,
         mandatory: releaseDraft.mandatory === true
       };
       await api.publishRelease(meta);
       setReleaseMessage({ text: `Rilis v${meta.version} build ${meta.build} terdaftar.`, error: false });
       setReleaseOpen(false);
-      setReleaseDraft({ version: "", build: "", fileName: "", bytes: "", sha256: "", minSdk: "24", notes: "", mandatory: false });
+      setReleaseDraft({ version: "", build: "", fileName: "", bytes: "", sha256: "", minSdk: "28", notes: "", mandatory: false });
       await load();
     } catch (error) {
       setReleaseMessage({ text: error.message, error: true });
@@ -236,7 +236,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
                   { key: "fileName", label: "Nama berkas", placeholder: "DockKey-v3.1.0-build25.apk", required: true },
                   { key: "bytes", label: "Ukuran (byte)", placeholder: "50141500", required: true },
                   { key: "sha256", label: "SHA-256", placeholder: "02fff97f…", required: true },
-                  { key: "minSdk", label: "Min SDK", placeholder: "24" }
+                  { key: "minSdk", label: "Min SDK", placeholder: "28" }
                 ].map((field) => (
                   <label key={field.key} className="flex flex-col gap-1">
                     <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/40">{field.label}</span>

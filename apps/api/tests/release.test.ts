@@ -55,7 +55,7 @@ describe("publishSchema", () => {
     assert.equal(parsed.bytes, 51700725);
     assert.equal(parsed.sha256, "a".repeat(64));
     assert.equal(parsed.platform, "android");
-    assert.equal(parsed.minSdk, 24);
+    assert.equal(parsed.minSdk, 28);
     assert.equal(parsed.mandatory, false);
   });
 
@@ -83,7 +83,7 @@ describe("toManifest", () => {
         fileName: "DockKey-v3.0.0.apk",
         bytes: 51_700_725,
         sha256: "a".repeat(64),
-        minSdk: 24,
+        minSdk: 28,
         notes: "Catatan",
         mandatory: true,
         url: "https://api.example/download",

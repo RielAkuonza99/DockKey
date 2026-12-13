@@ -3,7 +3,7 @@
     "name": "DockKey",
     "slug": "dockkey",
     "scheme": "dockkey",
-    "version": "3.1.0",
+    "version": "3.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -30,7 +30,7 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 24,
+            "minSdkVersion": 28,
             "targetSdkVersion": 35,
             "compileSdkVersion": 36,
             "enableProguardInReleaseBuilds": true,

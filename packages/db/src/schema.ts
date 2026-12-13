@@ -189,7 +189,7 @@ export const releases = pgTable(
     bytes: bigint("bytes", { mode: "number" }).notNull(),
     sha256: text("sha256").notNull(),
     url: text("url").notNull(),
-    minSdk: integer("min_sdk").notNull().default(24),
+    minSdk: integer("min_sdk").notNull().default(28),
     notes: text("notes"),
     mandatory: boolean("mandatory").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow()

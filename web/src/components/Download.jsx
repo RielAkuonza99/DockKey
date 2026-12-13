@@ -84,7 +84,7 @@ export default function Download() {
               </div>
               <div>
                 <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">Sistem</dt>
-                <dd className="mt-1.5 font-display text-xl font-bold">Android 7–15</dd>
+                <dd className="mt-1.5 font-display text-xl font-bold">Android 9–15</dd>
               </div>
               <div className="col-span-2">
                 <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/45">SHA-256</dt>

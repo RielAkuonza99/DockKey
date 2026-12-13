@@ -22,7 +22,7 @@ is active. Safe to call without a database.
   "data": {
     "status": "ok",
     "service": "dockkey-api",
-    "version": "3.0.0-beta",
+    "version": "3.0.0",
     "cloud": false,
     "database": "disabled"
   },

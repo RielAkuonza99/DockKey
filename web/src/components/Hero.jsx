@@ -57,7 +57,7 @@ export default function Hero() {
 
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-ink-soft">
             <span className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-moss" /> Android 7–15
+              <Check className="h-4 w-4 text-moss" /> Android 9–15
             </span>
             <span className="flex items-center gap-2">
               <Check className="h-4 w-4 text-moss" /> Riwayat di perangkat
