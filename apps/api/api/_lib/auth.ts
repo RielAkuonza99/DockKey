@@ -50,6 +50,30 @@ function createAuth() {
         role: { type: "string", required: false, defaultValue: "user", input: false }
       }
     },
+    // Google is the identity provider for profile sign-in. The ID-token flow
+    // verifies the token against Google's JWKS with `clientId` as audience, so
+    // no client secret is required; the secret is only used by the (unused)
+    // authorization-code flow, which is why an empty value is tolerated.
+    ...(config.GOOGLE_CLIENT_ID
+      ? {
+          socialProviders: {
+            google: {
+              clientId: config.GOOGLE_CLIENT_ID,
+              clientSecret: config.GOOGLE_CLIENT_SECRET,
+              prompt: "select_account" as const
+            }
+          }
+        }
+      : {}),
+    account: {
+      accountLinking: {
+        // Linking is only allowed for Google, whose email is provider-verified.
+        // Users created through email OTP are already email-verified, so the
+        // same person keeps one account across both sign-in methods.
+        enabled: true,
+        trustedProviders: ["google"]
+      }
+    },
     rateLimit: {
       enabled: true,
       window: 60,

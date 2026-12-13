@@ -11,17 +11,19 @@ const schema = z.object({
   RATE_LIMIT_REQUESTS: z.coerce.number().int().min(1).max(100).default(5),
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
 
-  // Media providers — FastSaver (primary) + InterAPI (automatic failover),
-  // APIPedia (Instagram), keys are server-side only.
+  // Media providers — FastSaver (primary) → APIPedia → InterAPI (failover).
+  // Keys are server-side only. FASTSEVER_API is accepted as a legacy alias of
+  // FASTSAVER_API_KEY so either env name works.
   FASTSAVER_API_URL: z.string().url().default("https://api.fastsaver.io"),
   FASTSAVER_API_KEY: z.string().default(""),
+  FASTSEVER_API: z.string().default(""),
   INTERAPI_API_URL: z.string().url().default("https://api.interapi.dev"),
   INTERAPI_API_KEY: z.string().default(""),
   APIPEDIA_API: z.string().default(""),
   APIPEDIA_API_URL: z.string().url().default("https://api.apipedia.id"),
   MEDIA_PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(5000).max(90000).default(60000),
 
-  // Remove Background — Cutout Labs (primary) + useknockout (fallback).
+  // Remove Background — Cutout Labs → useknockout → iLoveAPI Image (failover).
   CUOUTLABS_API: z.string().default(""),
   CUOUTLABS_API_URL: z.string().url().default("https://api.cutoutlabs.com"),
   USEKNOCKOUT_API: z.string().default(""),
@@ -29,11 +31,27 @@ const schema = z.object({
   REMOVEBG_MAX_IMAGE_BYTES: z.coerce.number().int().min(65536).max(10_000_000).default(3_000_000),
   REMOVEBG_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(60000),
 
+  // iLoveAPI (PDF & Image REST). The console copy sometimes carries a trailing
+  // dot; normalizeProjectKey strips it before use.
+  ILOVE_ID: z.string().default(""),
+  ILOVE_TOKEN: z.string().default(""),
+  ILOVE_API_URL: z.string().url().default("https://api.ilovepdf.com"),
+  ILOVE_TIMEOUT_MS: z.coerce.number().int().min(5000).max(180000).default(90000),
+
+  // CloudConvert (document compression fallback).
+  CLOUDCONVERT_API: z.string().default(""),
+  CLOUDCONVERT_API_URL: z.string().url().default("https://api.cloudconvert.com/v2"),
+
+  // Documents — base64 JSON payloads must fit the platform request limit.
+  DOCUMENT_MAX_BYTES: z.coerce.number().int().min(65_536).max(4_000_000).default(3_000_000),
+
   // Auth (Better Auth) + admin email OTP (Resend).
   BETTER_AUTH_SECRET: z.string().default(""),
   BETTER_AUTH_URL: z.string().default(""),
   DOCKKEY_APP_ORIGIN: z.string().default(""),
   ADMIN_EMAILS: z.string().default("rielakuonza3@gmail.com"),
+  GOOGLE_CLIENT_ID: z.string().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
   RESEND_FROM: z.string().default(""),
   OTP_EXPIRES_SECONDS: z.coerce.number().int().min(60).max(1800).default(300),
@@ -63,6 +81,19 @@ const schema = z.object({
 });
 
 export type AppConfig = z.infer<typeof schema> & { IS_PRODUCTION: boolean };
+
+/**
+ * iLoveAPI project keys are copied from the console and sometimes carry a
+ * trailing dot or stray whitespace; strip both before sending them anywhere.
+ */
+export function normalizeProjectKey(value: string): string {
+  return value.trim().replace(/\.+$/, "");
+}
+
+/** FastSaver key, accepting the `FASTSEVER_API` alias used in some env files. */
+export function fastSaverKey(config: AppConfig): string {
+  return config.FASTSAVER_API_KEY || config.FASTSEVER_API;
+}
 
 export class ConfigError extends Error {
   constructor(message: string) {

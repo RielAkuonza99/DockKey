@@ -27,7 +27,12 @@ const gridTone: Record<string, GridTone> = {
   "am-generator": "dark",
   tiktok: "coral",
   youtube: "light",
-  instagram: "light"
+  instagram: "light",
+  vectorize: "light",
+  "img-to-svg": "light",
+  "image-to-xml": "light",
+  "document-compressor": "light",
+  "tiktok-to-preset": "light"
 };
 
 function rows<T>(items: T[]): T[][] {

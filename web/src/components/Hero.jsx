@@ -1,7 +1,7 @@
 import { ArrowDownToLine, ArrowUpRight, ExternalLink } from "lucide-react";
 import { useInstallAction } from "../hooks/use-install-action";
 
-const FACTS = ["Android 7–15", "Gratis, tanpa iklan", "Tanpa akun", "Riwayat di perangkat"];
+const FACTS = ["Android 9–15", "Gratis, tanpa iklan", "Tanpa akun", "Riwayat di perangkat"];
 
 export default function Hero() {
   const action = useInstallAction();

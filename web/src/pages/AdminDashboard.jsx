@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, CreditCard, LogOut, Package, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, CreditCard, Loader2, LogOut, Package, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { api } from "../utils/api";
 
 const MB = "\u00A0MB";
@@ -40,7 +40,7 @@ const paymentStatusLabel = {
 };
 
 const paymentStatusTone = {
-  paid: "bg-moss/15 text-moss-deep",
+  paid: "bg-moss-deep text-paper",
   pending: "bg-coral-soft text-ink",
   failed: "bg-coral-deep text-paper",
   expired: "bg-ink/10 text-ink-soft",
@@ -56,7 +56,7 @@ function humanError(error) {
 }
 
 /** Section card: content sits on a slightly deeper paper than the cream shell. */
-function Panel({ icon, title, meta, action, loading, error, isEmpty, emptyText, children }) {
+function Panel({ icon, title, meta, action, loading, error, isEmpty, emptyText, children, footer }) {
   return (
     <section className="rounded-[28px] border border-ink/10 bg-paper-deep/50 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
@@ -86,6 +86,8 @@ function Panel({ icon, title, meta, action, loading, error, isEmpty, emptyText, 
       ) : (
         children
       )}
+
+      {footer ? <div className="mt-4 border-t border-ink/10 pt-4">{footer}</div> : null}
     </section>
   );
 }
@@ -99,8 +101,15 @@ function RefreshButton({ onClick, disabled, label = "Muat ulang" }) {
   );
 }
 
-const usageKeys = ["activation", "media", "removebg", "vectorize"];
-const usageHeadings = ["Aktivasi", "Downloader", "Hapus latar", "Vektor"];
+/** Kolom pemakaian harian, mengikuti daftar UsageKey di API. */
+const USAGE_COLUMNS = [
+  ["activation", "Aktivasi"],
+  ["media", "Downloader"],
+  ["removebg", "Hapus latar"],
+  ["vectorize", "Vektor"],
+  ["document", "Kompres"],
+  ["preset", "Preset AM"]
+];
 
 /**
  * Admin dashboard: account summary and release history.
@@ -111,6 +120,103 @@ export default function AdminDashboard({ user, onSignedOut }) {
   const [state, setState] = useState({ loading: true, error: "", items: [] });
   const [payments, setPayments] = useState({ loading: true, error: "", items: [], totals: null });
   const [users, setUsers] = useState({ loading: true, error: "", items: [], totals: null, period: "" });
+  const [plans, setPlans] = useState([]);
+  const [planDraft, setPlanDraft] = useState({});
+  const [planBusy, setPlanBusy] = useState("");
+  const [planNotice, setPlanNotice] = useState({ id: "", text: "", error: false });
+  const [releaseOpen, setReleaseOpen] = useState(false);
+  const [releaseBusy, setReleaseBusy] = useState(false);
+  const [releaseMessage, setReleaseMessage] = useState({ text: "", error: false });
+  const [releaseDraft, setReleaseDraft] = useState({
+    version: "",
+    build: "",
+    fileName: "",
+    bytes: "",
+    sha256: "",
+    minSdk: "28",
+    notes: "",
+    mandatory: false
+  });
+  const [releaseEdit, setReleaseEdit] = useState({ build: 0, notes: "", saving: false, message: "" });
+
+  /** Menyunting catatan rilis yang sudah terbit (artefak APK tetap sama). */
+  async function saveReleaseNotes(build) {
+    setReleaseEdit((current) => ({ ...current, saving: true, message: "" }));
+    try {
+      await api.updateRelease({ build, notes: releaseEdit.notes.trim() || null });
+      setReleaseEdit({ build: 0, notes: "", saving: false, message: "" });
+      await load();
+    } catch (error) {
+      setReleaseEdit((current) => ({ ...current, saving: false, message: humanError(error) }));
+    }
+  }
+
+  /**
+   * Mendaftarkan rilis yang APK-nya sudah tersimpan di penyimpanan. Server
+   * memeriksa ulang ukuran dan SHA-256 sebelum menerbitkan.
+   */
+  async function submitRelease(event) {
+    event.preventDefault();
+    setReleaseBusy(true);
+    setReleaseMessage({ text: "", error: false });
+    try {
+      const meta = {
+        platform: "android",
+        version: releaseDraft.version.trim(),
+        build: Number(releaseDraft.build),
+        fileName: releaseDraft.fileName.trim(),
+        bytes: Number(releaseDraft.bytes),
+        sha256: releaseDraft.sha256.trim().toLowerCase(),
+        minSdk: Number(releaseDraft.minSdk) || 28,
+        notes: releaseDraft.notes.trim() || undefined,
+        mandatory: releaseDraft.mandatory === true
+      };
+      await api.publishRelease(meta);
+      setReleaseMessage({ text: `Rilis v${meta.version} build ${meta.build} terdaftar.`, error: false });
+      setReleaseOpen(false);
+      setReleaseDraft({ version: "", build: "", fileName: "", bytes: "", sha256: "", minSdk: "28", notes: "", mandatory: false });
+      await load();
+    } catch (error) {
+      setReleaseMessage({ text: humanError(error), error: true });
+    } finally {
+      setReleaseBusy(false);
+    }
+  }
+
+  async function loadPlans() {
+    try {
+      const body = await api.plans();
+      setPlans(body?.data?.items ?? []);
+    } catch {
+      setPlans([]);
+    }
+  }
+
+  /**
+   * Pemberian paket manual: cadangan untuk transfer dan donasi selama akun
+   * merchant DOKU belum aktif. Batas mengikuti katalog paket.
+   */
+  async function savePlan(item) {
+    const planCode = planDraft[item.id] ?? item.planCode ?? "free";
+    setPlanBusy(item.id);
+    setPlanNotice({ id: item.id, text: "", error: false });
+    try {
+      const body = await api.adminSetUserPlan({ userId: item.id, planCode });
+      const data = body?.data;
+      setPlanNotice({
+        id: item.id,
+        text: data?.currentPeriodEnd
+          ? `${data.planName} aktif sampai ${formatDate(data.currentPeriodEnd)}`
+          : "Kembali ke paket Free",
+        error: false
+      });
+      await loadUsers();
+    } catch (error) {
+      setPlanNotice({ id: item.id, text: humanError(error), error: true });
+    } finally {
+      setPlanBusy("");
+    }
+  }
 
   async function loadUsers() {
     setUsers((current) => ({ ...current, loading: true, error: "" }));
@@ -157,6 +263,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
     load();
     loadPayments();
     loadUsers();
+    loadPlans();
   }, []);
 
   async function signOut() {
@@ -201,7 +308,93 @@ export default function AdminDashboard({ user, onSignedOut }) {
               error={state.error}
               isEmpty={state.items.length === 0}
               emptyText="Belum ada rilis."
-              action={<RefreshButton onClick={load} disabled={state.loading} />}
+              action={
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReleaseOpen((open) => !open)}
+                    aria-expanded={releaseOpen}
+                    aria-controls="form-rilis"
+                    className="chip border-coral-deep/40 text-burgundy hover:border-coral-deep hover:bg-coral-soft"
+                  >
+                    {releaseOpen ? "Tutup" : "Daftarkan rilis"}
+                  </button>
+                  <RefreshButton onClick={load} disabled={state.loading} />
+                </div>
+              }
+              footer={
+                releaseOpen ? (
+                <div className="space-y-4">
+                  <p className="max-w-[70ch] text-[13px] leading-5 text-ink-soft">
+                    Unggah APK ke penyimpanan lebih dulu, lalu daftarkan metadatanya. Ukuran dan SHA-256 diperiksa
+                    ulang oleh server.
+                  </p>
+                  <form id="form-rilis" onSubmit={(event) => void submitRelease(event)} className="space-y-4">
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {[
+                        { key: "version", label: "Versi", placeholder: "3.1.0", required: true },
+                        { key: "build", label: "Build", placeholder: "25", required: true },
+                        { key: "fileName", label: "Nama berkas", placeholder: "DockKey-v3.1.0-build25.apk", required: true },
+                        { key: "bytes", label: "Ukuran (byte)", placeholder: "50141500", required: true },
+                        { key: "sha256", label: "SHA-256", placeholder: "02fff97f…", required: true },
+                        { key: "minSdk", label: "Min SDK", placeholder: "28" }
+                      ].map((field) => (
+                        <label key={field.key} className="block">
+                          <span className="mb-1.5 block text-[12px] font-semibold text-ink-soft">{field.label}</span>
+                          <input
+                            value={releaseDraft[field.key]}
+                            onChange={(event) => setReleaseDraft((current) => ({ ...current, [field.key]: event.target.value }))}
+                            placeholder={field.placeholder}
+                            required={field.required}
+                            spellCheck={false}
+                            className="h-11 w-full rounded-xl border border-ink/15 bg-paper px-3 font-mono text-[13px] text-ink placeholder:text-ink-soft/50 focus:border-coral"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <label className="block">
+                      <span className="mb-1.5 block text-[12px] font-semibold text-ink-soft">Catatan rilis</span>
+                      <textarea
+                        value={releaseDraft.notes}
+                        onChange={(event) => setReleaseDraft((current) => ({ ...current, notes: event.target.value }))}
+                        rows={2}
+                        placeholder="Perubahan pada rilis ini"
+                        className="w-full rounded-xl border border-ink/15 bg-paper px-3 py-2 text-[13px] leading-5 text-ink placeholder:text-ink-soft/50 focus:border-coral"
+                      />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <label className="inline-flex items-center gap-2 text-[13px] text-ink-soft">
+                        <input
+                          type="checkbox"
+                          checked={releaseDraft.mandatory}
+                          onChange={(event) => setReleaseDraft((current) => ({ ...current, mandatory: event.target.checked }))}
+                          className="h-4 w-4 accent-coral-deep"
+                        />
+                        Update wajib (tidak bisa ditutup pengguna)
+                      </label>
+                      <button type="submit" disabled={releaseBusy} aria-busy={releaseBusy} className="btn-primary disabled:opacity-60">
+                        {releaseBusy ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        {releaseBusy ? "Mendaftarkan…" : "Terbitkan rilis"}
+                      </button>
+                    </div>
+                    {releaseMessage.text ? (
+                      <p
+                        role={releaseMessage.error ? "alert" : "status"}
+                        className={`rounded-2xl px-4 py-3 text-[13px] leading-5 ${
+                          releaseMessage.error ? "bg-coral-soft text-ink" : "bg-moss/15 text-ink"
+                        }`}
+                      >
+                        {releaseMessage.text}
+                      </p>
+                    ) : null}
+                  </form>
+                </div>
+                ) : null
+              }
             >
               <ul className="divide-y divide-ink/10">
                 {state.items.map((item) => (
@@ -218,10 +411,57 @@ export default function AdminDashboard({ user, onSignedOut }) {
                         {item.fileName} · <span className="tabular-nums">{formatMegabytes(item.bytes)}</span> ·{" "}
                         <span className="tabular-nums">{formatDate(item.publishedAt)}</span>
                       </p>
+                      {item.notes ? (
+                        <p className="mt-2 max-w-[60ch] break-words text-[12px] leading-5 text-ink-soft">{item.notes}</p>
+                      ) : null}
                     </div>
-                    <code className="shrink-0 truncate font-mono text-[11px] text-ink-soft">
-                      {item.sha256 ? `${item.sha256.slice(0, 16)}…` : "—"}
-                    </code>
+                    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                      <code className="max-w-full truncate font-mono text-[11px] text-ink-soft">
+                        {item.sha256 ? `${item.sha256.slice(0, 16)}…` : "—"}
+                      </code>
+                      {releaseEdit.build === item.build ? (
+                        <div className="flex w-full flex-col gap-2 sm:w-[320px]">
+                          <textarea
+                            value={releaseEdit.notes}
+                            onChange={(event) => setReleaseEdit((current) => ({ ...current, notes: event.target.value }))}
+                            rows={2}
+                            placeholder="Catatan rilis"
+                            aria-label={`Catatan rilis v${item.version} build ${item.build}`}
+                            className="w-full rounded-xl border border-ink/15 bg-paper px-3 py-2 text-[13px] leading-5 text-ink placeholder:text-ink-soft/50 focus:border-coral"
+                          />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={releaseEdit.saving}
+                              onClick={() => void saveReleaseNotes(item.build)}
+                              className="chip border-coral-deep/40 px-3 py-1.5 text-[12px] text-burgundy hover:border-coral-deep hover:bg-coral-soft disabled:opacity-50"
+                            >
+                              {releaseEdit.saving ? "Menyimpan…" : "Simpan catatan"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setReleaseEdit({ build: 0, notes: "", saving: false, message: "" })}
+                              className="chip px-3 py-1.5 text-[12px]"
+                            >
+                              Batal
+                            </button>
+                            {releaseEdit.message ? (
+                              <span className="text-[12px] text-coral-deep" role="alert">
+                                {releaseEdit.message}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setReleaseEdit({ build: item.build, notes: item.notes ?? "", saving: false, message: "" })}
+                          className="chip px-3 py-1.5 text-[12px]"
+                        >
+                          Ubah catatan
+                        </button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -246,7 +486,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
               }
             >
               <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
-                <table className="w-full min-w-[720px] text-left text-[12px]">
+                <table className="w-full min-w-[980px] text-left text-[12px]">
                   <caption className="sr-only">Daftar pengguna dan pemakaian hari ini</caption>
                   <thead className="text-[12px] text-ink-soft">
                     <tr className="border-b border-ink/10">
@@ -256,7 +496,7 @@ export default function AdminDashboard({ user, onSignedOut }) {
                       <th scope="col" className="py-3 pr-4 font-semibold">
                         Paket
                       </th>
-                      {usageHeadings.map((heading) => (
+                      {USAGE_COLUMNS.map(([, heading]) => (
                         <th key={heading} scope="col" className="py-3 pr-4 text-right font-semibold">
                           {heading}
                         </th>
@@ -279,12 +519,46 @@ export default function AdminDashboard({ user, onSignedOut }) {
                           )}
                           {!item.name && item.role === "admin" && <p className="text-[11px] text-ink-soft">admin</p>}
                         </td>
-                        <td className="py-3 pr-4">
-                          <span className="whitespace-nowrap rounded-full bg-ink/10 px-2 py-0.5 text-[11px] font-bold text-ink">
-                            {item.planName ?? item.planCode ?? "Free"}
-                          </span>
+                        <td className="whitespace-nowrap py-3 pr-4">
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center gap-2">
+                              <select
+                                value={planDraft[item.id] ?? item.planCode ?? "free"}
+                                onChange={(event) => setPlanDraft((current) => ({ ...current, [item.id]: event.target.value }))}
+                                aria-label={`Paket untuk ${item.email}`}
+                                className="rounded-lg border border-ink/15 bg-paper px-2 py-1 text-[12px] font-semibold text-ink focus:border-coral"
+                              >
+                                {(plans.length ? plans : [{ code: "free", name: "Free" }]).map((plan) => (
+                                  <option key={plan.code} value={plan.code}>
+                                    {plan.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => void savePlan(item)}
+                                disabled={planBusy === item.id}
+                                aria-busy={planBusy === item.id}
+                                className="chip border-coral-deep/40 px-2.5 py-1 text-[12px] text-burgundy hover:border-coral-deep hover:bg-coral-soft disabled:opacity-50"
+                              >
+                                {planBusy === item.id ? "…" : "Simpan"}
+                              </button>
+                            </div>
+                            {planNotice.id === item.id && planNotice.text ? (
+                              <span
+                                role={planNotice.error ? "alert" : "status"}
+                                className={`text-[11px] ${planNotice.error ? "text-coral-deep" : "text-moss-deep"}`}
+                              >
+                                {planNotice.text}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-ink-soft">
+                                {item.planCode === "free" ? "Tanpa langganan aktif" : `Aktif: ${item.planName}`}
+                              </span>
+                            )}
+                          </div>
                         </td>
-                        {usageKeys.map((key) => (
+                        {USAGE_COLUMNS.map(([key]) => (
                           <td key={key} className="py-3 pr-4 text-right font-mono text-[12px] tabular-nums text-ink">
                             {item.usage?.[key] ?? 0}
                           </td>

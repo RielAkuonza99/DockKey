@@ -9,7 +9,7 @@
  * API keys stay server-side. The mobile app only receives a sanitized MediaInfo.
  */
 
-import { ConfigError, getConfig } from "./config.js";
+import { ConfigError, fastSaverKey, getConfig } from "./config.js";
 import { sanitizeWorkerInfo, type MediaInfo } from "./media-core.js";
 import {
   mapAPIPedia,
@@ -81,7 +81,7 @@ async function providerFetch(path: string, apiKey: string, header: string, init:
 
 async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
   if (platform === "instagram") return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver tidak mendukung Instagram." };
-  const key = getConfig().FASTSAVER_API_KEY;
+  const key = fastSaverKey(getConfig());
   if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver belum dikonfigurasi." };
   const base = getConfig().FASTSAVER_API_URL.replace(/\/+$/, "");
 
@@ -149,10 +149,12 @@ async function tryAPIPedia(platform: MediaPlatform, url: string, timeoutMs: numb
  * Resolve a normalized public URL through the provider chain.
  * Throws a controlled error only when all usable providers fail.
  */
-export async function resolveWithProviders(platform: MediaPlatform, url: string): Promise<MediaInfo> {
+export type ResolvedMedia = { info: MediaInfo; provider: string };
+
+export async function resolveWithProviders(platform: MediaPlatform, url: string): Promise<ResolvedMedia> {
   const config = getConfig();
   const hasInstagram = Boolean(config.APIPEDIA_API);
-  const hasLegacy = Boolean(config.FASTSAVER_API_KEY || config.INTERAPI_API_KEY);
+  const hasLegacy = Boolean(fastSaverKey(config) || config.INTERAPI_API_KEY);
   if (platform === "instagram" ? !hasInstagram : !hasLegacy && !hasInstagram) {
     throw new ConfigError("Belum ada penyedia media yang dikonfigurasi di server.");
   }
@@ -170,7 +172,7 @@ export async function resolveWithProviders(platform: MediaPlatform, url: string)
   const failures: string[] = [];
   for (const provider of chain) {
     const result = await provider.run();
-    if (result.ok) return result.info;
+    if (result.ok) return { info: result.info, provider: provider.name };
     failures.push(`${provider.name}: ${result.message}`);
     if (!result.failover) {
       throw new MediaProviderError(

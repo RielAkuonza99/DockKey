@@ -127,6 +127,8 @@ export type MediaInfo = {
   title: string;
   author: string;
   durationSeconds: number;
+  /** Caption/description when the provider supplies it (used by preset lookup). */
+  description?: string;
   thumbnail?: string;
   formats: MediaFormat[];
 };
@@ -180,6 +182,7 @@ export function sanitizeWorkerInfo(raw: unknown): MediaInfo {
     title: asString(data.title, "Tanpa judul").slice(0, 200),
     author: asString(data.author, "Tidak diketahui").slice(0, 120),
     durationSeconds: Math.max(0, Math.min(duration, 60 * 60 * 4)),
+    description: typeof data.description === "string" ? data.description.slice(0, 2000) || undefined : undefined,
     thumbnail: typeof data.thumbnail === "string" && /^https:\/\//i.test(data.thumbnail) ? data.thumbnail : undefined,
     formats: formats.slice(0, 12)
   };

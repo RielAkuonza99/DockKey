@@ -1,4 +1,5 @@
 import { ConfigError, getConfig } from "./config.js";
+import { IloveError, iloveConfigured, runIloveTask } from "./ilove.js";
 import {
   buildCutoutLabsForm,
   buildKnockoutForm,
@@ -64,14 +65,36 @@ async function tryKnockout(decoded: Decoded, config: ReturnType<typeof getConfig
   return toResult(readPngResponse(contentType, body), "useknockout");
 }
 
+/** iLoveAPI Image `removebackgroundimage` — third provider in the chain. */
+async function tryIlove(decoded: Decoded, config: ReturnType<typeof getConfig>): Promise<RemoveBgResult> {
+  if (!iloveConfigured(config)) {
+    throw new RemoveBgProviderError(503, "NOT_CONFIGURED", "iLoveAPI belum dikonfigurasi.", true);
+  }
+  try {
+    const result = await runIloveTask("removebackgroundimage", {
+      bytes: decoded.bytes,
+      filename: decoded.filename,
+      mime: decoded.mime
+    });
+    if (result.bytes.byteLength === 0) throw new RemoveBgProviderError(502, "BAD_RESPONSE", "iLoveAPI tidak mengirim gambar.", true);
+    return toResult(result.bytes.toString("base64"), "iLoveAPI");
+  } catch (error) {
+    if (error instanceof RemoveBgProviderError) throw error;
+    if (error instanceof IloveError) {
+      throw new RemoveBgProviderError(error.status, error.code, error.message, error.failover);
+    }
+    throw new RemoveBgProviderError(502, "PROVIDER_NETWORK", "Tidak dapat terhubung ke penyedia remove background.", true);
+  }
+}
+
 /**
- * Remove background with Cutout Labs (primary) → useknockout (fallback).
+ * Remove background with Cutout Labs → useknockout → iLoveAPI.
  * Failover hanya pada kuota/rate-limit/gangguan/jaringan; bukan pada error
  * autentikasi atau gambar tidak valid.
  */
 export async function removeBackground(input: { image: string; filename?: string }): Promise<RemoveBgResult> {
   const config = getConfig();
-  if (!config.CUOUTLABS_API && !config.USEKNOCKOUT_API) {
+  if (!config.CUOUTLABS_API && !config.USEKNOCKOUT_API && !iloveConfigured(config)) {
     throw new ConfigError("Belum ada penyedia remove background yang dikonfigurasi di server.");
   }
 
@@ -80,6 +103,7 @@ export async function removeBackground(input: { image: string; filename?: string
   const chain: Array<{ name: string; run: () => Promise<RemoveBgResult> }> = [];
   if (config.CUOUTLABS_API) chain.push({ name: "CutoutLabs", run: () => tryCutoutLabs(decoded, config) });
   if (config.USEKNOCKOUT_API) chain.push({ name: "useknockout", run: () => tryKnockout(decoded, config) });
+  if (iloveConfigured(config)) chain.push({ name: "iLoveAPI", run: () => tryIlove(decoded, config) });
 
   let lastError: unknown;
   for (const provider of chain) {

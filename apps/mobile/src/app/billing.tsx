@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from "react-native";
-import { Check, CreditCard, LogOut, Mail, Receipt, ShieldCheck, Sparkles } from "lucide-react-native";
+import { Check, CreditCard, LogIn, LogOut, Mail, Receipt, ShieldCheck, Sparkles } from "lucide-react-native";
 import { Screen } from "../components/ui/Screen";
 import { Card } from "../components/ui/Card";
 import { AppHeader } from "../components/ui/AppHeader";
 import { PrimaryButton } from "../components/ui/PrimaryButton";
 import { notifyError } from "../components/feedback/dialog-store";
 import { useAccountStore } from "../features/account/account-store";
-import { createCheckout, getMyPayments, getPlans, getSubscription, type Entitlement, type Payment, type Plan, type Subscription } from "../lib/api";
+import {
+  createCheckout,
+  getMyPayments,
+  getPlans,
+  getProviders,
+  getSubscription,
+  type Entitlement,
+  type Payment,
+  type Plan,
+  type Subscription
+} from "../lib/api";
+import { googleSignInSupported, requestGoogleIdToken } from "../features/account/google-signin";
 import { palette } from "../theme/tokens";
 
 const statusLabel: Record<string, string> = {
@@ -42,12 +53,47 @@ function formatDate(value: string | null | undefined) {
 function LoginCard() {
   const requestOtp = useAccountStore((state) => state.requestOtp);
   const signIn = useAccountStore((state) => state.signIn);
+  const signInWithGoogleToken = useAccountStore((state) => state.signInWithGoogleToken);
   const [step, setStep] = useState<"email" | "otp">("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [google, setGoogle] = useState<{ enabled: boolean; clientId: string | null }>({ enabled: false, clientId: null });
+
+  // Google Sign-In is only offered when the backend is configured for it and
+  // this build actually contains the native module.
+  useEffect(() => {
+    let active = true;
+    Promise.all([getProviders().catch(() => null), googleSignInSupported()])
+      .then(([providers, nativeAvailable]) => {
+        if (!active) return;
+        setGoogle({
+          enabled: Boolean(providers?.auth.google && providers.googleClientId && nativeAvailable),
+          clientId: providers?.googleClientId ?? null
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function signInWithGoogle() {
+    if (!google.clientId || googleBusy) return;
+    setGoogleBusy(true);
+    setError("");
+    try {
+      const idToken = await requestGoogleIdToken(google.clientId);
+      await signInWithGoogleToken(idToken);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Masuk dengan Google gagal.");
+    } finally {
+      setGoogleBusy(false);
+    }
+  }
 
   async function sendCode() {
     if (!email.trim()) return;
@@ -85,12 +131,32 @@ function LoginCard() {
           <ShieldCheck color={palette.coral} size={20} />
         </View>
         <View className="ml-3 flex-1">
-          <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">Masuk dengan email</Text>
-          <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">Tanpa password, cukup kode sekali pakai.</Text>
+          <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">Masuk atau daftar</Text>
+          <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">
+            Simpan profil dan lihat kuota harianmu.
+          </Text>
         </View>
       </View>
 
-      <View className="mt-5">
+      {google.enabled ? (
+        <View className="mt-5">
+          <PrimaryButton
+            title="Lanjutkan dengan Google"
+            icon={LogIn}
+            loading={googleBusy}
+            onPress={() => void signInWithGoogle()}
+          />
+          <View className="mt-4 flex-row items-center">
+            <View className="h-px flex-1 bg-light-border dark:bg-dark-border" />
+            <Text className="mx-3 text-[11px] font-bold uppercase tracking-wide text-light-muted dark:text-dark-muted">
+              atau pakai email
+            </Text>
+            <View className="h-px flex-1 bg-light-border dark:bg-dark-border" />
+          </View>
+        </View>
+      ) : null}
+
+      <View className={google.enabled ? "mt-4" : "mt-5"}>
         <Text className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Email</Text>
         <View className="flex-row items-center rounded-control border border-light-border bg-light-background px-3 dark:border-dark-border dark:bg-dark-background">
           <Mail color={palette.light.muted} size={16} />
@@ -319,9 +385,11 @@ export default function BillingScreen() {
                         ["activation", "aktivasi"],
                         ["media", "downloader"],
                         ["removebg", "hapus latar"],
-                        ["vectorize", "vektor"]
+                        ["vectorize", "vektor"],
+                        ["document", "kompres dokumen"]
                       ]
-                        .map(([key, label]) => `${limitLabel(plan.toolLimits[key] ?? 0)} ${label}`)
+                        .filter(([key]) => plan.toolLimits?.[key] !== undefined)
+                        .map(([key, label]) => `${limitLabel(plan.toolLimits?.[key] ?? 0)} ${label}`)
                         .join(" · ")}
                     </Text>
                   ) : null}

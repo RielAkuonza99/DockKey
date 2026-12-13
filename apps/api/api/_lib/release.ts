@@ -18,7 +18,7 @@ export const publishSchema = z
     fileName: z.string().trim().min(6).max(120).regex(/^[A-Za-z0-9._-]+\.apk$/, "fileName harus berakhiran .apk"),
     bytes: z.coerce.number().int().positive().max(MAX_APK_BYTES),
     sha256: z.string().trim().regex(/^[a-f0-9]{64}$/i, "sha256 tidak valid").transform((v) => v.toLowerCase()),
-    minSdk: z.coerce.number().int().min(21).max(36).default(24),
+    minSdk: z.coerce.number().int().min(24).max(36).default(28),
     notes: z.string().trim().max(2000).optional(),
     mandatory: z.boolean().default(false)
   })

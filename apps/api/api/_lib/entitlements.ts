@@ -15,15 +15,17 @@ import { getDatabase, plans, subscriptions, usageCounters } from "@dockkey/db";
 import { errorResponse } from "./http.js";
 import { resolveOptionalSession, type SessionUser } from "./session.js";
 
-export type UsageKey = "activation" | "media" | "removebg" | "vectorize";
+export type UsageKey = "activation" | "media" | "removebg" | "vectorize" | "document" | "preset";
 
-export const USAGE_KEYS: UsageKey[] = ["activation", "media", "removebg", "vectorize"];
+export const USAGE_KEYS: UsageKey[] = ["activation", "media", "removebg", "vectorize", "document", "preset"];
 
 export const usageLabels: Record<UsageKey, string> = {
   activation: "Aktivasi",
   media: "Downloader",
   removebg: "Hapus latar",
-  vectorize: "Vektor"
+  vectorize: "Vektor",
+  document: "Kompres dokumen",
+  preset: "Preset AM"
 };
 
 /** Safe fallback when the catalogue cannot be read or a plan has no entry. */
@@ -31,7 +33,9 @@ export const FREE_LIMITS: Record<UsageKey, number> = {
   activation: 3,
   media: 3,
   removebg: 2,
-  vectorize: 1
+  vectorize: 1,
+  document: 1,
+  preset: 1
 };
 
 export type UsageSnapshot = {

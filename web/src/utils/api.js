@@ -96,6 +96,8 @@ export const api = {
   myPayments: () => request("/api/v2/me/payments"),
   adminPayments: () => request("/api/v2/admin/payments"),
   adminUsers: () => request("/api/v2/admin/users"),
+  adminSetUserPlan: (payload) => request("/api/v2/admin/plan", { method: "POST", body: JSON.stringify(payload) }),
+  updateRelease: (payload) => request("/api/v2/admin/releases", { method: "PATCH", body: JSON.stringify(payload) }),
   checkout: (planCode) =>
     request("/api/v2/payments/checkout", { method: "POST", body: JSON.stringify({ planCode }) })
 };

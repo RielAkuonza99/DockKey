@@ -4,6 +4,7 @@ import {
   loadSession,
   requestLoginOtp,
   setAuthToken as applyToken,
+  signInWithGoogle,
   signInWithOtp,
   signOutAccount,
   type AccountUser
@@ -18,6 +19,7 @@ type State = {
   hydrate: () => Promise<void>;
   requestOtp: (email: string) => Promise<void>;
   signIn: (email: string, otp: string) => Promise<void>;
+  signInWithGoogleToken: (idToken: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -50,6 +52,13 @@ export const useAccountStore = create<State>((set, get) => ({
 
   signIn: async (email, otp) => {
     const { token, user } = await signInWithOtp(email.trim().toLowerCase(), otp.trim());
+    applyToken(token);
+    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    set({ token, user, hydrated: true });
+  },
+
+  signInWithGoogleToken: async (idToken) => {
+    const { token, user } = await signInWithGoogle(idToken);
     applyToken(token);
     await SecureStore.setItemAsync(TOKEN_KEY, token);
     set({ token, user, hydrated: true });

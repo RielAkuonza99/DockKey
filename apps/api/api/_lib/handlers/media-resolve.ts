@@ -26,9 +26,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) return errorResponse(res, 400, "INVALID_REQUEST", "Tempel tautan video yang valid.");
 
-    const info = await resolveMedia(parsed.data.url);
+    const resolved = await resolveMedia(parsed.data.url);
     if (daily) await recordUsage(daily.user, "media", daily.limit);
-    return res.status(200).json({ data: info, meta: { action: "media-resolve" } });
+    return res.status(200).json({
+      data: resolved.info,
+      meta: { action: "media-resolve", provider: resolved.provider }
+    });
   } catch (error) {
     if (error instanceof ConfigError) return errorResponse(res, 503, "MEDIA_DISABLED", "Layanan unduhan belum diaktifkan di server.");
     if (error instanceof MediaInputError) return errorResponse(res, 422, "INVALID_MEDIA_URL", error.message);

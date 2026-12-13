@@ -1,7 +1,7 @@
 # DockKey 3.0 — Implementation Report
 
 - **Tanggal:** 2026-12-12
-- **Backend produksi:** `https://dockkeybackend.vercel.app` (live, versi `3.0.0-beta`)
+- **Backend produksi:** `https://dockkeybackend.vercel.app` (live, versi `3.0.0`)
 - **Web produksi:** `https://www.dockkey.web.id` (utama) dan `https://support.dockkey.web.id` — project Vercel `dockkey-web`, folder `web/`
 - **Halaman admin:** `https://www.dockkey.web.id/admin` (juga `/#/admin`)
 - **Fokus sesi terakhir:** admin Email OTP, hosting APK DBbyte, API rilis, pipeline rilis, folder `web/`, integrasi DOKU.
@@ -186,7 +186,7 @@ Nilai secret tidak ditampilkan di laporan ini.
 
 ---
 
-## 11. Status rilis 3.0 Beta (build 24)
+## 11. Status rilis 3.0 (build 24)
 
 - **APK terbit:** `DockKey-v3.0.0-build24.apk`, 50,14 MB, `versionCode 24`, SHA-256 `02fff97fe71e03489e9d040b6c6896f27d8780ff545e85907e6ff771fe134f90`, unduh lewat `https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build24.apk` dan tombol di `https://www.dockkey.web.id/#unduh`.
 - **Katalog paket aktif:** Free (Rp0), Premium (Rp5.000/minggu), Member Sultan (Rp35.000/bulan), Donatur Sultan (Rp50.000/bulan, tanpa batas). Katalog di-upsert otomatis saat pertama dipakai, jadi basis data baru tidak perlu SQL manual.
@@ -194,3 +194,46 @@ Nilai secret tidak ditampilkan di laporan ini.
 - **Media:** urutan penyedia FastSaver → APIPedia → InterAPI. Instagram dilayani APIPedia; saat ini APIPedia membatasi akses tanpa login (`Instagram is currently restricting logged-out access from our server`), sehingga sebagian post Instagram gagal dengan pesan ramah "Konten belum bisa diambil saat ini."
 - **Web:** halaman langganan publik dihapus (redirect 308 ke beranda), `support.dockkey.web.id` dialihkan 308 ke `www.dockkey.web.id`, dashboard admin tetap di `https://www.dockkey.web.id/admin` dengan tab rilis, pembayaran, dan pengguna/penggunaan hari ini.
 - **Belum selesai (butuh kredensial):** DOKU (checkout/pembayaran, saat ini 503), Google Sign-In (perlu client secret + Android OAuth client/SHA-1 + redirect), iLoveAPI (kompresi dokumen), iOS (Apple Developer Program).
+
+---
+
+## 12. Integrasi lengkap & status build 25
+
+### Provider yang terverifikasi (Des 2026)
+| Tool | Rantai penyedia | Hasil uji |
+| --- | --- | --- |
+| Downloader | FastSaver → APIPedia → InterAPI | YouTube & TikTok 200 (`meta.provider = FastSaver`); Instagram dilayani APIPedia (kadang ditolak pembatasan Instagram) |
+| Hapus Latar | CutoutLabs → useknockout → iLoveAPI `removebackgroundimage` | ketiganya 200 (PNG transparan) |
+| Kompres Dokumen | iLoveAPI `compress` → CloudConvert `optimize` | iLoveAPI 13.264 → 9.792 byte; CloudConvert siap tetapi akun masih perlu verifikasi email |
+| Vektor | Vectorizer.AI | kredit habis → `VECTORIZE_MAINTENANCE=true` dipertahankan |
+
+Catatan kredensial: `ILOVE_ID` disalin dengan titik ekstra (`.`) di akhir; backend
+menormalkannya otomatis, jadi tidak perlu menempel ulang. `FASTSEVER_API` diterima
+sebagai alias `FASTSAVER_API_KEY`.
+
+### Kuota harian (`document` ditambahkan)
+Free 1, Premium 10, Member Sultan 50, Donatur Sultan tanpa batas. Gagal di penyedia
+tidak memotong kuota; fallback penyedia tetap dihitung sekali per permintaan.
+Free diuji: permintaan kedua pada hari yang sama dibalas `429 DAILY_LIMIT`
+"Batas harian Kompres dokumen sudah habis. Coba lagi besok."
+
+### Google Sign-In
+`socialProviders.google` memakai verifikasi ID token Google (JWKS) dengan
+`GOOGLE_CLIENT_ID` sebagai audience; `GOOGLE_CLIENT_SECRET` hanya dipakai alur kode
+(opsional). Aplikasi memanggil `POST /api/auth/sign-in/social`
+(`provider: google`, `idToken.token`) lalu menyimpan bearer token seperti OTP email.
+Agar native Google Sign-In berhasil di Android, buat **OAuth client Android**:
+
+- Package name: `com.dockkey.app`
+- SHA-1 rilis: `90:3D:CE:88:9A:B1:C1:38:3F:C5:B9:A3:04:F4:6D:16:E0:70:ED:F9`
+
+### Admin dashboard
+- Pengguna: kolom paket kini bisa diubah (Free/Premium/Member Sultan/Donatur Sultan)
+  melalui `POST /api/v2/admin/plan` — jalur manual selama DOKU belum aktif.
+- Rilis: form "Daftarkan rilis" memanggil `POST /api/v2/releases` dengan sesi admin;
+  server memverifikasi ukuran + SHA-256 berkas di DBbyte sebelum menerbitkan.
+
+### Blocker build APK 3.1.0 (build 25)
+Kuota build Android paket Free akun Expo sudah habis bulan ini (reset 1 Jan 2027),
+jadi APK build 25 belum bisa dibangun. Semua perubahan server (API, web, katalog)
+sudah live; APK menyusul setelah kuota tersedia atau akun di-upgrade.

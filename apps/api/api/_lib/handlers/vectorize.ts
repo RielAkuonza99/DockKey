@@ -39,7 +39,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const result = await vectorizeImage(parsed.data);
-    if (daily) await recordUsage(daily.user, "vectorize", daily.limit);
+    // Mode "test" costs no provider credits, so it must not spend the user's
+    // daily allowance either. Preview still costs a fraction of a credit.
+    if (daily && result.mode !== "test") await recordUsage(daily.user, "vectorize", daily.limit);
     return res.status(200).json({
       data: { svg: result.svg, bytes: result.bytes, mode: result.mode, format: "svg" },
       meta: { action: "vectorize", credits: result.mode === "production" ? 1 : result.mode === "preview" ? 0.2 : 0 }

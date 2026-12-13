@@ -21,7 +21,7 @@ export default function Download() {
     { label: "Versi APK", value: SITE.apkVersion },
     { label: "Build", value: SITE.apkBuild },
     { label: "Ukuran", value: nbsp(SITE.apkSize) },
-    { label: "Android", value: "7–15" },
+    { label: "Android", value: "9–15" },
   ];
 
   return (
