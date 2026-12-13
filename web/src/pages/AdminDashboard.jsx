@@ -107,7 +107,7 @@ const USAGE_COLUMNS = [
   ["media", "Downloader"],
   ["removebg", "Hapus latar"],
   ["vectorize", "Vektor"],
-  ["document", "Kompres"],
+  ["document", "Dokumen"],
   ["preset", "Preset AM"]
 ];
 

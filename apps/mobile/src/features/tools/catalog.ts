@@ -5,6 +5,7 @@ import {
   FileImage,
   Image as ImageIcon,
   Instagram,
+  Music2,
   Scissors,
   Sparkles,
   Youtube,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react-native";
 import { categoryColors, type CategoryKey } from "../../theme/tokens";
 
-export type ToolStatus = "active" | "soon";
+export type ToolStatus = "active" | "maintenance" | "soon";
 
 export type Tool = {
   slug: string;
@@ -43,12 +44,12 @@ export const categoryMeta: Record<CategoryKey, { title: string; description: str
     description: "Ubah gambar menjadi berkas vektor yang siap dipakai."
   },
   preset: {
-    title: "Compress",
-    description: "Buat preset editing langsung dari sebuah tautan."
+    title: "Preset",
+    description: "Ambil preset Alight Motion langsung dari tautan TikTok."
   },
   document: {
-    title: "Compress",
-    description: "Perkecil ukuran dokumen tanpa kehilangan kualitas penting."
+    title: "Dokumen",
+    description: "Konversi PDF, Word, Excel, PowerPoint, dan JPG, atau perkecil ukuran PDF."
   }
 };
 
@@ -92,6 +93,15 @@ export const tools: Tool[] = [
     href: "/tools/instagram"
   },
   {
+    slug: "music",
+    title: "Musik",
+    subtitle: "Cari, putar, dan simpan lagu",
+    category: "media",
+    icon: Music2,
+    status: "active",
+    href: "/tools/music"
+  },
+  {
     slug: "remove-bg",
     title: "Hapus Latar (AI)",
     subtitle: "Hilangkan background otomatis",
@@ -105,25 +115,27 @@ export const tools: Tool[] = [
   {
     slug: "img-to-svg",
     title: "Vector IMG → SVG",
-    subtitle: "Gambar raster jadi SVG tajam",
+    subtitle: "Sedang maintenance",
     category: "convert",
     icon: FileImage,
-    status: "active",
-    href: "/tools/vectorize"
+    status: "maintenance",
+    href: "/tools/vectorize",
+    description: "Layanan vectorizer sedang diganti. Tool dibuka lagi setelah penyedia baru terpasang."
   },
   {
     slug: "image-to-xml",
     title: "Image → SVG/XML",
-    subtitle: "Hasil vektor berbasis XML",
+    subtitle: "Sedang maintenance",
     category: "convert",
     icon: ImageIcon,
-    status: "active",
-    href: "/tools/vectorize"
+    status: "maintenance",
+    href: "/tools/vectorize",
+    description: "Layanan vectorizer sedang diganti. Tool dibuka lagi setelah penyedia baru terpasang."
   },
   {
     slug: "tiktok-to-preset",
     title: "TikTok → Preset AM",
-    subtitle: "Cari preset di caption video",
+    subtitle: "Cari preset di caption & komentar",
     category: "preset",
     icon: FileCode2,
     status: "active",
@@ -131,8 +143,8 @@ export const tools: Tool[] = [
   },
   {
     slug: "document-compressor",
-    title: "Kompres Dokumen",
-    subtitle: "Perkecil ukuran PDF",
+    title: "Dokumen & Konversi",
+    subtitle: "PDF ↔ Word, Excel, JPG",
     category: "document",
     icon: FileArchive,
     status: "active",

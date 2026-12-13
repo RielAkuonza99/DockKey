@@ -24,7 +24,7 @@ export const usageLabels: Record<UsageKey, string> = {
   media: "Downloader",
   removebg: "Hapus latar",
   vectorize: "Vektor",
-  document: "Kompres dokumen",
+  document: "Dokumen",
   preset: "Preset AM"
 };
 

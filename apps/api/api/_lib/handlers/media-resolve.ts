@@ -7,7 +7,10 @@ import { MediaInputError } from "../media-core.js";
 import { enforceRateLimit } from "../rate-limit.js";
 import { checkDailyLimit, dailyLimitResponse, recordUsage } from "../entitlements.js";
 
-const requestSchema = z.object({ url: z.string().trim().min(1).max(2048) }).strict();
+const requestSchema = z.object({
+  url: z.string().trim().min(1).max(2048),
+  quality: z.string().trim().max(10).optional()
+});
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setSecurityHeaders(res);
@@ -26,7 +29,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) return errorResponse(res, 400, "INVALID_REQUEST", "Tempel tautan video yang valid.");
 
-    const resolved = await resolveMedia(parsed.data.url);
+    const resolved = await resolveMedia(parsed.data.url, { quality: parsed.data.quality });
     if (daily) await recordUsage(daily.user, "media", daily.limit);
     return res.status(200).json({
       data: resolved.info,

@@ -9,10 +9,10 @@ export { MediaProviderError };
  * provider chain (FastSaver → APIPedia → InterAPI; Instagram: APIPedia).
  * The URL is validated first so no provider receives an open-ended job.
  */
-export async function resolveMedia(rawUrl: string): Promise<ResolvedMedia> {
+export async function resolveMedia(rawUrl: string, options: { quality?: string } = {}): Promise<ResolvedMedia> {
   const { platform, url } = normalizeMediaUrl(rawUrl);
   try {
-    return await resolveWithProviders(platform, url);
+    return await resolveWithProviders(platform, url, options);
   } catch (error) {
     if (error instanceof MediaInputError || error instanceof MediaProviderError || error instanceof ConfigError) throw error;
     throw new MediaProviderError(502, "MEDIA_UNAVAILABLE", "Layanan media tidak dapat dihubungi.");

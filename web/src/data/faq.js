@@ -7,7 +7,7 @@ export const FAQ = [
   },
   {
     q: "Apakah saya perlu membuat akun?",
-    a: "Tool dasar bisa dipakai tanpa akun. Akun hanya diperlukan untuk langganan berbayar dan untuk melihat sisa kuota harianmu di profil aplikasi.",
+    a: "Tool dasar bisa dipakai tanpa akun. Akun Google hanya untuk membeli paket dan melihat sisa kuota harian di aplikasi Android. Pembelian paket dilakukan di dalam aplikasi, bukan di halaman web ini.",
   },
   {
     q: "Kenapa APK gagal diinstal?",

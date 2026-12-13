@@ -67,7 +67,7 @@ export default function SettingsScreen() {
       key: "billing",
       icon: CreditCard,
       title: "Langganan",
-      subtitle: "Paket dan riwayat pembayaran",
+      subtitle: "Beli paket dan riwayat pembelian",
       href: "/billing"
     }
   ];

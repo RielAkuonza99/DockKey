@@ -39,9 +39,15 @@ function mapHttp(status: number): { failover: boolean; code: string; message: st
     return { failover: true, code: "PROVIDER_LIMIT", message: "Kuota provider habis. Mencoba penyedia cadangan…" };
   }
   if (status >= 500) return { failover: true, code: "PROVIDER_UNAVAILABLE", message: "Provider sedang gangguan. Mencoba cadangan…" };
-  if (status === 401 || status === 403) return { failover: false, code: "PROVIDER_AUTH", message: "Kredensial provider ditolak. Periksa konfigurasi server." };
-  if (status === 404) return { failover: false, code: "MEDIA_NOT_FOUND", message: "Konten tidak ditemukan atau sudah dihapus." };
-  return { failover: false, code: "MEDIA_UNSUPPORTED", message: "Konten tidak dapat diproses. Pastikan tautan publik dan masih tersedia." };
+  // One provider rejecting a link (region lock, logged-out restriction, expired
+  // key) says nothing about the others, so the chain always gets a second try.
+  if (status === 401 || status === 403) {
+    return { failover: true, code: "PROVIDER_AUTH", message: "Kredensial provider ditolak. Mencoba cadangan…" };
+  }
+  if (status === 404) {
+    return { failover: true, code: "MEDIA_NOT_FOUND", message: "Konten tidak ditemukan di provider ini. Mencoba cadangan…" };
+  }
+  return { failover: true, code: "MEDIA_UNSUPPORTED", message: "Konten tidak dapat diproses. Mencoba penyedia cadangan…" };
 }
 
 async function providerFetch(path: string, apiKey: string, header: string, init: RequestInit = {}, timeoutMs = 60000): Promise<FetchOutcome> {
@@ -79,7 +85,7 @@ async function providerFetch(path: string, apiKey: string, header: string, init:
   }
 }
 
-async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: number): Promise<FetchResult> {
+async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: number, quality?: string): Promise<FetchResult> {
   if (platform === "instagram") return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver tidak mendukung Instagram." };
   const key = fastSaverKey(getConfig());
   if (!key) return { ok: false, failover: true, code: "NOT_CONFIGURED", message: "FastSaver belum dikonfigurasi." };
@@ -91,7 +97,7 @@ async function tryFastSaver(platform: MediaPlatform, url: string, timeoutMs: num
       `${base}/v1/youtube/download`,
       key,
       "X-Api-Key",
-      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, format: "720p" }) },
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, format: quality || "1080p" }) },
       timeoutMs
     );
   } else {
@@ -151,7 +157,7 @@ async function tryAPIPedia(platform: MediaPlatform, url: string, timeoutMs: numb
  */
 export type ResolvedMedia = { info: MediaInfo; provider: string };
 
-export async function resolveWithProviders(platform: MediaPlatform, url: string): Promise<ResolvedMedia> {
+export async function resolveWithProviders(platform: MediaPlatform, url: string, options: { quality?: string } = {}): Promise<ResolvedMedia> {
   const config = getConfig();
   const hasInstagram = Boolean(config.APIPEDIA_API);
   const hasLegacy = Boolean(fastSaverKey(config) || config.INTERAPI_API_KEY);
@@ -160,33 +166,41 @@ export async function resolveWithProviders(platform: MediaPlatform, url: string)
   }
 
   const timeout = config.MEDIA_PROVIDER_TIMEOUT_MS;
+  // APIPedia exposes the full format list (all source resolutions), so it is
+  // tried first; FastSaver and InterAPI remain the failover path. Instagram is
+  // only supported by APIPedia.
   const chain: Array<{ name: string; run: () => Promise<FetchResult> }> =
     platform === "instagram"
       ? [{ name: "APIPedia", run: () => tryAPIPedia(platform, url, timeout) }]
       : [
-          { name: "FastSaver", run: () => tryFastSaver(platform, url, timeout) },
           { name: "APIPedia", run: () => tryAPIPedia(platform, url, timeout) },
+          { name: "FastSaver", run: () => tryFastSaver(platform, url, timeout, options.quality) },
           { name: "InterAPI", run: () => tryInterAPI(platform, url, timeout) }
         ];
 
   const failures: string[] = [];
+  let notFound = 0;
   for (const provider of chain) {
     const result = await provider.run();
     if (result.ok) return { info: result.info, provider: provider.name };
     failures.push(`${provider.name}: ${result.message}`);
-    if (!result.failover) {
-      throw new MediaProviderError(
-        result.code === "MEDIA_NOT_FOUND" ? 404 : result.code === "PROVIDER_AUTH" ? 502 : 422,
-        result.code,
-        result.code === "MEDIA_NOT_FOUND"
-          ? "Konten tidak ditemukan atau sudah dihapus."
-          : "Konten tidak dapat diproses. Pastikan tautan publik dan masih tersedia.",
-        provider.name
-      );
-    }
+    if (result.code === "MEDIA_NOT_FOUND") notFound++;
   }
 
   // Detail provider hanya untuk log server, tidak pernah dikirim ke klien.
   console.warn(`[media] semua penyedia gagal untuk ${platform}: ${failures.join(" | ")}`);
-  throw new MediaProviderError(502, "ALL_PROVIDERS_FAILED", "Konten belum bisa diambil saat ini. Coba lagi nanti.", "chain");
+  if (notFound === chain.length) {
+    throw new MediaProviderError(404, "MEDIA_NOT_FOUND", "Konten tidak ditemukan atau sudah dihapus.", "chain");
+  }
+  // YouTube in particular often answers "logged-out access" or "not found" when
+  // a specific video is age/region gated. Say so instead of a generic failure.
+  const gated = failures.some((entry) => /logged-out|login|media not found|download\.failed/i.test(entry));
+  throw new MediaProviderError(
+    422,
+    gated ? "MEDIA_GATED" : "ALL_PROVIDERS_FAILED",
+    gated
+      ? "Video ini belum bisa diambil otomatis. Biasanya karena dibatasi usia/daerah atau sedang ramai. Coba video lain, atau ulangi beberapa saat lagi."
+      : "Konten belum bisa diambil saat ini. Pastikan video publik, lalu coba lagi beberapa saat.",
+    "chain"
+  );
 }

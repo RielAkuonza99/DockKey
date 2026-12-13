@@ -2,6 +2,28 @@
 
 Semua perubahan penting DockKey dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [3.0.0] — 2026-12-13
+
+Rilis stabil DockKey 3.0.0. Semua tool aktif tanpa label beta, login Google di
+aplikasi, dan halaman beli paket tanpa formulir pendaftaran.
+
+### Added
+
+- Tool **Musik**: cari dan putar lagu dari katalog Audius, lalu simpan MP3 ke perangkat.
+- Tool **Dokumen & Konversi**: PDF→Word, Word→PDF, Excel→PDF, PowerPoint→PDF, PDF→JPG, dan JPG→PDF, berdampingan dengan kompres PDF.
+- Pencarian preset Alight Motion kini membaca **komentar dan balasan** TikTok, bukan hanya caption; asal tautan ditandai (caption/komentar/balasan).
+- Login Google di aplikasi (tanpa email OTP di APK; email OTP hanya untuk admin web).
+- Halaman **Langganan** diubah menjadi alur beli paket: pilih paket, bayar, aktivasi; permintaan manual ke admin saat DOKU belum aktif.
+- Pemilih resolusi video (maksimal 1080p, urut dari kualitas sumber) dan pemilih kualitas audio pada downloader.
+- Provider flag publik menampilkan status maintenance dan data paket/SHA-1 untuk pendaftaran OAuth Android.
+
+### Changed
+
+- Failover media kini mencoba APIPedia → FastSaver → InterAPI, sehingga satu provider yang menolak tautan tidak langsung menggagalkan permintaan.
+- Normalisasi tautan YouTube menerima ID polos dan tautan tanpa `https://`.
+- Vector IMG → SVG dipindahkan ke mode **maintenance** sampai penyedia pengganti terpasang; halaman menampilkan penjelasan tanpa perlu update aplikasi.
+- Kuota harian dicatat per keluarga tool (termasuk Dokumen dan Preset AM) dan tidak terpotong saat provider gagal.
+
 ## [2.5.0] — belum dirilis
 
 Katalog dan kode 2.5.0 sudah disiapkan. APK 2.5.0 belum dibangun/diuji pada perangkat, sehingga belum dipublikasikan sebagai rilis stabil.

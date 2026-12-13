@@ -56,7 +56,7 @@ export default function TikTokPresetScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Preset AM dari TikTok" subtitle="Cari tautan preset di caption video" />
+      <AppHeader title="Preset AM dari TikTok" subtitle="Cari tautan di caption & komentar" />
 
       <View className="flex-row items-start rounded-hero bg-brand-coralSoft p-4">
         <View className="h-11 w-11 items-center justify-center rounded-2xl bg-white/70">
@@ -65,7 +65,7 @@ export default function TikTokPresetScreen() {
         <View className="ml-3 flex-1">
           <Text className="text-[15px] font-extrabold text-brand-burgundy">Ambil preset yang dibagikan pembuat</Text>
           <Text className="mt-1 text-[11px] leading-5 text-[#7A4A44]">
-            Jika caption memuat tautan Alight Motion, kami tampilkan di sini. Tautan dibuka di situs resmi Alight Motion.
+            Banyak pembuat menaruh tautan di komentar atau balasan, bukan di caption. Keduanya ikut diperiksa.
           </Text>
         </View>
       </View>
@@ -99,7 +99,7 @@ export default function TikTokPresetScreen() {
           />
         </View>
         <Text className="mt-2 text-center text-[10px] leading-4 text-light-muted dark:text-dark-muted">
-          Hanya caption video publik yang diperiksa. DockKey tidak menyalin preset atau mengakses akunmu.
+          Caption dan komentar publik diperiksa. DockKey tidak menyalin preset atau mengakses akunmu.
         </Text>
       </Card>
 
@@ -113,7 +113,10 @@ export default function TikTokPresetScreen() {
       {result ? (
         <Card className="mt-4">
           <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">
-            {result.found ? `${result.links.length} preset ditemukan` : "Tidak ada tautan preset di caption"}
+            {result.found ? `${result.links.length} preset ditemukan` : "Tautan preset belum ditemukan"}
+          </Text>
+          <Text className="mt-1 text-[10px] leading-4 text-light-muted dark:text-dark-muted">
+            {result.scannedComments} komentar dan {result.scannedReplies} balasan diperiksa.
           </Text>
           {result.caption ? (
             <Text numberOfLines={4} className="mt-2 text-[11px] leading-5 text-light-muted dark:text-dark-muted">
@@ -123,7 +126,14 @@ export default function TikTokPresetScreen() {
 
           {result.links.map((link) => (
             <View key={link.url} className="mt-3 rounded-control border border-light-border p-3 dark:border-dark-border">
-              <Text className="text-[11px] font-extrabold text-brand-coral">{link.host}</Text>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[11px] font-extrabold text-brand-coral">{link.host}</Text>
+                <View className="rounded-pill bg-brand-greenSoft px-2 py-0.5">
+                  <Text className="text-[9px] font-extrabold uppercase tracking-wide text-[#1F6B5C]">
+                    {link.source === "caption" ? "Caption" : link.source === "reply" ? "Balasan" : "Komentar"}
+                  </Text>
+                </View>
+              </View>
               <Text numberOfLines={2} className="mt-1 text-[10px] leading-4 text-light-muted dark:text-dark-muted">
                 {link.url}
               </Text>
@@ -150,7 +160,8 @@ export default function TikTokPresetScreen() {
 
           {!result.found ? (
             <Text className="mt-3 text-[11px] leading-5 text-light-muted dark:text-dark-muted">
-              Coba video lain yang caption-nya mencantumkan tautan alightcreative.com, alight.to, atau tautan pendek Alight Motion.
+              Pembuat mungkin menaruh tautan di komentar yang lebih lama, atau meminta lewat pesan pribadi. Coba video
+              lain yang memakai tautan alightcreative.com, alight.to, atau tautan pendek Alight Motion.
             </Text>
           ) : null}
         </Card>

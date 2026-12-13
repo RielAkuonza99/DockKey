@@ -28,7 +28,7 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     priceIdr: 0,
     interval: "month",
     toolLimits: { activation: 3, media: 3, removebg: 2, vectorize: 1, document: 1, preset: 1 },
-    features: ["Akses semua tool dasar", "Kuota harian terbatas", "Riwayat lokal di perangkat"],
+    features: ["Semua tool dasar terbuka", "Kuota harian terbatas", "Musik Audius bisa diputar gratis"],
     active: true
   },
   {
@@ -38,7 +38,7 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     priceIdr: 5000,
     interval: "week",
     toolLimits: { activation: 20, media: 20, removebg: 15, vectorize: 5, document: 10, preset: 10 },
-    features: ["Kuota harian lebih besar", "Semua tool downloader", "Hapus latar, vektor, kompres dokumen, preset AM", "Dukungan prioritas"],
+    features: ["Kuota harian 10× lebih besar", "Downloader video & audio", "Konversi dokumen & preset AM", "Dukungan prioritas"],
     active: true
   },
   {
@@ -48,7 +48,7 @@ export const PLAN_CATALOGUE: PlanSeed[] = [
     priceIdr: 35000,
     interval: "month",
     toolLimits: { activation: 100, media: 100, removebg: 60, vectorize: 20, document: 50, preset: 50 },
-    features: ["Kuota harian tinggi", "Semua tool aktif", "Kompres dokumen lebih banyak", "Dukungan prioritas"],
+    features: ["Kuota harian tinggi", "Semua tool aktif", "Konversi dokumen lebih banyak", "Dukungan prioritas"],
     active: true
   },
   {

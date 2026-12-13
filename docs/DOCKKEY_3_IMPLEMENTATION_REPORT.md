@@ -72,7 +72,7 @@
 ---
 
 ## 2. Fitur belum selesai
-- **Music Module** — BLOCKED (tidak ada endpoint pencarian resmi dari provider yang disetujui).
+- **Music Module** — SELESAI: pencarian, trending, pemutaran, dan unduhan lagu memakai katalog resmi Audius (`/api/v1/music`).
 - **Media Downloader APIPedia + FastSaver** — integrasi belum ditulis (kode lama masih memakai InterAPI).
 - **Image & Document Processing (iLoveAPI)** — integrasi belum ditulis.
 - **HD Image Enhancer / Upscale** — ditunda.
@@ -95,12 +95,13 @@
 ## 4. Provider yang belum tersedia dokumentasinya / belum selesai
 | Provider | Kegunaan | Temuan | Status |
 |---|---|---|---|
-| APIPedia (`APIPEDIA_API`) | Downloader + Remove BG | `https://api.apipedia.id/v1`; `/dl/{platform}/info|fetch`; `/vision/background/remove` | Docs OK, integrasi pending |
-| FastSaver (`FASTSEVER_API`) | Downloader | `https://api.fastsaver.io/v1`; `/fetch`, `/youtube/info`, `/youtube/download` | Docs OK, integrasi pending |
-| iLoveAPI (`ILOVE_ID`/`ILOVE_TOKEN`) | Image & Document | Auth `public_key` + `secret_key` | Belum diverifikasi detail |
-| Music search | Music Module | Tidak ada endpoint pencarian resmi | **BLOCKED** |
+| APIPedia (`APIPEDIA_API`) | Downloader + Remove BG | `https://api.apipedia.id/v1`; `/dl/{platform}/info|fetch`; `/vision/background/remove` | Aktif (primary media) |
+| FastSaver (`FASTSEVER_API`) | Downloader | `https://api.fastsaver.io/v1`; `/fetch`, `/youtube/info`, `/youtube/download` | Aktif (failover media) |
+| iLoveAPI (`ILOVE_ID`/`ILOVE_TOKEN`) | Image & Document | Auth `public_key`, tool `compress`/`pdfjpg`/`imagepdf` | Aktif |
+| CloudConvert (`CLOUDCONVERT_API`) | Document | `optimize` + `convert` (PDF↔Office) | Aktif |
+| Audius (`AUDIUS_MUSIC_API`/`AUDIUS_BEARER_TOKEN`) | Musik | `https://api.audius.co/v1` search/trending/stream | Aktif |
 
-Catatan kepatuhan: kode media lama masih memakai **InterAPI** (tidak ada di daftar resmi) dan **belum dihapus** agar build tidak rusak. `AUDIUS_*` dan `CLOUDCONVERT_API` ada di env tetapi tidak dipakai.
+Catatan kepatuhan: InterAPI tetap ada sebagai failover terakhir downloader. `AUDIUS_*` dipakai untuk tool Musik, dan `CLOUDCONVERT_API` menangani konversi dokumen.
 
 ---
 

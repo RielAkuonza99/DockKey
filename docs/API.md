@@ -97,11 +97,13 @@ Request body:
 
 Only single public video URLs are accepted. Playlists, channels, profiles,
 LIVE rooms, non-HTTPS links, and unknown hosts are rejected with `422`.
-Instagram Reels/video posts (`/reel/`, `/reels/`, `/p/`, `/tv/`) are supported
-through APIPedia. The backend tries FastSaver, then APIPedia, then InterAPI, and
-switches automatically when a provider runs out of credits, is rate-limited, or
-is unavailable. Provider keys are server-side only. The responding provider is
-returned in `meta.provider`.
+Bare YouTube IDs and scheme-less links are normalized automatically. Instagram
+Reels/video posts (`/reel/`, `/reels/`, `/p/`, `/tv/`) are supported through
+APIPedia. The backend tries APIPedia, then FastSaver, then InterAPI, and switches
+automatically when a provider runs out of credits, is rate-limited, or is
+unavailable. Provider keys are server-side only. The responding provider is
+returned in `meta.provider`. Video resolutions are capped at 1080p and sorted
+from the highest available, so the first option is the source maximum.
 
 Successful response:
 
@@ -114,18 +116,18 @@ Successful response:
     "durationSeconds": 42,
     "thumbnail": "https://...",
     "formats": [
-      { "id": "video-best", "kind": "video", "label": "MP4", "ext": "mp4", "url": "https://..." }
+      { "id": "video-best", "kind": "video", "label": "1080p", "ext": "mp4", "height": 1080, "url": "https://..." }
     ]
   },
-  "meta": { "action": "media-resolve", "provider": "FastSaver" }
+  "meta": { "action": "media-resolve", "provider": "InterAPI" }
 }
 ```
 
-### Compress a PDF
+### Document tools
 
 `POST /api/v1/document`
 
-Request body:
+Compress a PDF (`action` omitted or `"compress"`):
 
 ```json
 {
@@ -139,38 +141,84 @@ Request body:
 limited to `DOCUMENT_MAX_BYTES` (3 MB by default) because the body is base64
 JSON. iLoveAPI compresses first; CloudConvert (`optimize`, profile `web`) is the
 automatic fallback when iLoveAPI is out of credits, rate-limited, or down.
-Charged once to the `document` daily family, even when the chain fails over.
+
+Convert between formats (`action` = `"convert"`):
+
+```json
+{
+  "action": "convert",
+  "file": "<base64 PDF/DOCX/XLSX/PPTX/JPG>",
+  "filename": "tugas.docx",
+  "conversion": "word-to-pdf"
+}
+```
+
+`conversion` is one of `pdf-to-word`, `word-to-pdf`, `excel-to-pdf`,
+`ppt-to-pdf`, `pdf-to-jpg`, `jpg-to-pdf`. Word/Excel/PowerPoint/PDF conversions
+use CloudConvert; PDF→JPG and JPG→PDF use iLoveAPI. Both actions are charged
+once to the `document` daily family, even when the chain fails over.
 
 Successful response:
 
 ```json
 {
   "data": {
-    "data": "<base64 PDF>",
+    "data": "<base64>",
     "format": "pdf",
+    "mime": "application/pdf",
+    "filename": "tugas.pdf",
     "inputBytes": 13264,
     "outputBytes": 9792,
-    "provider": "iLoveAPI",
-    "level": "recommended"
+    "provider": "CloudConvert",
+    "conversion": "word-to-pdf"
   },
-  "meta": { "action": "document.compress", "provider": "iLoveAPI" }
+  "meta": { "action": "document.convert", "provider": "CloudConvert" }
 }
 ```
+
+### Alight Motion preset links
+
+`POST /api/v1/preset`
+
+```json
+{ "url": "https://vm.tiktok.com/ZMabc123/" }
+```
+
+Reads the public caption **and** the public comment list (including one page of
+replies) to find Alight Motion share links. Only known hosts are returned and
+nothing is downloaded. Charged once to the `preset` daily family.
+
+### Music (Audius)
+
+`POST /api/v1/music`
+
+```json
+{ "action": "search", "query": "lofi" }
+{ "action": "trending" }
+{ "action": "stream", "id": "ZRRBr6" }
+{ "action": "download", "id": "ZRRBr6" }
+```
+
+`search`/`trending` return up to 20 tracks. `stream` returns a short-lived
+signed CDN URL for in-app playback (free). `download` returns the same URL but
+is charged once to the `media` daily family.
 
 ### Provider capability flags
 
 `GET /api/v1/providers`
 
 Returns which login methods and tool families are enabled on this deployment.
-Only booleans and the (public) Google OAuth client ID are exposed — never keys.
+Only booleans, the (public) Google OAuth client ID, and the public Android
+signing fingerprint used in Google Cloud setup are exposed — never keys.
 
 ```json
 {
   "data": {
     "auth": { "emailOtp": true, "google": true },
     "googleClientId": "....apps.googleusercontent.com",
+    "googleAndroid": { "packageName": "com.dockkey.app", "sha1": "90:3D:...", "projectNumber": "166285786853" },
     "payments": false,
-    "tools": { "media": true, "removebg": true, "vectorize": false, "document": true, "preset": true }
+    "tools": { "media": true, "music": true, "removebg": true, "vectorize": false, "vectorizeMaintenance": true, "document": true, "preset": true }
   },
   "meta": { "action": "providers" }
 }

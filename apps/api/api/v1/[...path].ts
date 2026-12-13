@@ -7,14 +7,16 @@ import preset from "../_lib/handlers/preset.js";
 import removeBg from "../_lib/handlers/remove-bg.js";
 import vectorize from "../_lib/handlers/vectorize.js";
 import documentCompress from "../_lib/handlers/document-compress.js";
+import music from "../_lib/handlers/music.js";
 
 /**
  * v1 router for single-segment routes (multi-segment routes live in their own
  * `[path].ts` folders so Vercel routes them correctly):
  *   POST /api/v1/generate        POST /api/v1/verify
  *   POST /api/v1/remove-bg       POST /api/v1/vectorize
- *   POST /api/v1/document        (PDF compression, quota family "document")
- *   POST /api/v1/preset          (Alight Motion links in TikTok captions)
+ *   POST /api/v1/document        (compress + convert, quota family "document")
+ *   POST /api/v1/preset          (Alight Motion links in TikTok captions/comments)
+ *   POST /api/v1/music           (Audius search/stream/download)
  *   GET  /api/v1/providers       (public capability flags)
  *   GET  /api/v1/health          (own function)
  *   POST /api/v1/admin/otp       (api/v1/admin/[path].ts)
@@ -26,6 +28,7 @@ const routes: Record<string, (req: VercelRequest, res: VercelResponse) => unknow
   providers,
   preset,
   document: documentCompress,
+  music,
   "remove-bg": removeBg,
   vectorize
 };

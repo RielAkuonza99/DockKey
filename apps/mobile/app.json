@@ -11,6 +11,12 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "DockKey membutuhkan akses galeri untuk memilih gambar yang akan diubah menjadi SVG.",

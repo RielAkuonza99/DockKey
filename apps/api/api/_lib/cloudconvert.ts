@@ -1,8 +1,8 @@
 /**
- * CloudConvert client used as the document-compression fallback.
+ * CloudConvert client used for document compression and Office/PDF conversion.
  *
- * One job per request: import/upload → optimize → export/url. The file bytes
- * never leave our server except to CloudConvert, and the API key stays here.
+ * One job per request: import/upload → task → export/url. The file bytes never
+ * leave our server except to CloudConvert, and the API key stays here.
  */
 import { getConfig, type AppConfig } from "./config.js";
 
@@ -31,6 +31,8 @@ type JobTask = {
 };
 
 type Job = { id: string; status: string; tasks?: JobTask[] };
+
+export type CloudConvertTaskSpec = Record<string, Record<string, unknown>>;
 
 function apiBase(config: AppConfig): string {
   return config.CLOUDCONVERT_API_URL.replace(/\/+$/, "");
@@ -103,8 +105,16 @@ async function waitForJob(config: AppConfig, job: Job): Promise<Job> {
   return current;
 }
 
-/** Compresses a PDF. `input_format` must be "pdf". */
-export async function cloudConvertCompressPdf(bytes: Buffer, filename: string): Promise<{ bytes: Buffer; provider: string }> {
+/**
+ * Runs a single-task job and returns the exported file. `tasks` must include
+ * `import-1` (import/upload) and `export-1` (export/url).
+ */
+async function runJob(
+  bytes: Buffer,
+  filename: string,
+  mime: string,
+  tasks: CloudConvertTaskSpec
+): Promise<{ bytes: Buffer; filename: string; provider: string }> {
   const config = getConfig();
   if (!cloudConvertConfigured(config)) {
     throw new CloudConvertError(503, "CLOUDCONVERT_NOT_CONFIGURED", "CloudConvert belum dikonfigurasi.", true);
@@ -113,13 +123,7 @@ export async function cloudConvertCompressPdf(bytes: Buffer, filename: string): 
   const created = await request<{ data: Job }>(config, "/jobs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      tasks: {
-        "import-1": { operation: "import/upload" },
-        "task-1": { operation: "optimize", input: "import-1", input_format: "pdf", profile: "web" },
-        "export-1": { operation: "export/url", input: "task-1" }
-      }
-    })
+    body: JSON.stringify({ tasks })
   });
 
   const importTask = created.data.tasks?.find((task) => task.name === "import-1");
@@ -130,7 +134,7 @@ export async function cloudConvertCompressPdf(bytes: Buffer, filename: string): 
 
   const upload = new FormData();
   for (const [key, value] of Object.entries(form.parameters)) upload.append(key, value);
-  upload.append("file", new Blob([new Uint8Array(bytes)], { type: "application/pdf" }), filename);
+  upload.append("file", new Blob([new Uint8Array(bytes)], { type: mime }), filename);
   const uploadResponse = await fetch(form.url, { method: "POST", body: upload, redirect: "error" });
   if (!uploadResponse.ok) throw mapStatus(uploadResponse.status);
 
@@ -140,5 +144,34 @@ export async function cloudConvertCompressPdf(bytes: Buffer, filename: string): 
 
   const download = await fetch(exported.url, { redirect: "follow" });
   if (!download.ok) throw new CloudConvertError(502, "CLOUDCONVERT_DOWNLOAD", "Gagal mengunduh hasil CloudConvert.", true);
-  return { bytes: Buffer.from(await download.arrayBuffer()), provider: "CloudConvert" };
+  return {
+    bytes: Buffer.from(await download.arrayBuffer()),
+    filename: exported.filename || filename,
+    provider: "CloudConvert"
+  };
+}
+
+/** Compresses a PDF. `input_format` must be "pdf". */
+export async function cloudConvertCompressPdf(bytes: Buffer, filename: string): Promise<{ bytes: Buffer; provider: string }> {
+  const result = await runJob(bytes, filename, "application/pdf", {
+    "import-1": { operation: "import/upload" },
+    "task-1": { operation: "optimize", input: "import-1", input_format: "pdf", profile: "web" },
+    "export-1": { operation: "export/url", input: "task-1" }
+  });
+  return { bytes: result.bytes, provider: result.provider };
+}
+
+/** Converts between document formats (PDF ↔ Word/Excel/PowerPoint). */
+export async function cloudConvertConvert(
+  bytes: Buffer,
+  filename: string,
+  mime: string,
+  inputFormat: string,
+  outputFormat: string
+): Promise<{ bytes: Buffer; filename: string; provider: string }> {
+  return runJob(bytes, filename, mime, {
+    "import-1": { operation: "import/upload" },
+    "task-1": { operation: "convert", input: "import-1", input_format: inputFormat, output_format: outputFormat },
+    "export-1": { operation: "export/url", input: "task-1" }
+  });
 }

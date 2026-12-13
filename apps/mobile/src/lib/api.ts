@@ -111,21 +111,32 @@ export type MediaFormat = {
 };
 
 /** Resolve a YouTube/TikTok URL through the DockKey service. */
-export function resolveMedia(url: string): Promise<MediaInfo> {
+export function resolveMedia(url: string, quality?: string): Promise<MediaInfo> {
   return request<MediaInfo>("/api/v1/media/resolve", {
     method: "POST",
-    body: JSON.stringify({ url }),
+    body: JSON.stringify(quality ? { url, quality } : { url }),
     timeoutMs: MEDIA_TIMEOUT_MS
   });
 }
 
-/** Alight Motion preset links found in a TikTok caption. */
+/** Alight Motion preset links found in a TikTok caption or public comments. */
+export type PresetLink = {
+  url: string;
+  host: string;
+  kind: "share" | "short";
+  source: "caption" | "comment" | "reply";
+  sourceAuthor?: string;
+  sourceText?: string;
+};
+
 export type PresetResult = {
   videoUrl: string;
   caption: string | null;
   author: string;
-  links: Array<{ url: string; host: string; kind: "share" | "short" }>;
+  links: PresetLink[];
   found: boolean;
+  scannedComments: number;
+  scannedReplies: number;
 };
 
 export function findPreset(url: string): Promise<PresetResult> {
@@ -171,7 +182,7 @@ export type Plan = {
   features: string[];
   toolLimits: Record<string, number>;
 };
-export type PlanLimitKey = "activation" | "media" | "removebg" | "vectorize";
+export type PlanLimitKey = "activation" | "media" | "removebg" | "vectorize" | "document" | "preset";
 export type UsageSnapshot = {
   key: PlanLimitKey;
   label: string;
@@ -234,46 +245,107 @@ export function compressDocument(input: {
   });
 }
 
+/** Document conversions offered by the backend. */
+export type ConversionId =
+  | "pdf-to-word"
+  | "word-to-pdf"
+  | "excel-to-pdf"
+  | "ppt-to-pdf"
+  | "pdf-to-jpg"
+  | "jpg-to-pdf";
+
+export type ConvertDocumentResult = {
+  data: string;
+  format: string;
+  mime: string;
+  filename: string;
+  inputBytes: number;
+  outputBytes: number;
+  provider: string;
+  conversion: ConversionId;
+};
+
+/** Converts a document (PDF ↔ Word/Excel/PowerPoint/JPG). Base64 in, base64 out. */
+export function convertDocument(input: {
+  file: string;
+  filename?: string;
+  conversion: ConversionId;
+}): Promise<ConvertDocumentResult> {
+  return request<ConvertDocumentResult>("/api/v1/document", {
+    method: "POST",
+    body: JSON.stringify({ action: "convert", ...input }),
+    timeoutMs: 240000
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Music (Audius catalogue)
+// ---------------------------------------------------------------------------
+
+export type MusicTrack = {
+  id: string;
+  title: string;
+  artist: string;
+  durationSeconds: number;
+  artwork?: string;
+  genre?: string;
+  playCount: number;
+  streamable: boolean;
+};
+
+export function searchMusic(query: string): Promise<{ tracks: MusicTrack[] }> {
+  return request<{ tracks: MusicTrack[] }>("/api/v1/music", {
+    method: "POST",
+    body: JSON.stringify({ action: "search", query }),
+    timeoutMs: 45000
+  });
+}
+
+export function trendingMusic(): Promise<{ tracks: MusicTrack[] }> {
+  return request<{ tracks: MusicTrack[] }>("/api/v1/music", {
+    method: "POST",
+    body: JSON.stringify({ action: "trending" }),
+    timeoutMs: 45000
+  });
+}
+
+/** Signed stream URL for in-app playback. */
+export function streamMusic(id: string): Promise<{ track: MusicTrack; url: string }> {
+  return request<{ track: MusicTrack; url: string }>("/api/v1/music", {
+    method: "POST",
+    body: JSON.stringify({ action: "stream", id }),
+    timeoutMs: 45000
+  });
+}
+
+/** Signed URL for saving a track; charged to the downloader quota once. */
+export function downloadMusic(id: string): Promise<{ track: MusicTrack; url: string }> {
+  return request<{ track: MusicTrack; url: string }>("/api/v1/music", {
+    method: "POST",
+    body: JSON.stringify({ action: "download", id }),
+    timeoutMs: 45000
+  });
+}
+
 /** Public capability flags so the UI only shows what this deployment supports. */
 export type Providers = {
   auth: { emailOtp: boolean; google: boolean };
   payments: boolean;
-  tools: { media: boolean; removebg: boolean; vectorize: boolean; document: boolean };
+  tools: {
+    media: boolean;
+    music: boolean;
+    removebg: boolean;
+    vectorize: boolean;
+    vectorizeMaintenance: boolean;
+    document: boolean;
+    preset: boolean;
+  };
   googleClientId?: string | null;
+  googleAndroid?: { packageName: string; sha1: string; projectNumber: string | null };
 };
 
 export function getProviders() {
   return request<Providers>("/api/v1/providers", { method: "GET" });
-}
-
-/** Requests a 6-digit sign-in code for any email address. */
-export function requestLoginOtp(email: string) {
-  return request<unknown>("/api/auth/email-otp/send-verification-otp", {
-    method: "POST",
-    body: JSON.stringify({ email, type: "sign-in" })
-  });
-}
-
-/**
- * Verifies the OTP and returns the bearer token issued by Better Auth.
- * The token is sent back in the `set-auth-token` response header.
- */
-export async function signInWithOtp(email: string, otp: string): Promise<{ token: string; user: AccountUser }> {
-  if (!API_BASE_URL) throw new ApiError("Layanan DockKey belum tersedia. Coba lagi sebentar.", "NOT_CONFIGURED");
-  if (!isAllowedBaseUrl(API_BASE_URL)) throw new ApiError("Koneksi tidak aman. Coba lagi sebentar.", "INSECURE_BASE_URL");
-  const response = await fetch(`${API_BASE_URL}/api/auth/sign-in/email-otp`, {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ email, otp })
-  });
-  const body = (await response.json().catch(() => ({}))) as { token?: string; user?: AccountUser; message?: string; code?: string };
-  if (!response.ok) {
-    throw new ApiError(body.message ?? "Kode masuk tidak valid.", body.code, response.status);
-  }
-  const token = response.headers.get("set-auth-token") ?? body.token;
-  if (!token) throw new ApiError("Server tidak mengembalikan sesi. Coba lagi.", "NO_TOKEN", response.status);
-  const user = body.user ?? (await loadSession(token));
-  return { token, user };
 }
 
 /**

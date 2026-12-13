@@ -10,22 +10,23 @@ import { type CategoryKey } from "../../theme/tokens";
 import { tools, type Tool } from "../../features/tools/catalog";
 import { useToolLaunch } from "../../features/tools/use-tool-launch";
 
-type Filter = "all" | "active" | "soon";
+type Filter = "all" | "active" | "maintenance" | "soon";
 const filters: { key: Filter; label: string }[] = [
   { key: "all", label: "Semua" },
   { key: "active", label: "Aktif" },
+  { key: "maintenance", label: "Maintenance" },
   { key: "soon", label: "Segera" }
 ];
 
 const groups: { key: string; label: string; categories: CategoryKey[] }[] = [
   { key: "activation", label: "Aktivasi", categories: ["activation"] },
-  { key: "download", label: "Downloader", categories: ["media"] },
-  { key: "compress", label: "Compress", categories: ["preset", "document"] },
+  { key: "download", label: "Downloader & Musik", categories: ["media"] },
+  { key: "document", label: "Dokumen & Preset", categories: ["preset", "document"] },
   { key: "vector", label: "Vector Tools", categories: ["convert"] }
 ];
 
 function matches(tool: Tool, filter: Filter) {
-  return filter === "all" || (filter === "active" ? tool.status === "active" : tool.status === "soon");
+  return filter === "all" || tool.status === filter;
 }
 
 export default function ToolsScreen() {
@@ -80,6 +81,8 @@ export default function ToolsScreen() {
                     right={
                       tool.status === "soon" ? (
                         <Text className="text-[13px] font-semibold text-light-muted dark:text-dark-muted">Segera</Text>
+                      ) : tool.status === "maintenance" ? (
+                        <Text className="text-[12px] font-bold" style={{ color: "#B47A16" }}>Maintenance</Text>
                       ) : null
                     }
                   />

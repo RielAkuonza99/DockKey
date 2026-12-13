@@ -50,7 +50,13 @@ const schema = z.object({
   BETTER_AUTH_URL: z.string().default(""),
   DOCKKEY_APP_ORIGIN: z.string().default(""),
   ADMIN_EMAILS: z.string().default("rielakuonza3@gmail.com"),
+  // GOOGLE_CLIENT_ID is the Web OAuth client used to verify ID tokens.
+  // GOOGLE_WEB_CLIENT_ID lets a deployment name it explicitly, while
+  // GOOGLE_ANDROID_CLIENT_ID is informational only (the Android client is
+  // matched by package name + signing SHA-1 inside Google Play Services).
   GOOGLE_CLIENT_ID: z.string().default(""),
+  GOOGLE_WEB_CLIENT_ID: z.string().default(""),
+  GOOGLE_ANDROID_CLIENT_ID: z.string().default(""),
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
   RESEND_FROM: z.string().default(""),
@@ -77,7 +83,14 @@ const schema = z.object({
   VECTORIZER_BASE_URL: z.string().url().default("https://api.vectorizer.ai/api/v1"),
   VECTORIZER_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(60000),
   VECTORIZER_MAX_IMAGE_BYTES: z.coerce.number().int().min(1024).max(20_000_000).default(4_000_000),
-  VECTORIZE_MAINTENANCE: z.enum(["true", "false"]).default("false")
+  VECTORIZE_MAINTENANCE: z.enum(["true", "false"]).default("false"),
+
+  // Audius music (official public API). The bearer token is optional; the
+  // public endpoints work without it but a token raises the rate limit.
+  AUDIUS_API_URL: z.string().url().default("https://api.audius.co"),
+  AUDIUS_MUSIC_API: z.string().default(""),
+  AUDIUS_BEARER_TOKEN: z.string().default(""),
+  AUDIUS_TIMEOUT_MS: z.coerce.number().int().min(5000).max(60000).default(20000)
 });
 
 export type AppConfig = z.infer<typeof schema> & { IS_PRODUCTION: boolean };
@@ -88,6 +101,11 @@ export type AppConfig = z.infer<typeof schema> & { IS_PRODUCTION: boolean };
  */
 export function normalizeProjectKey(value: string): string {
   return value.trim().replace(/\.+$/, "");
+}
+
+/** Web OAuth client ID: the audience of Google ID tokens. */
+export function googleWebClientId(config: AppConfig): string {
+  return config.GOOGLE_WEB_CLIENT_ID || config.GOOGLE_CLIENT_ID;
 }
 
 /** FastSaver key, accepting the `FASTSEVER_API` alias used in some env files. */

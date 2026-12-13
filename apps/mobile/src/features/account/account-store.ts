@@ -2,10 +2,8 @@ import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
 import {
   loadSession,
-  requestLoginOtp,
   setAuthToken as applyToken,
   signInWithGoogle,
-  signInWithOtp,
   signOutAccount,
   type AccountUser
 } from "../../lib/api";
@@ -17,12 +15,14 @@ type State = {
   token: string | null;
   user: AccountUser | null
   hydrate: () => Promise<void>;
-  requestOtp: (email: string) => Promise<void>;
-  signIn: (email: string, otp: string) => Promise<void>;
   signInWithGoogleToken: (idToken: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
+/**
+ * The Android app signs in with Google only. Email OTP stays on the web admin
+ * dashboard, so no OTP code path ships inside the app bundle.
+ */
 export const useAccountStore = create<State>((set, get) => ({
   hydrated: false,
   token: null,
@@ -44,17 +44,6 @@ export const useAccountStore = create<State>((set, get) => ({
       await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => undefined);
       set({ hydrated: true, token: null, user: null });
     }
-  },
-
-  requestOtp: async (email) => {
-    await requestLoginOtp(email.trim().toLowerCase());
-  },
-
-  signIn: async (email, otp) => {
-    const { token, user } = await signInWithOtp(email.trim().toLowerCase(), otp.trim());
-    applyToken(token);
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
-    set({ token, user, hydrated: true });
   },
 
   signInWithGoogleToken: async (idToken) => {

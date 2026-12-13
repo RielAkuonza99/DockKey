@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { File } from "expo-file-system";
 import { SvgXml } from "react-native-svg";
-import { Check, FileImage, ImagePlus, RefreshCw, Share2, Sparkles, X } from "lucide-react-native";
+import { Check, FileImage, ImagePlus, RefreshCw, Share2, Sparkles, Wrench, X } from "lucide-react-native";
 import { Screen } from "../../components/ui/Screen";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { Card } from "../../components/ui/Card";
 import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import { confirmDialog, notifyError, notifySuccess } from "../../components/feedback/dialog-store";
-import { vectorizeImage, type VectorizeMode } from "../../lib/api";
+import { getProviders, vectorizeImage, type VectorizeMode } from "../../lib/api";
 import { cleanupFile, formatBytes, shareFile, writeSvgFile } from "../../lib/media";
 import { palette } from "../../theme/tokens";
 import { useThemeColors } from "../../theme/use-theme-colors";
@@ -61,8 +61,21 @@ export default function VectorizeToolScreen() {
   const [svgBytes, setSvgBytes] = useState<number | null>(null);
   const [svgFile, setSvgFile] = useState<ExpoFile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [maintenance, setMaintenance] = useState(false);
 
   const busy = phase === "preparing" || phase === "uploading";
+
+  useEffect(() => {
+    let active = true;
+    getProviders()
+      .then((providers) => {
+        if (active) setMaintenance(Boolean(providers.tools.vectorizeMaintenance) || !providers.tools.vectorize);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function pick() {
     if (busy) return;
@@ -150,6 +163,32 @@ export default function VectorizeToolScreen() {
     setSvgBytes(null);
     setError(null);
     setPhase("idle");
+  }
+
+  if (maintenance) {
+    return (
+      <Screen>
+        <AppHeader title="Vector IMG → SVG" subtitle="Sedang maintenance" />
+        <Card className="mt-2">
+          <View className="h-14 w-14 items-center justify-center rounded-2xl bg-brand-amberSoft">
+            <Wrench color={palette.amber} size={24} />
+          </View>
+          <Text className="mt-4 text-[17px] font-extrabold text-light-text dark:text-dark-text">
+            Tool vektor sedang diperbaiki
+          </Text>
+          <Text className="mt-2 text-[13px] leading-6 text-light-muted dark:text-dark-muted">
+            Layanan pengubah gambar ke SVG dihentikan sementara karena penyedianya diganti. Tool lain tetap berjalan
+            normal, dan halaman ini akan aktif lagi tanpa perlu update aplikasi.
+          </Text>
+          <View className="mt-4 rounded-control bg-light-background p-3 dark:bg-dark-background">
+            <Text className="text-[11px] leading-5 text-light-muted dark:text-dark-muted">
+              Butuh SVG sekarang? Pakai tool Hapus Latar untuk PNG transparan, atau simpan gambar asli dan vektorkan
+              lagi setelah maintenance selesai.
+            </Text>
+          </View>
+        </Card>
+      </Screen>
+    );
   }
 
   return (

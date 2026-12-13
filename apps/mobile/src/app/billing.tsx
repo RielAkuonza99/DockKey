@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
 import { Check, CreditCard, LogIn, LogOut, Mail, Receipt, ShieldCheck, Sparkles } from "lucide-react-native";
 import { Screen } from "../components/ui/Screen";
 import { Card } from "../components/ui/Card";
@@ -16,10 +16,13 @@ import {
   type Entitlement,
   type Payment,
   type Plan,
+  type Providers,
   type Subscription
 } from "../lib/api";
 import { googleSignInSupported, requestGoogleIdToken } from "../features/account/google-signin";
 import { palette } from "../theme/tokens";
+
+const ADMIN_EMAIL = "rielakuonza3@gmail.com";
 
 const statusLabel: Record<string, string> = {
   paid: "Lunas",
@@ -28,6 +31,15 @@ const statusLabel: Record<string, string> = {
   expired: "Kedaluwarsa",
   canceled: "Dibatalkan"
 };
+
+const LIMIT_ORDER: Array<[string, string]> = [
+  ["activation", "Aktivasi"],
+  ["media", "Downloader"],
+  ["removebg", "Hapus latar"],
+  ["vectorize", "Vektor"],
+  ["document", "Dokumen"],
+  ["preset", "Preset AM"]
+];
 
 function rupiah(value: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
@@ -50,161 +62,51 @@ function formatDate(value: string | null | undefined) {
   return date.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
 }
 
-function LoginCard() {
-  const requestOtp = useAccountStore((state) => state.requestOtp);
-  const signIn = useAccountStore((state) => state.signIn);
-  const signInWithGoogleToken = useAccountStore((state) => state.signInWithGoogleToken);
-  const [step, setStep] = useState<"email" | "otp">("email");
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [google, setGoogle] = useState<{ enabled: boolean; clientId: string | null }>({ enabled: false, clientId: null });
+/** The plan that gets the visual highlight: cheapest paid tier. */
+function isRecommended(plan: Plan) {
+  return plan.code === "premium";
+}
 
-  // Google Sign-In is only offered when the backend is configured for it and
-  // this build actually contains the native module.
-  useEffect(() => {
-    let active = true;
-    Promise.all([getProviders().catch(() => null), googleSignInSupported()])
-      .then(([providers, nativeAvailable]) => {
-        if (!active) return;
-        setGoogle({
-          enabled: Boolean(providers?.auth.google && providers.googleClientId && nativeAvailable),
-          clientId: providers?.googleClientId ?? null
-        });
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function signInWithGoogle() {
-    if (!google.clientId || googleBusy) return;
-    setGoogleBusy(true);
-    setError("");
-    try {
-      const idToken = await requestGoogleIdToken(google.clientId);
-      await signInWithGoogleToken(idToken);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Masuk dengan Google gagal.");
-    } finally {
-      setGoogleBusy(false);
-    }
-  }
-
-  async function sendCode() {
-    if (!email.trim()) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await requestOtp(email);
-      setStep("otp");
-      setNotice("Kode masuk sudah dikirim. Periksa email dan folder spam.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Kode gagal dikirim.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verify() {
-    if (otp.length !== 6) return;
-    setBusy(true);
-    setError("");
-    try {
-      await signIn(email, otp);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Kode tidak valid.");
-    } finally {
-      setBusy(false);
-    }
-  }
+function SignInRow({
+  providers,
+  busy,
+  onSignIn
+}: {
+  providers: Providers | null;
+  busy: boolean;
+  onSignIn: (clientId: string) => void;
+}) {
+  const clientId = providers?.googleClientId ?? null;
+  const ready = Boolean(providers?.auth.google && clientId);
 
   return (
-    <Card className="mt-2">
+    <Card className="mt-3">
       <View className="flex-row items-center">
         <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft">
           <ShieldCheck color={palette.coral} size={20} />
         </View>
         <View className="ml-3 flex-1">
-          <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">Masuk atau daftar</Text>
-          <Text className="mt-0.5 text-xs text-light-muted dark:text-dark-muted">
-            Simpan profil dan lihat kuota harianmu.
+          <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">Masuk dengan Google</Text>
+          <Text className="mt-0.5 text-xs leading-5 text-light-muted dark:text-dark-muted">
+            Diperlukan supaya paket dan kuota tersimpan di akunmu. Tidak perlu isi formulir.
           </Text>
         </View>
       </View>
 
-      {google.enabled ? (
-        <View className="mt-5">
-          <PrimaryButton
-            title="Lanjutkan dengan Google"
-            icon={LogIn}
-            loading={googleBusy}
-            onPress={() => void signInWithGoogle()}
-          />
-          <View className="mt-4 flex-row items-center">
-            <View className="h-px flex-1 bg-light-border dark:bg-dark-border" />
-            <Text className="mx-3 text-[11px] font-bold uppercase tracking-wide text-light-muted dark:text-dark-muted">
-              atau pakai email
-            </Text>
-            <View className="h-px flex-1 bg-light-border dark:bg-dark-border" />
-          </View>
-        </View>
-      ) : null}
-
-      <View className={google.enabled ? "mt-4" : "mt-5"}>
-        <Text className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Email</Text>
-        <View className="flex-row items-center rounded-control border border-light-border bg-light-background px-3 dark:border-dark-border dark:bg-dark-background">
-          <Mail color={palette.light.muted} size={16} />
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            editable={step === "email" && !busy}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            placeholder="kamu@contoh.com"
-            placeholderTextColor={palette.light.muted}
-            className="ml-2 h-12 flex-1 text-[15px] text-light-text dark:text-dark-text"
-          />
-        </View>
+      <View className="mt-4">
+        <PrimaryButton
+          title={ready ? "Lanjutkan dengan Google" : "Google belum aktif"}
+          icon={LogIn}
+          loading={busy}
+          disabled={!ready}
+          onPress={() => clientId && onSignIn(clientId)}
+        />
       </View>
 
-      {step === "otp" ? (
-        <View className="mt-4">
-          <Text className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Kode 6 digit</Text>
-          <TextInput
-            value={otp}
-            onChangeText={(value) => setOtp(value.replace(/\D/g, "").slice(0, 6))}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            maxLength={6}
-            placeholder="000000"
-            placeholderTextColor={palette.light.muted}
-            className="h-14 rounded-control border border-light-border bg-light-background text-center font-mono text-2xl tracking-[8px] text-light-text dark:border-dark-border dark:bg-dark-background dark:text-dark-text"
-          />
-        </View>
-      ) : null}
-
-      {notice ? <Text className="mt-4 text-xs leading-5 text-brand-green">{notice}</Text> : null}
-      {error ? <Text className="mt-4 text-xs leading-5 text-[#C0432F]">{error}</Text> : null}
-
-      <PrimaryButton
-        title={step === "email" ? "Kirim kode masuk" : "Masuk"}
-        icon={step === "email" ? Sparkles : ShieldCheck}
-        loading={busy}
-        disabled={step === "email" ? !email.trim() : otp.length !== 6}
-        onPress={step === "email" ? sendCode : verify}
-      />
-
-      {step === "otp" ? (
-        <Pressable onPress={() => { setStep("email"); setOtp(""); setNotice(""); }} className="mt-4 items-center">
-          <Text className="text-xs font-bold text-brand-coral">Ganti email atau kirim ulang</Text>
-        </Pressable>
+      {!ready ? (
+        <Text className="mt-3 text-[11px] leading-5 text-light-muted dark:text-dark-muted">
+          Login Google belum siap di server. Coba lagi nanti atau hubungi admin.
+        </Text>
       ) : null}
     </Card>
   );
@@ -215,17 +117,28 @@ export default function BillingScreen() {
   const user = useAccountStore((state) => state.user);
   const hydrate = useAccountStore((state) => state.hydrate);
   const signOut = useAccountStore((state) => state.signOut);
+  const signInWithGoogleToken = useAccountStore((state) => state.signInWithGoogleToken);
 
   const [plans, setPlans] = useState<Plan[]>([]);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [providers, setProviders] = useState<Providers | null>(null);
   const [loading, setLoading] = useState(false);
   const [busyPlan, setBusyPlan] = useState("");
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [pendingPlan, setPendingPlan] = useState<Plan | null>(null);
   const [notice, setNotice] = useState("");
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     hydrate();
+    getProviders()
+      .then(setProviders)
+      .catch(() => setProviders(null));
+    void googleSignInSupported().then((native) => {
+      if (!native) setProviders((current) => (current ? { ...current, auth: { ...current.auth, google: false } } : current));
+    });
   }, [hydrate]);
 
   useEffect(() => {
@@ -261,30 +174,69 @@ export default function BillingScreen() {
     };
   }, [user]);
 
-  async function choosePlan(plan: Plan) {
-    setBusyPlan(plan.code);
+  async function signInWithGoogle(clientId: string) {
+    if (googleBusy) return;
+    setGoogleBusy(true);
+    setAuthError("");
+    try {
+      const idToken = await requestGoogleIdToken(clientId);
+      await signInWithGoogleToken(idToken);
+      setNotice("Masuk berhasil. Tekan Beli pada paket yang kamu pilih.");
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Masuk dengan Google gagal.");
+    } finally {
+      setGoogleBusy(false);
+    }
+  }
+
+  /** Opens the DOKU checkout, or hands the order to the admin while it is off. */
+  async function buy(plan: Plan) {
+    if (busyPlan) return;
     setNotice("");
+    if (!user) {
+      setPendingPlan(plan);
+      setNotice("Masuk dengan Google dulu, lalu tekan Beli lagi. Data paketmu tidak hilang.");
+      return;
+    }
+    setBusyPlan(plan.code);
     try {
       const checkout = await createCheckout(plan.code);
       const supported = await Linking.canOpenURL(checkout.paymentUrl);
-      if (!supported) throw new Error("Tautan pembayaran tidak dapat dibuka.");
+      if (!supported) throw new Error("Tautan pembayaran tidak dapat dibuka di perangkat ini.");
       await Linking.openURL(checkout.paymentUrl);
+      setNotice("Halaman pembayaran dibuka. Paket aktif otomatis setelah pembayaran dikonfirmasi.");
     } catch (err) {
       const code = (err as { code?: string })?.code;
       if (code === "PAYMENTS_DISABLED") {
-        setNotice("Pembayaran sedang disiapkan. Pendaftaran DOKU belum selesai, jadi transaksi belum dapat diproses.");
+        setPendingPlan(plan);
+        setNotice("");
       } else {
-        notifyError("Pembayaran belum bisa dimulai", err instanceof Error ? err.message : "Coba lagi nanti.");
+        notifyError("Pembelian belum bisa dimulai", err instanceof Error ? err.message : "Coba lagi nanti.");
       }
     } finally {
       setBusyPlan("");
     }
   }
 
+  function requestManual(plan: Plan) {
+    const subject = encodeURIComponent(`Beli ${plan.name} DockKey (${rupiah(plan.priceIdr)})`);
+    const body = encodeURIComponent(
+      [
+        "Halo admin DockKey,",
+        "",
+        `Saya ingin membeli paket ${plan.name} seharga ${rupiah(plan.priceIdr)} per ${intervalLabel(plan.interval)}.`,
+        user ? `Akun: ${user.email}` : "Akun: (belum masuk dengan Google)",
+        "",
+        "Mohon info metode pembayaran dan aktivasi paketnya."
+      ].join("\n")
+    );
+    void Linking.openURL(`mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`);
+  }
+
   if (!hydrated) {
     return (
       <Screen>
-        <AppHeader title="Langganan" subtitle="Akun dan pembayaran" />
+        <AppHeader title="Langganan" subtitle="Beli paket tanpa formulir" />
         <View className="mt-10 items-center">
           <ActivityIndicator color={palette.coral} />
         </View>
@@ -293,123 +245,237 @@ export default function BillingScreen() {
   }
 
   const activePlan = subscription && ["active", "paid"].includes(subscription.status) ? subscription.planCode : null;
+  const orderedPlans = [...plans].sort((a, b) => a.priceIdr - b.priceIdr);
 
   return (
     <Screen>
       <AppHeader
         title="Langganan"
-        subtitle="Paket dan riwayat pembayaran"
+        subtitle="Beli paket tanpa formulir"
         right={
           user ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Keluar" onPress={signOut} className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Keluar dari akun"
+              onPress={signOut}
+              className="h-10 w-10 items-center justify-center rounded-2xl bg-brand-coralSoft"
+            >
               <LogOut color={palette.coral} size={18} />
             </Pressable>
           ) : null
         }
       />
 
-      {!user ? <LoginCard /> : null}
+      <View className="mt-2 rounded-hero bg-brand-burgundy p-5">
+        <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-brand-coralSoft">Toko paket DockKey</Text>
+        <Text className="mt-2 text-[22px] font-extrabold leading-7 text-brand-cream">
+          Pilih paket, bayar, langsung pakai.
+        </Text>
+        <Text className="mt-2 text-[12px] leading-6 text-[#E9CFD2]">
+          Gratis tetap bisa dipakai. Paket berbayar hanya menambah kuota harian; tidak ada fitur yang dikunci.
+        </Text>
+      </View>
+
+      {!user ? (
+        <SignInRow providers={providers} busy={googleBusy} onSignIn={(clientId) => void signInWithGoogle(clientId)} />
+      ) : null}
+
+      {authError ? (
+        <View className="mt-3 rounded-card bg-brand-coralSoft p-4">
+          <Text className="text-[12px] leading-6 text-[#8C2F22]">{authError}</Text>
+          {providers?.googleAndroid ? (
+            <Text className="mt-2 text-[10px] leading-5 text-[#8C2F22]">
+              Perlu didaftarkan di Google Cloud: paket {providers.googleAndroid.packageName}, SHA-1{" "}
+              {providers.googleAndroid.sha1}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
 
       {user ? (
-        <>
-          <Card className="mt-2">
-            <Text className="text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Akun</Text>
-            <Text className="mt-1 text-[15px] font-extrabold text-light-text dark:text-dark-text">{user.email}</Text>
-            <Text className="mt-1 text-xs text-light-muted dark:text-dark-muted">
-              Status: {subscription ? `${subscription.planName} · ${statusLabel[subscription.status] ?? subscription.status}` : "Free · belum berlangganan"}
-            </Text>
-          </Card>
-
-          {entitlement ? (
-            <Card className="mt-3">
-              <View className="flex-row items-center justify-between">
-                <Text className="text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">
-                  Kuota harian · {entitlement.planName}
-                </Text>
-                {entitlement.unlimited ? (
-                  <Text className="text-[10px] font-extrabold text-brand-coral">Tanpa batas</Text>
-                ) : null}
-              </View>
-              <View className="mt-2 gap-2">
-                {entitlement.usage.map((item) => (
-                  <View key={item.key} className="flex-row items-center justify-between">
-                    <Text className="text-xs text-light-muted dark:text-dark-muted">{item.label}</Text>
-                    <Text className="text-xs font-bold text-light-text dark:text-dark-text">
-                      {item.used}/{limitLabel(item.limit)} hari ini
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </Card>
-          ) : null}
-
-          {notice ? (
-            <View className="mt-4 rounded-control bg-brand-coralSoft p-3">
-              <Text className="text-xs leading-5 text-[#8C2F22]">{notice}</Text>
+        <Card className="mt-3">
+          <View className="flex-row items-center justify-between">
+            <View className="flex-1 pr-3">
+              <Text className="text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">
+                Akun pembeli
+              </Text>
+              <Text numberOfLines={1} className="mt-1 text-[14px] font-extrabold text-light-text dark:text-dark-text">
+                {user.email}
+              </Text>
             </View>
-          ) : null}
+            <View className="rounded-pill bg-brand-greenSoft px-3 py-1">
+              <Text className="text-[10px] font-extrabold uppercase tracking-wide text-[#1F6B5C]">
+                {subscription ? `${subscription.planName}` : "Free"}
+              </Text>
+            </View>
+          </View>
+          {subscription ? (
+            <Text className="mt-2 text-[11px] text-light-muted dark:text-dark-muted">
+              {statusLabel[subscription.status] ?? subscription.status}
+              {subscription.currentPeriodEnd ? ` · berlaku sampai ${formatDate(subscription.currentPeriodEnd)}` : ""}
+            </Text>
+          ) : (
+            <Text className="mt-2 text-[11px] text-light-muted dark:text-dark-muted">
+              Belum ada paket berbayar. Kuota harian Free tetap berjalan.
+            </Text>
+          )}
+        </Card>
+      ) : null}
 
-          <Text className="mb-2 mt-6 text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Paket</Text>
-          <View className="gap-3">
-            {plans.map((plan) => {
-              const free = plan.priceIdr === 0;
-              const active = activePlan === plan.code;
-              return (
-                <Card key={plan.code}>
-                  <View className="flex-row items-start justify-between">
-                    <View className="flex-1 pr-3">
-                      <Text className="text-[15px] font-extrabold text-light-text dark:text-dark-text">{plan.name}</Text>
-                      <Text className="mt-1 text-xl font-extrabold text-brand-coral">
-                        {free ? "Gratis" : rupiah(plan.priceIdr)}
-                        {!free ? <Text className="text-xs font-bold text-light-muted dark:text-dark-muted">/{intervalLabel(plan.interval)}</Text> : null}
-                      </Text>
-                    </View>
-                    {active ? (
-                      <View className="rounded-pill bg-brand-greenSoft px-2.5 py-1">
-                        <Text className="text-[9px] font-extrabold uppercase tracking-wide text-[#1F6B5C]">Aktif</Text>
+      <View className="mt-6 flex-row items-baseline justify-between">
+        <Text className="text-[11px] font-extrabold uppercase tracking-[2px] text-light-muted dark:text-dark-muted">
+          Daftar paket
+        </Text>
+        <Text className="text-[10px] font-semibold text-light-muted dark:text-dark-muted">Kuota per hari</Text>
+      </View>
+
+      <View className="mt-2 gap-3">
+        {orderedPlans.length === 0 ? (
+          <Card>
+            <Text className="text-[12px] text-light-muted dark:text-dark-muted">Daftar paket belum bisa dimuat. Tarik ke bawah untuk mencoba lagi.</Text>
+          </Card>
+        ) : null}
+
+        {orderedPlans.map((plan) => {
+          const free = plan.priceIdr === 0;
+          const active = activePlan === plan.code || (!activePlan && free);
+          const recommended = isRecommended(plan);
+          const isPending = pendingPlan?.code === plan.code;
+          return (
+            <Card
+              key={plan.code}
+              className={recommended ? "border border-brand-coral" : undefined}
+            >
+              <View className="flex-row items-start justify-between">
+                <View className="flex-1 pr-3">
+                  <View className="flex-row items-center">
+                    <Text className="text-[16px] font-extrabold text-light-text dark:text-dark-text">{plan.name}</Text>
+                    {recommended ? (
+                      <View className="ml-2 rounded-pill bg-brand-coral px-2 py-0.5">
+                        <Text className="text-[9px] font-extrabold uppercase tracking-wide text-brand-cream">Paling pas</Text>
                       </View>
                     ) : null}
                   </View>
-                  <View className="mt-3 gap-1.5">
-                    {(plan.features ?? []).slice(0, 5).map((feature) => (
-                      <View key={feature} className="flex-row items-start">
-                        <Check color={palette.coral} size={14} />
-                        <Text className="ml-2 flex-1 text-xs leading-5 text-light-muted dark:text-dark-muted">{feature}</Text>
-                      </View>
-                    ))}
+                  <Text className="mt-1 text-[22px] font-extrabold text-brand-coral">
+                    {free ? "Gratis" : rupiah(plan.priceIdr)}
+                    {!free ? (
+                      <Text className="text-[12px] font-bold text-light-muted dark:text-dark-muted">
+                        /{intervalLabel(plan.interval)}
+                      </Text>
+                    ) : null}
+                  </Text>
+                </View>
+                {active ? (
+                  <View className="rounded-pill bg-brand-greenSoft px-2.5 py-1">
+                    <Text className="text-[9px] font-extrabold uppercase tracking-wide text-[#1F6B5C]">Aktif</Text>
                   </View>
-                  {plan.toolLimits ? (
-                    <Text className="mt-2 text-[10px] leading-4 text-light-muted dark:text-dark-muted">
-                      Harian:{" "}
-                      {[
-                        ["activation", "aktivasi"],
-                        ["media", "downloader"],
-                        ["removebg", "hapus latar"],
-                        ["vectorize", "vektor"],
-                        ["document", "kompres dokumen"]
-                      ]
-                        .filter(([key]) => plan.toolLimits?.[key] !== undefined)
-                        .map(([key, label]) => `${limitLabel(plan.toolLimits?.[key] ?? 0)} ${label}`)
-                        .join(" · ")}
-                    </Text>
-                  ) : null}
+                ) : null}
+              </View>
+
+              <View className="mt-3 gap-1.5">
+                {(plan.features ?? []).slice(0, 4).map((feature) => (
+                  <View key={feature} className="flex-row items-start">
+                    <Check color={palette.coral} size={14} />
+                    <Text className="ml-2 flex-1 text-[12px] leading-5 text-light-muted dark:text-dark-muted">{feature}</Text>
+                  </View>
+                ))}
+              </View>
+
+              {plan.toolLimits ? (
+                <View className="mt-3 flex-row flex-wrap gap-1.5">
+                  {LIMIT_ORDER.filter(([key]) => plan.toolLimits?.[key] !== undefined).map(([key, label]) => (
+                    <View key={key} className="rounded-pill bg-light-background px-2 py-1 dark:bg-dark-background">
+                      <Text className="text-[10px] font-bold text-light-muted dark:text-dark-muted">
+                        {limitLabel(plan.toolLimits?.[key] ?? 0)} {label}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+
+              {free ? (
+                <View className="mt-3 rounded-control bg-light-background px-3 py-2.5 dark:bg-dark-background">
+                  <Text className="text-[11px] font-semibold text-light-muted dark:text-dark-muted">
+                    Sudah termasuk untuk semua pengguna, tanpa login.
+                  </Text>
+                </View>
+              ) : (
+                <View className="mt-3">
                   <PrimaryButton
-                    title={active ? "Paket aktif" : free ? "Termasuk" : "Pilih paket"}
+                    title={active ? "Paket aktif" : isPending ? "Lanjutkan pembelian" : `Beli ${plan.name}`}
                     icon={CreditCard}
                     loading={busyPlan === plan.code}
-                    disabled={free || active || Boolean(busyPlan)}
-                    onPress={() => choosePlan(plan)}
+                    disabled={active || Boolean(busyPlan) || (isPending && !user)}
+                    onPress={() => void buy(plan)}
                   />
-                </Card>
-              );
-            })}
-          </View>
+                </View>
+              )}
 
-          <Text className="mb-2 mt-6 text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">Riwayat pembayaran</Text>
+              {isPending && free === false ? (
+                <View className="mt-3 rounded-control bg-brand-amberSoft p-3">
+                  <Text className="text-[11px] leading-5 text-[#7A5210]">
+                    {user
+                      ? "Pembayaran otomatis belum aktif. Minta aktivasi manual ke admin: sertakan nama paket dan email akunmu."
+                      : "Masuk dengan Google di atas untuk menyimpan pesanan ini, lalu tekan Beli lagi."}
+                  </Text>
+                  {user ? (
+                    <Pressable accessibilityRole="button" onPress={() => requestManual(plan)} className="mt-2 flex-row items-center">
+                      <Mail color={palette.amber} size={14} />
+                      <Text className="ml-1.5 text-[11px] font-extrabold" style={{ color: "#7A5210" }}>
+                        Kirim permintaan ke admin
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+            </Card>
+          );
+        })}
+      </View>
+
+      {notice ? (
+        <View className="mt-4 flex-row items-start rounded-card bg-brand-coralSoft p-4">
+          <Sparkles color={palette.coral} size={16} />
+          <Text className="ml-2 flex-1 text-[11px] leading-5 text-[#8C2F22]">{notice}</Text>
+        </View>
+      ) : null}
+
+      {entitlement ? (
+        <Card className="mt-6">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[11px] font-extrabold uppercase tracking-wide text-light-muted dark:text-dark-muted">
+              Kuota hari ini · {entitlement.planName}
+            </Text>
+            {entitlement.unlimited ? (
+              <Text className="text-[10px] font-extrabold text-brand-coral">Tanpa batas</Text>
+            ) : null}
+          </View>
+          <View className="mt-2 gap-2">
+            {entitlement.usage.map((item) => (
+              <View key={item.key} className="flex-row items-center justify-between">
+                <Text className="text-xs text-light-muted dark:text-dark-muted">{item.label}</Text>
+                <Text className="text-xs font-bold text-light-text dark:text-dark-text">
+                  {item.used}/{limitLabel(item.limit)} hari ini
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      ) : null}
+
+      {user ? (
+        <>
+          <Text className="mb-2 mt-6 text-[11px] font-extrabold uppercase tracking-[2px] text-light-muted dark:text-dark-muted">
+            Riwayat pembelian
+          </Text>
           {loading ? (
-            <View className="items-center py-6"><ActivityIndicator color={palette.coral} /></View>
+            <View className="items-center py-6">
+              <ActivityIndicator color={palette.coral} />
+            </View>
           ) : payments.length === 0 ? (
-            <Card><Text className="text-sm text-light-muted dark:text-dark-muted">Belum ada pembayaran.</Text></Card>
+            <Card>
+              <Text className="text-sm text-light-muted dark:text-dark-muted">Belum ada pembelian.</Text>
+            </Card>
           ) : (
             <View className="gap-3">
               {payments.map((payment) => (
@@ -418,7 +484,7 @@ export default function BillingScreen() {
                     <View className="flex-row items-center">
                       <Receipt color={palette.coral} size={16} />
                       <Text className="ml-2 text-sm font-extrabold text-light-text dark:text-dark-text">
-                        {payment.planName ?? payment.planCode ?? "Langganan DockKey"}
+                        {payment.planName ?? payment.planCode ?? "Paket DockKey"}
                       </Text>
                     </View>
                     <Text className="text-sm font-extrabold text-light-text dark:text-dark-text">{rupiah(payment.amountIdr)}</Text>

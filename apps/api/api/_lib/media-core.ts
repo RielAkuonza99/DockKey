@@ -37,9 +37,13 @@ const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
 function parse(url: string): URL {
   if (typeof url !== "string" || url.trim().length === 0) throw new MediaInputError("Tempel tautan terlebih dahulu.");
   if (url.length > 2048) throw new MediaInputError("Tautan terlalu panjang.");
+  let candidate = url.trim();
+  // People paste "youtu.be/ID" or even a bare 11-character YouTube ID.
+  if (/^[A-Za-z0-9_-]{11}$/.test(candidate)) candidate = `https://www.youtube.com/watch?v=${candidate}`;
+  else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)) candidate = `https://${candidate.replace(/^\/+/, "")}`;
   let parsed: URL;
   try {
-    parsed = new URL(url.trim());
+    parsed = new URL(candidate);
   } catch {
     throw new MediaInputError("Format tautan tidak valid.");
   }
@@ -127,6 +131,8 @@ export type MediaInfo = {
   title: string;
   author: string;
   durationSeconds: number;
+  /** Provider-specific video/post ID, used to read TikTok comments. */
+  sourceId?: string;
   /** Caption/description when the provider supplies it (used by preset lookup). */
   description?: string;
   thumbnail?: string;
@@ -177,13 +183,45 @@ export function sanitizeWorkerInfo(raw: unknown): MediaInfo {
   if (formats.length === 0) throw new MediaInputError("Tidak ada format unduhan yang tersedia untuk tautan ini.");
 
   const duration = asNumber(data.durationSeconds) ?? 0;
-  return {
+  return finalizeFormats({
     platform,
     title: asString(data.title, "Tanpa judul").slice(0, 200),
     author: asString(data.author, "Tidak diketahui").slice(0, 120),
     durationSeconds: Math.max(0, Math.min(duration, 60 * 60 * 4)),
+    sourceId: typeof data.sourceId === "string" ? data.sourceId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || undefined : undefined,
     description: typeof data.description === "string" ? data.description.slice(0, 2000) || undefined : undefined,
     thumbnail: typeof data.thumbnail === "string" && /^https:\/\//i.test(data.thumbnail) ? data.thumbnail : undefined,
     formats: formats.slice(0, 12)
-  };
+  });
+}
+
+/** Highest resolution DockKey will offer, regardless of what the source has. */
+export const MAX_VIDEO_HEIGHT = 1080;
+
+/**
+ * Applies the app-wide resolution cap and removes duplicate options. Providers
+ * return formats in preference order, so the first entry per height wins; video
+ * is then sorted from the highest available resolution down, which makes the
+ * source maximum the default selection.
+ */
+export function finalizeFormats(info: MediaInfo): MediaInfo {
+  const seen = new Set<string>();
+  const video: MediaFormat[] = [];
+  const audio: MediaFormat[] = [];
+  for (const format of info.formats) {
+    if (format.kind === "video") {
+      if (format.height && format.height > MAX_VIDEO_HEIGHT) continue;
+      const key = format.height ? `v-${format.height}` : `v-${format.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      video.push({ ...format, label: format.height ? `${format.height}p` : format.label });
+    } else {
+      const key = `a-${format.ext}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      audio.push(format);
+    }
+  }
+  video.sort((a, b) => (b.height ?? 0) - (a.height ?? 0));
+  return { ...info, formats: [...video, ...audio].slice(0, 12) };
 }

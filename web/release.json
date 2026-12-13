@@ -1,15 +1,1 @@
-{
-  "catalogVersion": "3.0.0",
-  "apkVersion": "3.0.0",
-  "apkBuild": 26,
-  "apkFile": "DockKey-v3.0.0-build26.apk",
-  "apkSize": "59,97 MB",
-  "apkBytes": 59968005,
-  "sha256": "19515b126a8560c998d87f5be5861bf27b30a32432b8fb0cf5f34d62f34ff1e1",
-  "publishedAt": "2026-12-13T08:50:24.041Z",
-  "minSdk": 28,
-  "targetSdk": 35,
-  "mandatory": false,
-  "notes": "DockKey 3.0 (build 26): Kompres Dokumen, TikTok → Preset AM, Vector IMG → SVG aktif, login Google, kuota harian per tool, Android 9–15.",
-  "url": "https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build26.apk"
-}
+{"catalogVersion":"3.0.0","apkVersion":"3.0.0","apkBuild":27,"apkFile":"DockKey-v3.0.0-build27.apk","apkSize":"63,05 MB","apkBytes":63050554,"sha256":"479271390d74710a5b3cbf2841f032cdd5083740a069f376b1d19aae7ca3b13a","publishedAt":"2026-12-13T11:06:07.827Z","minSdk":28,"targetSdk":35,"mandatory":false,"notes":"DockKey 3.0 (build 27): tool Musik (cari, putar, simpan lagu Audius), konversi dokumen PDF-Word/Excel/PowerPoint/JPG, preset AM dari komentar TikTok, alur beli paket tanpa formulir, pemilih resolusi sampai 1080p, dan Vector IMG-SVG masuk maintenance.","url":"https://dockkeybackend.vercel.app/api/v2/releases/download/DockKey-v3.0.0-build27.apk"}

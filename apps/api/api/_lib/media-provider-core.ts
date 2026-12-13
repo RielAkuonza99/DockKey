@@ -41,6 +41,13 @@ function https(value: unknown): string | undefined {
   return /^https:\/\//i.test(v) ? v : undefined;
 }
 
+function parseHeight(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value !== "string") return undefined;
+  const match = /(?:^|\D)(\d{3,4})p(?:\D|$)/i.exec(value);
+  return match ? Number(match[1]) : undefined;
+}
+
 function addFormat(list: MediaFormat[], format: MediaFormat) {
   if (!format.url || !/^https:\/\//i.test(format.url)) return;
   if (list.some((f) => f.id === format.id || f.url === format.url)) return;
@@ -65,6 +72,8 @@ export function mapFastSaverFetch(raw: unknown, platform: MediaPlatform): MediaI
     title: (str(r.caption) || str(r.id) || "Video").slice(0, 200),
     author: (str(r.author) || "Tidak diketahui").slice(0, 120),
     durationSeconds: num(r.duration) ?? 0,
+    sourceId: str(r.id) || undefined,
+    description: str(r.caption) || undefined,
     thumbnail: https(r.thumbnail_url),
     formats: formats.slice(0, 12)
   };
@@ -79,13 +88,17 @@ export function mapFastSaverYoutube(raw: unknown): MediaInfo {
 
   const thumbs = record(r.thumbnails);
   const formats: MediaFormat[] = [];
-  addFormat(formats, { id: "video", kind: "video", label: str(r.filename) || "Video", ext: "mp4", url });
+  const height = parseHeight(str(r.filename)) ?? parseHeight(str(r.resolution)) ?? parseHeight(str(r.quality));
+  addFormat(formats, { id: "video", kind: "video", label: height ? `${height}p` : str(r.filename) || "Video", ext: "mp4", url, height });
+  const audio = https(r.audio_url) ?? https(r.mp3_url);
+  if (audio) addFormat(formats, { id: "audio-mp3", kind: "audio", label: "MP3", ext: "mp3", url: audio });
 
   return {
     platform: "youtube",
     title: (str(r.filename) || str(r.video_id) || "Video YouTube").replace(/\s*\([^)]*\)/g, "").replace(/\.(mp4|webm|m4a|mp3)$/i, "").trim().slice(0, 200),
     author: "Tidak diketahui",
     durationSeconds: num(r.duration) ?? 0,
+    sourceId: str(r.video_id) || undefined,
     thumbnail: https(thumbs.max) ?? https(thumbs.low),
     formats
   };
@@ -131,6 +144,8 @@ export function mapInterAPI(raw: unknown, platform: MediaPlatform): MediaInfo {
     title: (str(r.title) || "Video").slice(0, 200),
     author: (str(r.author) || "Tidak diketahui").slice(0, 120),
     durationSeconds: Math.round((num(r.duration_sec) ?? 0)),
+    sourceId: str(r.id) || str(r.video_id) || undefined,
+    description: str(r.description) || str(r.caption) || undefined,
     thumbnail: https(r.thumbnail),
     formats: formats.slice(0, 12)
   };
@@ -177,6 +192,7 @@ export function mapAPIPedia(raw: unknown, fallbackPlatform: MediaPlatform): Medi
     description: str(data.description) || undefined,
     author: (str(data.uploader) || "Tidak diketahui").slice(0, 120),
     durationSeconds: num(data.duration_seconds) ?? 0,
+    sourceId: str(data.id) || undefined,
     thumbnail: https(data.thumbnail),
     formats: formats.slice(0, 12)
   };

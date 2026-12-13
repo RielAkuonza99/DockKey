@@ -294,6 +294,11 @@ export function MediaDownloader({ platform }: { platform: Platform }) {
             <Text className="mt-4 text-[11px] font-extrabold uppercase tracking-[2px] text-light-muted dark:text-dark-muted">
               {kind === "video" ? "Opsi resolusi" : "Opsi kualitas suara"}
             </Text>
+            <Text className="mt-1 text-[10px] leading-4 text-light-muted dark:text-dark-muted">
+              {kind === "video"
+                ? "Mengikuti resolusi sumber, dibatasi sampai 1080p. Pilihan teratas adalah kualitas terbaik yang tersedia."
+                : "Pilih format audio yang dikirim penyedia. MP3 adalah pilihan paling kompatibel."}
+            </Text>
             {kindFormats.length === 0 ? (
               <Text className="mt-2 text-[12px] leading-5 text-light-muted dark:text-dark-muted">
                 Tautan ini tidak menyediakan pilihan {kind === "video" ? "video" : "audio"}.
