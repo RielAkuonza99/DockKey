@@ -14,6 +14,8 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     title: "DockKey 3.0",
     notes: [
       "Tool baru Kompres Dokumen: PDF jadi lebih ringan tanpa mengubah isi.",
+      "TikTok → Preset AM: ambil tautan preset dari caption video.",
+      "Vektor IMG → SVG aktif kembali.",
       "Masuk dengan Google untuk profil, foto, dan status langganan.",
       "Instagram ditambahkan ke Downloader, lengkap kuota harian per tool.",
       "Hapus latar menyimpan PNG ke galeri, dengan penyedia cadangan tambahan.",

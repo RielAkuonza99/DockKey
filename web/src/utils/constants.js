@@ -89,6 +89,14 @@ export const TOOLS = [
     note: "Fitur di aplikasi DockKey",
   },
   {
+    slug: "tiktok-to-preset",
+    name: "TikTok → Preset AM",
+    tagline: "Temukan tautan preset Alight Motion di caption TikTok",
+    status: "active",
+    href: null,
+    note: "Fitur di aplikasi DockKey",
+  },
+  {
     slug: "document-compressor",
     name: "Kompres Dokumen",
     tagline: "Perkecil ukuran PDF langsung dari ponsel",
@@ -99,10 +107,10 @@ export const TOOLS = [
   {
     slug: "vectorize",
     name: "Vector IMG → SVG",
-    tagline: "Ubah gambar raster menjadi SVG yang tetap tajam",
-    status: "maintenance",
+    tagline: "Ubah gambar raster menjadi SVG/XML yang tetap tajam",
+    status: "active",
     href: null,
-    note: "Maintenance - akses di aplikasi",
+    note: "Fitur di aplikasi DockKey",
   },
 ];
 

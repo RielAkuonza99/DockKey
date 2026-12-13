@@ -23,8 +23,8 @@ describe("entitlements", () => {
   });
 
   it("detects fully unlimited plans", () => {
-    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1, document: -1 }), true);
-    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1, document: 5 }), false);
+    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1, document: -1, preset: -1 }), true);
+    assert.equal(isUnlimited({ activation: -1, media: -1, removebg: -1, vectorize: -1, document: 5, preset: 5 }), false);
   });
 
   it("charges the document family with its own limit", () => {

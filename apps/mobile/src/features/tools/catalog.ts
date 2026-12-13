@@ -105,32 +105,29 @@ export const tools: Tool[] = [
   {
     slug: "img-to-svg",
     title: "Vector IMG → SVG",
-    subtitle: "Sedang maintenance",
+    subtitle: "Gambar raster jadi SVG tajam",
     category: "convert",
     icon: FileImage,
-    status: "soon",
-    description: "Konversi gambar menjadi SVG/XML sedang dalam maintenance sementara. Silakan coba lagi nanti.",
-    planned: ["Pilih gambar dari galeri", "Atur tingkat detail vektor", "Ekspor sebagai SVG"]
+    status: "active",
+    href: "/tools/vectorize"
   },
   {
     slug: "image-to-xml",
-    title: "Image → XML",
-    subtitle: "Sedang maintenance",
+    title: "Image → SVG/XML",
+    subtitle: "Hasil vektor berbasis XML",
     category: "convert",
     icon: ImageIcon,
-    status: "soon",
-    description: "Konversi gambar menjadi XML sedang dalam maintenance sementara. Silakan coba lagi nanti.",
-    planned: ["Pilih gambar sumber", "Pratinjau struktur XML", "Ekspor berkas XML"]
+    status: "active",
+    href: "/tools/vectorize"
   },
   {
     slug: "tiktok-to-preset",
     title: "TikTok → Preset AM",
-    subtitle: "Tautan menjadi preset editing",
+    subtitle: "Cari preset di caption video",
     category: "preset",
     icon: FileCode2,
-    status: "soon",
-    description: "Membuat preset Alight Motion dari tautan TikTok yang kamu pilih.",
-    planned: ["Tempel tautan TikTok", "Pilih gaya preset", "Ekspor preset untuk Alight Motion"]
+    status: "active",
+    href: "/tools/tiktok-preset"
   },
   {
     slug: "document-compressor",

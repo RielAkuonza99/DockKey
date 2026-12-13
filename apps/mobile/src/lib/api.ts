@@ -95,6 +95,7 @@ export type MediaInfo = {
   title: string;
   author: string;
   durationSeconds: number;
+  description?: string;
   thumbnail?: string;
   formats: MediaFormat[];
 };
@@ -112,6 +113,23 @@ export type MediaFormat = {
 /** Resolve a YouTube/TikTok URL through the DockKey service. */
 export function resolveMedia(url: string): Promise<MediaInfo> {
   return request<MediaInfo>("/api/v1/media/resolve", {
+    method: "POST",
+    body: JSON.stringify({ url }),
+    timeoutMs: MEDIA_TIMEOUT_MS
+  });
+}
+
+/** Alight Motion preset links found in a TikTok caption. */
+export type PresetResult = {
+  videoUrl: string;
+  caption: string | null;
+  author: string;
+  links: Array<{ url: string; host: string; kind: "share" | "short" }>;
+  found: boolean;
+};
+
+export function findPreset(url: string): Promise<PresetResult> {
+  return request<PresetResult>("/api/v1/preset", {
     method: "POST",
     body: JSON.stringify({ url }),
     timeoutMs: MEDIA_TIMEOUT_MS

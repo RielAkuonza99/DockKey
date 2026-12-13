@@ -174,6 +174,7 @@ export function mapAPIPedia(raw: unknown, fallbackPlatform: MediaPlatform): Medi
   return {
     platform,
     title: (str(data.title) || str(data.id) || "Video").slice(0, 200),
+    description: str(data.description) || undefined,
     author: (str(data.uploader) || "Tidak diketahui").slice(0, 120),
     durationSeconds: num(data.duration_seconds) ?? 0,
     thumbnail: https(data.thumbnail),
