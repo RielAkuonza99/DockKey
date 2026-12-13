@@ -12,7 +12,8 @@ Catatan artefak build. Jangan menaruh token atau kredensial di file ini.
 |------|-------|
 | Runtime policy | `appVersion` |
 | Runtime | `2.5.0` |
-| EAS project | `88f3bef4-be16-4125-8ee7-f8268730688a` |
+| EAS project | `0662f904-e313-48a1-968d-75732f61bbca` (`@rillku-development/dockkey`) |
+| EAS project lama | `88f3bef4-be16-4125-8ee7-f8268730688a` (`@rillku/dockkey`, arsip) |
 | Signing certificate SHA-256 | `C7:51:AC:BA:55:16:A0:61:6C:6A:2B:40:D3:13:33:2F:2A:DB:7C:00:68:45:4B:5B:28:92:E2:94:A2:A1:2A:C9` |
 
 Sertifikat production sama untuk semua build, sehingga APK baru dapat dipasang di atas versi lama tanpa uninstall (versionCode naik).
@@ -143,20 +144,19 @@ sesuai persyaratan Expo SDK 56.
 | SHA-1 sertifikat rilis | `90:3D:CE:88:9A:B1:C1:38:3F:C5:B9:A3:04:F4:6D:16:E0:70:ED:F9` |
 | SHA-256 sertifikat rilis | `C7:51:AC:BA:55:16:A0:61:6C:6A:2B:40:D3:13:33:2F:2A:DB:7C:00:68:45:4B:5B:28:92:E2:94:A2:A1:2A:C9` |
 
-### Kendala build (per 13 Des 2026)
+### Status build (per 13 Des 2026)
 
-Kuota build Android paket **Free** akun Expo sudah habis untuk bulan ini dan baru
-reset **1 Jan 2027**. Perintah build cloud gagal dengan pesan kuota meski unggahan
-proyek berhasil, jadi APK 3.0.0 berikutnya menunggu kuota atau upgrade akun.
+Kuota build Android paket **Free** akun Expo `rillku` habis untuk bulan ini dan baru
+reset **1 Jan 2027**. Rilis 3.0.0 selanjutnya dibangun dari proyek baru
+`@rillku-development/dockkey` (`0662f904-e313-48a1-968d-75732f61bbca`) di akun
+`rillku-development`, sehingga tidak bergantung pada kuota akun lama.
 
-Akun development baru (`rillku-development`) sudah disiapkan, tetapi belum
-memiliki akses ke proyek EAS lama (`@rillku/dockkey`). Token robot akun tersebut
-ditolak dengan `Entity Not Authorized` saat `eas project:info`, dan undangan via
-GraphQL juga ditolak (`Not authorized`). Pemilik akun `rillku` harus menambahkan
-`rillku-development` sebagai member/project collaborator di dashboard Expo sebelum
-build dengan akun baru dapat dijalankan.
+Proyek baru memakai **keystore rilis yang sama** dengan proyek lama. Keystore
+diimpor dari kredensial EAS lama, jadi SHA-1 `90:3D:CE:…:ED:F9` tetap berlaku
+untuk Google Sign-In dan APK baru bisa dipasang di atas build 24. Version code
+remote proyek baru dimulai dari **25** (di atas build 24).
 
-Pilihan saat kuota tersedia:
+Pilihan build:
 
 ```bash
 # 1) Build cloud (butuh kuota/plan)
