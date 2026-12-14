@@ -77,4 +77,4 @@ Check:
 
 - Release builds require HTTPS API and worker origins.
 - Local visual QA on Termux is limited by the NativeWind/lightningcss native binary; use an EAS APK or a physical device for final visual checks.
-- DockKey 3.0 does not use OTA; updates ship as a new APK distributed from DockWeb.
+- DockKey 3.0 does not use OTA; updates ship as a new APK distributed from the DockKey site (`web/`).

@@ -67,7 +67,7 @@ DockKey 3.0 **tidak memakai EAS Update (OTA)**. `expo-updates` sudah dihapus dar
   (versi, build, ukuran, changelog, status wajib/opsional) dan menampilkan tautan unduh.
 - Tidak ada unduhan atau pemuatan ulang otomatis.
 
-Alur lengkap ada di [docs/OTA.md](docs/OTA.md). Panduan Alur Update Patch & Otomasi DockWeb ada di [docs/PATCH_UPDATE.md](docs/PATCH_UPDATE.md). Registry build dan rilis ada di [docs/BUILDS.md](docs/BUILDS.md).
+Alur lengkap ada di [docs/OTA.md](docs/OTA.md). SOP patch update dan otomasi rilis ada di [docs/PATCH_UPDATE.md](docs/PATCH_UPDATE.md). Registry build dan rilis ada di [docs/BUILDS.md](docs/BUILDS.md).
 
 ## Status pengembangan
 

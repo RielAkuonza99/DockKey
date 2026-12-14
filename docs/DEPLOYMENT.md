@@ -40,9 +40,11 @@ The preview and production profiles are configured to produce APK files.
 DockKey 3.0 tidak memakai EAS Update. `expo-updates` sudah dihapus; aplikasi memeriksa
 metadata versi dari `https://www.dockkey.web.id/releases.json` dan menampilkan tautan unduh.
 
-Sinkronkan APK + metadata ke DockWeb dengan `scripts/release.mjs` (atau workflow
-**Release APK to DockWeb**). Detail lengkap ada di [OTA.md](OTA.md) (judul dipertahankan
-untuk tautan lama, isinya kini menjelaskan alur rilis tanpa OTA).
+Sinkronkan APK + metadata dengan `scripts/release.mjs` (atau workflow **Release APK**).
+Skrip mengunggah APK ke DBbyte, mendaftarkan rilis di backend, lalu memverifikasi tautannya;
+situs membaca hasilnya dari `GET /api/v2/releases/latest`. Detail lengkap ada di
+[OTA.md](OTA.md) (judul dipertahankan untuk tautan lama, isinya kini menjelaskan alur rilis
+tanpa OTA).
 
 ## Local development
 

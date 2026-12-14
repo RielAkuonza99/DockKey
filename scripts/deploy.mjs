@@ -52,8 +52,8 @@ function deploy(project) {
     ["-y", "vercel@latest", "--prod", "--yes", "--token", token],
     { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
   );
-  const url = output.match(/Production URL:\s*(https?:\/\/[A-Za-z0-9.-]+)/);
-  const deployment = output.match(/Deployment\s+(https?:\/\/[A-Za-z0-9.-]+)\s+ready/);
+  const deployment = output.match(/Deployment\s+([a-z0-9-]+\.vercel\.app)/);
+  const url = output.match(/Production URL:\s*(https?:\/\/[^\s"\\]+)/);
   console.log(`[deploy] ✔ ${deployment ? deployment[1] : "selesai"} → ${url ? url[1] : "?"}`);
 }
 

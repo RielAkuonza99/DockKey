@@ -42,18 +42,23 @@ Aplikasi membaca `apkBuild` (versionCode) dan membandingkannya dengan build terp
 cd apps/mobile
 eas build --platform android --profile production --non-interactive
 
-# 2) Unduh artefak APK, lalu sinkronkan ke DockWeb + metadata
+# 2) Unduh artefak APK, lalu unggah + daftarkan rilis
 cd ../..
+DBBYTE_API_KEY=… DBBYTE_BUCKET=dockkey \
+API_BASE_URL=https://dockkeybackend.vercel.app \
+RELEASE_PUBLISH_TOKEN=… \
 node scripts/release.mjs \
   --apk /path/ke/dockkey.apk \
-  --version 2.5.0 --apk-version 2.5.0 --build 20 \
-  --notes "Perbaikan …" \
-  --dockweb /path/ke/DockWeb \
-  --push
+  --version 3.0.0 --build 28 \
+  --notes "Perbaikan …"
 ```
 
-Atau lewat GitHub Actions **Release APK to DockWeb** (`.github/workflows/release.yml`),
-yang membutuhkan `EXPO_TOKEN`, `DOCKWEB_TOKEN`, dan `API_BASE_URL`.
+Skrip mengunggah APK ke DBbyte, mendaftarkannya sebagai rilis di backend, lalu memverifikasi
+tautan unduhan. Setelah itu perbarui `web/release.json` dan `web/public/releases.json`; situs
+mengambil metadatenya sendiri lewat `GET /api/v2/releases/latest`.
+
+Atau lewat GitHub Actions **Release APK** (`.github/workflows/release.yml`), yang butuh
+`EXPO_TOKEN`, `DBBYTE_API_KEY`, `DBBYTE_BUCKET`, `API_BASE_URL`, dan `RELEASE_PUBLISH_TOKEN`.
 
 ## Perubahan UI di aplikasi
 

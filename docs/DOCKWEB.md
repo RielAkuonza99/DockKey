@@ -1,65 +1,68 @@
-# DockWeb integration
+# Situs web DockKey (dulu DockWeb)
 
-DockWeb is the public React/Vite landing site in the separate DockWeb repository.
+Situs publik React/Vite ada di folder [`web/`](../web) pada repositori ini. Repo `DockWeb`
+terpisah sudah tidak dipakai dan sudah dihapus; seluruh riwayat situs kini ikut riwayat DockKey.
+
+Vercel project **`dockkey-web`** men-deploy folder ini otomatis: root directory `web`, branch
+produksi `main`, domain `www.dockkey.web.id` (plus `support.dockkey.web.id` yang dialihkan ke
+sana). Setiap push ke `main` langsung membangun produksi.
 
 ## Purpose & Scope (Penting)
 
-**DockWeb IS NOT a web downloader or tool execution engine.**
-DockWeb exists solely as:
-1. **Application Download Hub:** Download center for the official DockKey Android APK.
-2. **Complete Documentation Hub:** Overview of tools, features, architecture, and user guidelines.
-3. **Copyright & Ownership Portal:** License terms (MIT/RillKU), copyright policies, and terms of service.
+**Situs ini BUKAN downloader web atau mesin eksekusi tool.**
+Fungsinya hanya:
+1. **Application Download Hub:** pusat unduhan APK Android resmi DockKey.
+2. **Complete Documentation Hub:** ringkasan tool, fitur, arsitektur, dan panduan pengguna.
+3. **Copyright & Ownership Portal:** lisensi (MIT/RillKU), hak cipta, dan ketentuan layanan.
 
-All interactive tool executions (media resolution, vectorization, etc.) belong exclusively inside the **DockKey Android Mobile App**.
+Semua eksekusi tool (resolusi media, vectorisasi, dokumen, musik) hanya ada di aplikasi Android.
 
 ## Routes
 
-Hash routing is used so static hosting needs no rewrite rules.
+Hash routing dipakai agar hosting statis tidak perlu aturan rewrite tambahan; bentuk path
+(`/admin`, `/tools/<slug>`) tetap dilayani lewat rewrite di `web/vercel.json`.
 
-| Route | Content |
+| Route | Konten |
 |---|---|
-| `/` | Landing page: hero, catalog showcase, download, privacy, FAQ, support, copyright |
-| `#/tools/*` | Feature detail documentation and APK download link |
+| `/` | Landing page: hero, katalog, unduhan, privasi, FAQ, dukungan, hak cipta |
+| `#/tools/*` atau `/tools/*` | Dokumentasi detail tool dan tautan unduh APK |
+| `#/admin` atau `/admin` | Dashboard admin (email OTP, hanya untuk pengelola) |
+| `/langganan` | Dialihkan permanen ke `/` (tidak ada halaman langganan di web) |
 
 ## Configuration
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `VITE_API_BASE_URL` | DockWeb build environment | HTTPS DockKey API origin |
-| `DOCKKEY_ALLOWED_ORIGINS` | DockKey API environment | Exact DockWeb origin(s) for CORS |
+| `VITE_API_BASE_URL` | Build environment `web/` | Origin API DockKey (HTTPS) |
+| `DOCKKEY_ALLOWED_ORIGINS` | Environment API | Origin situs yang diizinkan CORS |
 
-DockWeb calls:
-
-- `POST /api/v1/media/resolve` for YouTube/TikTok metadata and signed download URLs.
-- `POST /api/v1/vectorize` for SVG generation.
-
-Media bytes are downloaded directly from the signed provider URL. The browser never receives provider credentials.
+Situs memanggil `GET /api/v2/releases/latest` untuk metadata rilis terbaru; cadangannya
+`web/release.json` dan `web/public/releases.json`. Tool interaktif tidak dijalankan dari browser.
 
 ## CSP
 
-DockWeb's `vercel.json` currently allows:
+`web/vercel.json` mengizinkan:
 
 ```text
-connect-src 'self' https://*.vercel.app
+connect-src 'self' https://*.vercel.app https://dockkeybackend.vercel.app
 img-src 'self' data: blob: https:
 ```
 
-If the API uses a custom domain outside `*.vercel.app`, add that exact origin to `connect-src`. YouTube/TikTok thumbnails require `https:` in `img-src`; SVG previews require `blob:`.
-
-## Behavior when the API is not configured
-
-If `VITE_API_BASE_URL` is empty or not HTTPS, the tool pages render a clear notice and disable submission. They do not pretend to work. The Android app remains the primary way to use DockKey.
+Kalau API pindah ke domain kustom di luar `*.vercel.app`, tambahkan origin itu ke `connect-src`.
+Thumbnail YouTube/TikTok butuh `https:` di `img-src`; pratinjau SVG butuh `blob:`.
 
 ## Catalog and versioning
 
-- `SITE.version` is the catalog version (`2.5.0`).
-- `SITE.apkVersion` and `SITE.apkBuild` describe the last published stable APK.
-- The download card states explicitly when the 2.5.0 APK is not yet published.
-- Do not point `SITE.apkUrl` at a 2.5.0 file until the APK has been built and verified.
+- `SITE.version` adalah versi katalog, sekarang `3.0.0`.
+- `SITE.apkVersion` dan `SITE.apkBuild` mengikuti rilis stabil terakhir (build 28).
+- Nilai awal dibaca dari manifest statis, lalu diperbarui dari API saat halaman dibuka.
+- Jangan menaikkan angka di manifest sebelum APK benar-benar dibangun dan diverifikasi.
 
 ## Security and compliance
 
-- Never put `VECTORIZER_API_ID`, `VECTORIZER_API_SECRET`, `FASTSAVER_API_KEY`, or `INTERAPI_API_KEY` in Vite variables. `VITE_*` values are public.
-- The rights checkbox is required before resolving media.
-- Instagram is not exposed because the previously available SaveInsta flow bypasses Cloudflare and conflicts with DockKey's no-bypass rule.
-- The site states that media downloads are only for content the user has rights to.
+- Jangan pernah menaruh `VECTORIZER_API_ID`, `VECTORIZER_API_SECRET`, `FASTSAVER_API_KEY`, atau
+  `INTERAPI_API_KEY` di variabel `VITE_*`. Semua `VITE_*` bersifat publik.
+- Kotak centang hak penggunaan wajib sebelum fitur media dipakai.
+- Instagram tidak diekspos karena alur SaveInsta melewati Cloudflare dan melanggar aturan
+  tanpa-bypass DockKey.
+- Situs menyatakan unduhan media hanya untuk konten yang pengguna berhak atasnya.

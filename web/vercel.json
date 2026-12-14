@@ -101,6 +101,17 @@
       "has": [
         {
           "type": "host",
+          "value": "dockkey-web.vercel.app"
+        }
+      ],
+      "destination": "https://www.dockkey.web.id/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
           "value": "support.dockkey.web.id"
         }
       ],
