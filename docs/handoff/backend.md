@@ -11,8 +11,9 @@ Kontrak endpoint dibahas di sesi API.
   `v2/payments/[path].ts`, `v2/releases/[...path].ts`).
 - Konfigurasi terpusat di `_lib/config.ts`; sambungan cloud opsional di `_lib/cloud.ts`.
 - Rate limit: `_lib/rate-limit.ts` (Upstash di produksi) dan `_lib/rate-limit-local.ts`
-  (pengembangan). **Bug diketahui:** di produksi hanya satu limiter dipakai sehingga batas
-  per-endpoint (mis. 30/10) diabaikan dan semua route memakai `RATE_LIMIT_REQUESTS`.
+  (pengembangan). Limiter di-cache per kebijakan (`limit:window`) sehingga batas per-endpoint
+  benar-benar dipakai di produksi — admin OTP 3/menit, dokumen 4, preset 5, media 10, musik 30.
+  Terverifikasi lewat header `x-ratelimit-limit` di produksi.
 - Penyedia: `_lib/media-provider.ts`, `_lib/music.ts`, `_lib/cloudconvert.ts`, `_lib/ilove.ts`,
   `_lib/vectorize.ts`, `_lib/removebg.ts`.
 

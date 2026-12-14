@@ -5,23 +5,14 @@ import { getConfig } from "./config.js";
 import { getClientIp, errorResponse } from "./http.js";
 import { checkLocalLimit, type LocalBucket } from "./rate-limit-local.js";
 
-let limiter: Ratelimit | undefined;
+/**
+ * Limiters are cached per policy, not per process. A single shared limiter made
+ * every route fall back to `RATE_LIMIT_REQUESTS`, so tighter routes (admin OTP
+ * at 3/min, document at 4/min) were quietly allowed the global allowance.
+ */
+const limiters = new Map<string, Ratelimit>();
+let redisClient: Redis | undefined;
 const localBuckets = new Map<string, LocalBucket>();
-
-function getLimiter() {
-  const config = getConfig();
-  if (!config.UPSTASH_REDIS_REST_URL || !config.UPSTASH_REDIS_REST_TOKEN) return undefined;
-  if (!limiter) {
-    const redis = new Redis({ url: config.UPSTASH_REDIS_REST_URL, token: config.UPSTASH_REDIS_REST_TOKEN });
-    limiter = new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(config.RATE_LIMIT_REQUESTS, `${config.RATE_LIMIT_WINDOW_SECONDS} s`),
-      prefix: "dockkey:api",
-      analytics: false
-    });
-  }
-  return limiter;
-}
 
 export type RateLimitOptions = {
   prefix?: string;
@@ -29,16 +20,65 @@ export type RateLimitOptions = {
   windowSeconds?: number;
 };
 
+export type RateLimitPolicy = {
+  prefix: string;
+  limit: number;
+  windowSeconds: number;
+};
+
+export function resolveRateLimitPolicy(
+  options: RateLimitOptions,
+  defaults: { RATE_LIMIT_REQUESTS: number; RATE_LIMIT_WINDOW_SECONDS: number }
+): RateLimitPolicy {
+  return {
+    prefix: options.prefix ?? "api",
+    limit: options.limit ?? defaults.RATE_LIMIT_REQUESTS,
+    windowSeconds: options.windowSeconds ?? defaults.RATE_LIMIT_WINDOW_SECONDS
+  };
+}
+
+export function limiterCacheKey(limit: number, windowSeconds: number): string {
+  return `${limit}:${windowSeconds}`;
+}
+
+function getRedis(): Redis | undefined {
+  const config = getConfig();
+  if (!config.UPSTASH_REDIS_REST_URL || !config.UPSTASH_REDIS_REST_TOKEN) return undefined;
+  if (!redisClient) {
+    redisClient = new Redis({
+      url: config.UPSTASH_REDIS_REST_URL,
+      token: config.UPSTASH_REDIS_REST_TOKEN
+    });
+  }
+  return redisClient;
+}
+
+function getLimiter(limit: number, windowSeconds: number): Ratelimit | undefined {
+  const redis = getRedis();
+  if (!redis) return undefined;
+  const key = limiterCacheKey(limit, windowSeconds);
+  const cached = limiters.get(key);
+  if (cached) return cached;
+  const created = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(limit, `${windowSeconds} s`),
+    prefix: "dockkey:api",
+    analytics: false
+  });
+  limiters.set(key, created);
+  return created;
+}
+
 export async function enforceRateLimit(req: VercelRequest, res: VercelResponse, options: RateLimitOptions = {}): Promise<boolean> {
   const config = getConfig();
+  const { prefix, limit, windowSeconds } = resolveRateLimitPolicy(options, config);
   const ip = getClientIp(req);
-  const prefix = options.prefix ?? "api";
-  const limit = options.limit ?? config.RATE_LIMIT_REQUESTS;
-  const windowSeconds = options.windowSeconds ?? config.RATE_LIMIT_WINDOW_SECONDS;
-  const distributed = getLimiter();
+  const bucketKey = `${prefix}:${ip}`;
+  const distributed = getLimiter(limit, windowSeconds);
+
   if (distributed) {
     try {
-      const result = await distributed.limit(`${prefix}:${ip}`);
+      const result = await distributed.limit(bucketKey);
       res.setHeader("X-RateLimit-Limit", String(result.limit));
       res.setHeader("X-RateLimit-Remaining", String(result.remaining));
       if (!result.success) {
@@ -58,7 +98,9 @@ export async function enforceRateLimit(req: VercelRequest, res: VercelResponse, 
     return false;
   }
 
-  const local = checkLocalLimit(localBuckets, `${prefix}:${ip}`, limit, windowSeconds);
+  const local = checkLocalLimit(localBuckets, bucketKey, limit, windowSeconds);
+  res.setHeader("X-RateLimit-Limit", String(limit));
+  res.setHeader("X-RateLimit-Remaining", String(local.remaining));
   if (!local.allowed) {
     res.setHeader("Retry-After", String(local.retryAfter));
     errorResponse(res, 429, "RATE_LIMITED", "Terlalu banyak permintaan. Coba lagi sebentar.");

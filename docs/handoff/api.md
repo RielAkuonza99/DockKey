@@ -24,8 +24,6 @@ dibahas di sesi Backend.
 - FastSaver menolak kunci (`401 Invalid API key`); APIPedia YouTube balas `503 login_required`.
   Praktis YouTube bergantung pada InterAPI, yang belum ada di daftar penyedia resmi `env.txt`.
 - Opsi audio YouTube kadang tidak muncul karena `music_url` tidak selalu ada.
-- Batas rate limit yang dilaporkan (5) tidak sesuai opsi per-route (30/10) — perbaikan di sesi
-  Backend.
 
 ## Langkah berikutnya
 1. Tetapkan satu skema error (kode, pesan Indonesia, status) dan pakai di semua endpoint.
