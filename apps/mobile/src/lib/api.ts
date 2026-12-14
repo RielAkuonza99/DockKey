@@ -79,10 +79,6 @@ export function verifyEmail(email: string, magicLink: string) {
   return request<GeneratorResult>("/api/v1/verify", { method: "POST", body: JSON.stringify({ email, magicLink }) });
 }
 
-export async function checkApiHealth() {
-  return request<{ status: string; service: string; version: string; mode: string }>("/api/v1/health", { method: "GET" });
-}
-
 /** Image conversion modes. */
 export type VectorizeMode = "production" | "preview" | "test";
 

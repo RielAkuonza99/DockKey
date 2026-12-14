@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Image, Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
@@ -36,9 +36,93 @@ function clock(seconds: number) {
   return `${minutes}:${String(total % 60).padStart(2, "0")}`;
 }
 
+/**
+ * One catalogue row. Memoised so a playback tick (twice a second) only redraws
+ * the row that actually changed instead of the whole list.
+ */
+const TrackRow = memo(function TrackRow({
+  track,
+  isCurrent,
+  isPlaying,
+  opening,
+  downloading,
+  disabled,
+  onPlay,
+  onSave
+}: {
+  track: MusicTrack;
+  isCurrent: boolean;
+  isPlaying: boolean;
+  opening: boolean;
+  downloading: boolean;
+  disabled: boolean;
+  onPlay: (track: MusicTrack) => void;
+  onSave: (track: MusicTrack) => void;
+}) {
+  return (
+    <Card className={isCurrent ? "border border-brand-coral" : undefined}>
+      <View className="flex-row items-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isCurrent && isPlaying ? `Jeda ${track.title}` : `Putar ${track.title}`}
+          onPress={() => onPlay(track)}
+          className="relative"
+        >
+          {track.artwork ? (
+            <Image source={{ uri: track.artwork }} style={{ width: 56, height: 56, borderRadius: 14 }} />
+          ) : (
+            <View className="h-14 w-14 items-center justify-center rounded-[14px] bg-brand-lavenderSoft">
+              <Music2 color={palette.lavender} size={22} />
+            </View>
+          )}
+          <View className="absolute inset-0 items-center justify-center rounded-[14px] bg-black/35">
+            {opening ? (
+              <ActivityIndicator color="#FFFFFF" size="small" />
+            ) : isCurrent && isPlaying ? (
+              <Pause color="#FFFFFF" size={18} />
+            ) : (
+              <Play color="#FFFFFF" size={18} />
+            )}
+          </View>
+        </Pressable>
+
+        <View className="ml-3 flex-1">
+          <Text numberOfLines={1} className="text-[13px] font-extrabold text-light-text dark:text-dark-text">
+            {track.title}
+          </Text>
+          <Text numberOfLines={1} className="mt-0.5 text-[11px] text-light-muted dark:text-dark-muted">
+            {track.artist}
+            {track.genre ? ` · ${track.genre}` : ""}
+          </Text>
+          <Text className="mt-1 text-[10px] text-light-muted dark:text-dark-muted">
+            {formatDuration(track.durationSeconds) ?? "—"}
+          </Text>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Simpan ${track.title}`}
+          onPress={() => onSave(track)}
+          disabled={disabled || !track.streamable}
+          className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft"
+          style={{ opacity: disabled && !downloading ? 0.4 : 1 }}
+        >
+          {downloading ? (
+            <ActivityIndicator color={palette.coral} size="small" />
+          ) : (
+            <Download color={palette.coral} size={17} />
+          )}
+        </Pressable>
+      </View>
+    </Card>
+  );
+});
+
 export default function MusicToolScreen() {
   const c = useThemeColors();
-  const player = useAudioPlayer();
+  // A slower status tick is enough for a progress bar and keeps the screen from
+  // re-rendering twice a second.
+  const player = useAudioPlayer(undefined, { updateInterval: 1000 });
   const status = useAudioPlayerStatus(player);
 
   const [query, setQuery] = useState("");
@@ -182,6 +266,14 @@ export default function MusicToolScreen() {
     }
   }
 
+  // Stable handlers keep the memoised rows from re-rendering with the parent.
+  const playRef = useRef(playTrack);
+  const saveRef = useRef(saveTrack);
+  playRef.current = playTrack;
+  saveRef.current = saveTrack;
+  const handlePlay = useCallback((track: MusicTrack) => void playRef.current(track), []);
+  const handleSave = useCallback((track: MusicTrack) => void saveRef.current(track), []);
+
   return (
     <Screen>
       <AppHeader title="Musik" subtitle="Cari, putar, dan simpan lagu" />
@@ -293,66 +385,19 @@ export default function MusicToolScreen() {
         </View>
       ) : (
         <View className="mt-3 gap-2">
-          {tracks.map((track) => {
-            const isCurrent = current?.id === track.id;
-            return (
-              <Card key={track.id} className={isCurrent ? "border border-brand-coral" : undefined}>
-                <View className="flex-row items-center">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={isCurrent && playing ? `Jeda ${track.title}` : `Putar ${track.title}`}
-                    onPress={() => void playTrack(track)}
-                    className="relative"
-                  >
-                    {track.artwork ? (
-                      <Image source={{ uri: track.artwork }} style={{ width: 56, height: 56, borderRadius: 14 }} />
-                    ) : (
-                      <View className="h-14 w-14 items-center justify-center rounded-[14px] bg-brand-lavenderSoft">
-                        <Music2 color={palette.lavender} size={22} />
-                      </View>
-                    )}
-                    <View className="absolute inset-0 items-center justify-center rounded-[14px] bg-black/35">
-                      {openingId === track.id ? (
-                        <ActivityIndicator color="#FFFFFF" size="small" />
-                      ) : isCurrent && playing ? (
-                        <Pause color="#FFFFFF" size={18} />
-                      ) : (
-                        <Play color="#FFFFFF" size={18} />
-                      )}
-                    </View>
-                  </Pressable>
-
-                  <View className="ml-3 flex-1">
-                    <Text numberOfLines={1} className="text-[13px] font-extrabold text-light-text dark:text-dark-text">
-                      {track.title}
-                    </Text>
-                    <Text numberOfLines={1} className="mt-0.5 text-[11px] text-light-muted dark:text-dark-muted">
-                      {track.artist}
-                      {track.genre ? ` · ${track.genre}` : ""}
-                    </Text>
-                    <Text className="mt-1 text-[10px] text-light-muted dark:text-dark-muted">
-                      {formatDuration(track.durationSeconds) ?? "—"}
-                    </Text>
-                  </View>
-
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Simpan ${track.title}`}
-                    onPress={() => void saveTrack(track)}
-                    disabled={Boolean(downloadingId) || !track.streamable}
-                    className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-coralSoft"
-                    style={{ opacity: downloadingId && downloadingId !== track.id ? 0.4 : 1 }}
-                  >
-                    {downloadingId === track.id ? (
-                      <ActivityIndicator color={palette.coral} size="small" />
-                    ) : (
-                      <Download color={palette.coral} size={17} />
-                    )}
-                  </Pressable>
-                </View>
-              </Card>
-            );
-          })}
+          {tracks.map((track) => (
+            <TrackRow
+              key={track.id}
+              track={track}
+              isCurrent={current?.id === track.id}
+              isPlaying={playing}
+              opening={openingId === track.id}
+              downloading={downloadingId === track.id}
+              disabled={Boolean(downloadingId)}
+              onPlay={handlePlay}
+              onSave={handleSave}
+            />
+          ))}
         </View>
       )}
 

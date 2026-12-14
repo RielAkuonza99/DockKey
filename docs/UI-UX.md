@@ -1,4 +1,4 @@
-# UI/UX DockKey 2.5.0
+# UI/UX DockKey 3.0.0
 
 ## Identitas visual
 

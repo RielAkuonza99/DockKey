@@ -39,12 +39,14 @@
             "minSdkVersion": 28,
             "targetSdkVersion": 35,
             "compileSdkVersion": 36,
-            "enableProguardInReleaseBuilds": true,
-            "enableShrinkResources": true,
-            "enableMinifyInReleaseBuilds": true
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enablePngCrunchInReleaseBuilds": true,
+            "useLegacyPackaging": false
           }
         }
       ],
+      "./plugins/with-android-optimizations",
       [
         "expo-splash-screen",
         {

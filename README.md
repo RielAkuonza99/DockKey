@@ -7,9 +7,14 @@ DockKey tidak berfokus pada satu layanan tertentu. **AM Generator** merupakan sa
 ## Fitur
 
 - **Home** — tool unggulan berdasarkan pemakaian lokal, akses cepat, dan pemberitahuan pembaruan yang otomatis hilang setelah 5 hari.
-- **Tools** — katalog dengan filter Aktif/Segera, kartu unggulan, dan status Maintenance yang jujur.
+- **Tools** — katalog dengan filter Semua/Aktif/Maintenance/Segera dan status yang jujur.
 - **AM Generator** — membantu proses verifikasi email melalui permintaan email verifikasi dan pengiriman tautan verifikasi.
-- **YouTube & TikTok** — resolusi tautan publik untuk video MP4 dan audio MP3 dengan failover dua penyedia di server.
+- **Downloader** — YouTube, TikTok, dan Instagram: video sampai 1080p plus audio, dengan failover penyedia di server.
+- **Musik** — cari, putar, dan simpan lagu dari katalog Audius.
+- **Dokumen** — konversi PDF↔Word/Excel/PowerPoint/JPG dan kompres PDF.
+- **Preset AM** — temukan tautan preset Alight Motion dari caption maupun komentar TikTok.
+- **Vector IMG → SVG** — sedang maintenance sampai penyedia pengganti terpasang.
+- **Langganan** — beli paket langsung di aplikasi dengan masuk Google, tanpa formulir pendaftaran.
 - **Riwayat** — aktivitas lokal yang bisa dilihat dan dihapus kapan saja dari perangkat.
 - **Pengaturan & Privasi** — preferensi tema, bantuan, Tentang DockKey, dan halaman Privasi & keamanan.
 - **Pembaruan** — versi/build dari metadata aplikasi dan pemeriksaan versi terbaru dari situs resmi DockKey.

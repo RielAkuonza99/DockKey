@@ -1,6 +1,6 @@
 # Android compatibility
 
-DockKey 2.5.0 keeps the 2.0.0 visual identity while adding media downloads and vectorization.
+DockKey 3.0.0 keeps the 2.0.0 visual identity while adding media downloads, document conversion, music, and preset lookup.
 
 ## Supported versions
 
